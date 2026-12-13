@@ -1706,7 +1706,12 @@
             <button class="modal-close" onclick="closeChantCompleteModal()">✕</button>
         </div>
         <div id="modalChantSummary" style="font-size: 0.92rem; color: #78350f; font-weight: 700; background: rgba(255,255,255,0.8); padding: 10px 12px; border-radius: 12px;"></div>
-        <div style="font-size: 0.84rem; font-weight: 700; color: #b45309;">🔊 為您恭讀迴向：</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.84rem; font-weight: 700; color: #b45309;">🔊 為您恭讀迴向：</span>
+            <button type="button" id="modalStopSpeakBtn" class="stop-speak-btn" onclick="stopSpeakingNow()">
+                ⏹️ 停止語音
+            </button>
+        </div>
         <div id="modalChantDedicationText" style="font-size: 1.02rem; color: #451a03; line-height: 1.7; white-space: pre-wrap; background: #ffffff; padding: 14px; border-radius: 16px; border: 1px solid #fcd34d;"></div>
         <div style="display: flex; gap: 10px;">
             <button type="button" class="action-btn" style="background: #d97706; flex: 1;" onclick="replayChantDedication()">
@@ -2861,16 +2866,22 @@ recognition.stop();
 }
 }
 });
-        function stopSpeakingNow() {
+         function toggleStopButtonsDisplay(show) {
+        const displayVal = show ? 'inline-flex' : 'none';
+        ['stopSpeakBtn', 'modalStopSpeakBtn'].forEach(id => {
+            const btn = document.getElementById(id);
+            if (btn) btn.style.display = displayVal;
+        });
+    }
+
+    function stopSpeakingNow() {
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
         }
-        const stopBtn = document.getElementById('stopSpeakBtn');
-        if (stopBtn) stopBtn.style.display = 'none';
+        toggleStopButtonsDisplay(false);
     }
 
     function speak(message, callback) {
-        const stopBtn = document.getElementById('stopSpeakBtn');
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
             const cleanSpeechText = String(message)
@@ -2878,7 +2889,7 @@ recognition.stop();
                 .replace(/＋/g, '，')
                 .trim();
             if (!cleanSpeechText) {
-                if (stopBtn) stopBtn.style.display = 'none';
+                toggleStopButtonsDisplay(false);
                 if (callback) callback();
                 return;
             }
@@ -2887,20 +2898,21 @@ recognition.stop();
             utterance.lang = isEng ? 'en-US' : 'zh-TW';
             utterance.rate = 1.0;
 
-            if (stopBtn) stopBtn.style.display = 'inline-flex';
+            toggleStopButtonsDisplay(true);
             utterance.onend = () => {
-                if (stopBtn) stopBtn.style.display = 'none';
+                toggleStopButtonsDisplay(false);
                 if (callback) callback();
             };
             utterance.onerror = () => {
-                if (stopBtn) stopBtn.style.display = 'none';
+                toggleStopButtonsDisplay(false);
             };
             window.speechSynthesis.speak(utterance);
         } else {
-            if (stopBtn) stopBtn.style.display = 'none';
+            toggleStopButtonsDisplay(false);
             if (callback) callback();
         }
     }
+
 
 function numberToChinese(numStr) {
 let num = parseInt(numStr, 10);
