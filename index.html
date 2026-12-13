@@ -1042,36 +1042,40 @@
                 font-size: 0.72rem;
             }
         }
-        /* ✨ 首頁常用指令快速點擊按鈕列 */
+                /* ✨ 首頁常用指令快速點擊按鈕列（三顆並排、高飽和鮮豔底色白字） */
         .quick-cmd-bar {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding: 2px 2px 6px 2px;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-        .quick-cmd-bar::-webkit-scrollbar {
-            display: none;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 2px 0;
         }
         .quick-cmd-chip {
-            background: rgba(255, 255, 255, 0.92);
-            border: 1.5px solid #bfdbfe;
-            color: #1e40af;
-            padding: 6px 12px;
-            border-radius: 18px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            white-space: nowrap;
+            border: none;
+            color: #ffffff;
+            padding: 10px 6px;
+            border-radius: 16px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-align: center;
             cursor: pointer;
-            box-shadow: 0 3px 10px rgba(147, 197, 253, 0.18);
-            transition: transform 0.15s, background 0.15s;
-            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+            transition: transform 0.15s, filter 0.15s;
         }
         .quick-cmd-chip:active {
-            transform: scale(0.94);
-            background: #dbeafe;
+            transform: scale(0.95);
+            filter: brightness(0.92);
         }
+        .chip-red {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        .chip-green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .chip-blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
     </style>
 </head>
 <body>
@@ -1173,15 +1177,12 @@
                 </div>
             </div>
         </div>
-        <!-- ✨ 常用語音指令快速點擊按鈕列（免開口一鍵查詢） -->
+                      <!-- ✨ 常用語音指令快速點擊按鈕列（3 顆精簡四字版） -->
         <div class="quick-cmd-bar">
-            <button type="button" class="quick-cmd-chip" onclick="runQuickCommand('今天農民曆適合做什麼？')">📅 今日農民曆</button>
-            <button type="button" class="quick-cmd-chip" onclick="runQuickCommand('下週六適合祭祖嗎？')">🕯️ 下週六祭祖嗎</button>
-            <button type="button" class="quick-cmd-chip" onclick="runQuickCommand('最近一個月內適合搬家的吉日和吉時？')">🏠 1個月內搬家吉日</button>
-            <button type="button" class="quick-cmd-chip" onclick="runQuickCommand('最近一個月內適合嫁娶的吉日和吉時？')">💍 1個月內嫁娶吉日</button>
-            <button type="button" class="quick-cmd-chip" onclick="runQuickCommand('最近一個月內適合理髮的吉日和吉時？')">💇 1個月內理髮吉日</button>
-            <button type="button" class="quick-cmd-chip" onclick="switchTabByName('stats')">📊 本月記帳統計</button>
-        </div>        
+            <button type="button" class="quick-cmd-chip chip-red" onclick="runQuickCommand('最近一個月內適合祭祀的吉日和吉時？')">🕯️ 祭祀吉日</button>
+            <button type="button" class="quick-cmd-chip chip-green" onclick="runQuickCommand('最近一個月內適合理髮的吉日和吉時？')">💇 理髮吉日</button>
+            <button type="button" class="quick-cmd-chip chip-blue" onclick="runQuickCommand('最近一個月內適合房屋修繕的吉日和吉時？')">🏠 修繕吉日</button>
+        </div>
         <div class="voice-section">
             <div class="mic-wrapper" id="micWrapper">
                 <div class="mic-ripple"></div>
@@ -3737,7 +3738,7 @@ resetToInitial();
             { pattern: /結婚|嫁娶|訂婚|文定|迎娶/, terms: ['嫁娶', '訂盟', '納采'], label: '嫁娶／訂盟' },
             { pattern: /剪髮|理髮|剪頭髮|剃頭/, terms: ['理髮', '剃頭'], label: '理髮' },
             { pattern: /開市|開業|開幕|開張|做生意/, terms: ['開市'], label: '開市開業' },
-            { pattern: /動土|裝修|修造|蓋房|動工/, terms: ['修造', '動土'], label: '修造動土' },
+            { pattern: /修繕|房屋修繕|修補|動土|裝修|修造|蓋房|動工/, terms: ['修造', '動土', '補垣'], label: '房屋修繕（修造／動土）' },
             { pattern: /安床|換床/, terms: ['安床'], label: '安床' },
             { pattern: /出遊|旅遊|旅行|遠行|出國|出發/, terms: ['出行'], label: '出行旅遊' },
             { pattern: /看病|就醫|求醫|治療|開刀|手術/, terms: ['求醫', '治病', '醫療', '針灸'], label: '求醫治病' },
@@ -3818,57 +3819,115 @@ resetToInitial();
         return null;
     }
 
-    // ✨ 農民曆智慧總控台（分流：1.範圍找吉日吉時 / 2.指定某天適合嗎 / 3.查詢今日農民曆）
+       // ✨ 農民曆智慧總控台（分流：1.指定農曆/國曆月份找吉日 / 2.最近X個月找吉日 / 3.指定某天適合嗎 / 4.今日農民曆）
     function handleAlmanacQuery(text) {
         if (typeof Solar === 'undefined') {
             statusText.innerText = "⚠️ 農民曆資料載入中，請稍候再試";
             return;
         }
         const actionInfo = mapActionToAlmanacTerms(text);
-        const isRangeSearch = /最近|未來|內|吉日|好日子|哪幾天|什麼時候適合/.test(text);
+        const lunarMonthMatch = text.match(/(?:農曆|陰曆)\s*(正|一|二|三|四|五|六|七|八|九|十|十一|冬|十二|臘|1[0-2]|[1-9])\s*月/);
+        const solarMonthOnlyMatch = !text.match(/\d+\s*[號日]/) && text.match(/(?:國曆|陽曆)?\s*(1[0-2]|[1-9])\s*月份?/);
+        const isRangeSearch = /最近|未來|內|吉日|好日子|哪幾天|什麼時候適合|日子|月份/.test(text) || lunarMonthMatch || solarMonthOnlyMatch;
 
-        // 情況 1：查詢「最近 X 個月／天內適合 XX 的吉日和吉時」
-        if (isRangeSearch && actionInfo) {
-            let daysToScan = 30;
-            let rangeLabel = "最近 1 個月";
-            const monthMatch = text.match(/(?:最近|未來)?\s*([一二兩三四五六1-6])\s*個?月/);
-            const dayMatch = text.match(/(?:最近|未來)?\s*(\d{1,3})\s*天/);
-            const cnNum = { '一': 1, '二': 2, '兩': 2, '三': 3, '四': 4, '五': 5, '六': 6 };
-
-            if (monthMatch) {
-                const mCount = cnNum[monthMatch[1]] || parseInt(monthMatch[1], 10) || 1;
-                daysToScan = mCount * 30;
-                rangeLabel = `最近 ${mCount} 個月`;
-            } else if (dayMatch) {
-                daysToScan = Math.min(parseInt(dayMatch[1], 10), 180);
-                rangeLabel = `最近 ${daysToScan} 天`;
-            }
-
+        // 情況 1：查詢「農曆 X 月份」或「最近 X 個月內」適合 XX 的吉日和吉時
+        if ((isRangeSearch || lunarMonthMatch || solarMonthOnlyMatch) && actionInfo) {
             const now = new Date();
             const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
             const foundDays = [];
+            let rangeLabel = "最近 1 個月";
 
-            for (let i = 0; i <= daysToScan; i++) {
-                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-                const solar = Solar.fromDate(d);
-                const lunar = solar.getLunar();
-                const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
-                const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
+            if (lunarMonthMatch) {
+                // 解析農曆月份（1~12）
+                const mToken = lunarMonthMatch[1];
+                const lunarMap = {
+                    '正': 1, '一': 1, '1': 1, '二': 2, '2': 2, '三': 3, '3': 3,
+                    '四': 4, '4': 4, '五': 5, '5': 5, '六': 6, '6': 6,
+                    '七': 7, '7': 7, '八': 8, '8': 8, '九': 9, '9': 9,
+                    '十': 10, '10': 10, '十一': 11, '冬': 11, '11': 11,
+                    '十二': 12, '臘': 12, '12': 12
+                };
+                const targetLunarMonth = lunarMap[mToken];
+                rangeLabel = `農曆 ${mToken} 月`;
 
-                const isYi = actionInfo.terms.some(t => yiList.includes(t));
-                const isJi = actionInfo.terms.some(t => jiList.includes(t));
+                // 從今天起往後掃描 380 天，精準找出屬於該「農曆月份」的吉日
+                for (let i = 0; i <= 380; i++) {
+                    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+                    const solar = Solar.fromDate(d);
+                    const lunar = solar.getLunar();
+                    if (Math.abs(lunar.getMonth()) === targetLunarMonth) {
+                        const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
+                        const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
+                        const isYi = actionInfo.terms.some(t => yiList.includes(t));
+                        const isJi = actionInfo.terms.some(t => jiList.includes(t));
 
-                if (isYi && !isJi) {
-                    const lunarStr = toTraditionalAlmanac(`農曆${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
-                    const chongStr = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
-                    const goodHours = getAuspiciousHoursText(lunar);
-                    foundDays.push({
-                        solarStr: `${solar.getMonth()}月${solar.getDay()}日(週${weekNames[solar.getWeek()]})`,
-                        lunarStr: lunarStr,
-                        chongStr: chongStr,
-                        goodHours: goodHours
-                    });
-                    if (foundDays.length >= 5) break; // 最多精選前 5 個最近吉日
+                        if (isYi && !isJi) {
+                            const lunarStr = toTraditionalAlmanac(`農曆${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
+                            const chongStr = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
+                            const goodHours = getAuspiciousHoursText(lunar);
+                            foundDays.push({
+                                solarStr: `${solar.getMonth()}月${solar.getDay()}日(週${weekNames[solar.getWeek()]})`,
+                                lunarStr: lunarStr,
+                                chongStr: chongStr,
+                                goodHours: goodHours
+                            });
+                            if (foundDays.length >= 6) break;
+                        }
+                    } else if (foundDays.length > 0) {
+                        // 已經掃完該農曆整月並進入下個農曆月，提前結束
+                        break;
+                    }
+                }
+            } else {
+                // 掃描「最近 X 個月」或「指定國曆 X 月份」
+                let startOffset = 0;
+                let daysToScan = 30;
+                const monthMatch = text.match(/(?:最近|未來)\s*([一二兩三四五六1-6])\s*個?月/);
+                const dayMatch = text.match(/(?:最近|未來)\s*(\d{1,3})\s*天/);
+                const cnNum = { '一': 1, '二': 2, '兩': 2, '三': 3, '四': 4, '五': 5, '六': 6 };
+
+                if (monthMatch) {
+                    const mCount = cnNum[monthMatch[1]] || parseInt(monthMatch[1], 10) || 1;
+                    daysToScan = mCount * 30;
+                    rangeLabel = `最近 ${mCount} 個月`;
+                } else if (dayMatch) {
+                    daysToScan = Math.min(parseInt(dayMatch[1], 10), 180);
+                    rangeLabel = `最近 ${daysToScan} 天`;
+                } else if (solarMonthOnlyMatch) {
+                    const targetM = parseInt(solarMonthOnlyMatch[1], 10) - 1;
+                    let targetY = now.getFullYear();
+                    if (targetM < now.getMonth()) targetY += 1;
+                    const startDate = (targetY === now.getFullYear() && targetM === now.getMonth())
+                        ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+                        : new Date(targetY, targetM, 1);
+                    const endDate = new Date(targetY, targetM + 1, 0);
+                    startOffset = Math.round((startDate - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+                    daysToScan = Math.round((endDate - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+                    rangeLabel = `國曆 ${targetM + 1} 月`;
+                }
+
+                for (let i = startOffset; i <= daysToScan; i++) {
+                    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+                    const solar = Solar.fromDate(d);
+                    const lunar = solar.getLunar();
+                    const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
+                    const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
+
+                    const isYi = actionInfo.terms.some(t => yiList.includes(t));
+                    const isJi = actionInfo.terms.some(t => jiList.includes(t));
+
+                    if (isYi && !isJi) {
+                        const lunarStr = toTraditionalAlmanac(`農曆${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
+                        const chongStr = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
+                        const goodHours = getAuspiciousHoursText(lunar);
+                        foundDays.push({
+                            solarStr: `${solar.getMonth()}月${solar.getDay()}日(週${weekNames[solar.getWeek()]})`,
+                            lunarStr: lunarStr,
+                            chongStr: chongStr,
+                            goodHours: goodHours
+                        });
+                        if (foundDays.length >= 6) break;
+                    }
                 }
             }
 
@@ -3881,13 +3940,13 @@ resetToInitial();
                 return;
             }
 
-            let cardLines = `✨【${rangeLabel}內・${actionInfo.label}吉日精選】\n`;
+            let cardLines = `✨【${rangeLabel}・${actionInfo.label}吉日精選】\n`;
             foundDays.forEach((item, idx) => {
                 cardLines += `${idx + 1}. ${item.solarStr}｜${item.lunarStr}（${item.chongStr}）\n   ⏰ 吉時：${item.goodHours}\n`;
             });
 
             const first = foundDays[0];
-            const speechMsg = `${rangeLabel}內適合${actionInfo.label}的吉日，最近的一天是${first.solarStr}，${first.lunarStr}，當天吉時推薦${first.goodHours}。畫面已為您列出前${foundDays.length}個好日子喔！`;
+            const speechMsg = `${rangeLabel}適合${actionInfo.label}的吉日，最近的一天是${first.solarStr}，${first.lunarStr}，當天吉時推薦${first.goodHours}。畫面已為您列出前${foundDays.length}個好日子喔！`;
 
             statusText.innerText = `📅 已為您找到 ${foundDays.length} 個吉日`;
             resultText.innerText = cardLines.trim();
@@ -3936,6 +3995,7 @@ resetToInitial();
         // 情況 3：預設查詢「今日農民曆」
         speakTodayAlmanac();
     }
+
 window.addEventListener('DOMContentLoaded', () => {
     initLunarWidget();
     loadChantPresets();
