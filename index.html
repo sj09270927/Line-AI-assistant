@@ -1075,6 +1075,39 @@
         .chip-blue {
             background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
         }
+        /* ✨ 系統設定頁：十二生肖避沖勾選網格 */
+        .zodiac-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .zodiac-chip {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 7px 4px;
+            text-align: center;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+        .zodiac-chip.selected {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-color: #f59e0b;
+            color: #92400e;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.25);
+        }
+        /* ✨ 首頁雙曆小方卡：今日沖煞醒目紅底提示 */
+        .mini-lunar-sub.clash-alert {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            color: #ffffff !important;
+            border-top-color: #fca5a5 !important;
+        }
+
 
     </style>
 </head>
@@ -1366,6 +1399,18 @@
                     • 感恩範例：「今天天氣微風吹拂好舒服，心裡充滿感謝！」<br>
                     • 農民曆範例：「今天農曆幾號？」、「今天適合做什麼？」、「今天不適合做什麼？」
                 </div>
+<!-- ✨ 農民曆避沖生肖管理區塊 -->
+<div style="background: #fffbeb; border: 1px solid #fde68a; padding: 14px; border-radius: 16px;">
+    <div style="font-weight: 800; color: #92400e; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
+        <span>🛡️ 農民曆避沖生肖設定</span>
+        <span id="selectedZodiacSummary" style="font-size: 0.78rem; background: #fde68a; padding: 2px 8px; border-radius: 10px;">目前避開：龍、豬</span>
+    </div>
+    <p style="font-size: 0.8rem; color: #b45309; line-height: 1.4;">
+        點擊勾選要避開的生肖（預設已為您勾選「龍」與「豬」），查詢吉日與首頁日曆會自動同步提醒喔！
+    </p>
+    <div class="zodiac-grid" id="zodiacSelectorGrid"></div>
+</div>
+
 <!-- ✨ 自訂記帳分類管理區塊 -->
 <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 16px;">
     <div style="font-weight: 800; color: #1e3a8a; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
@@ -3646,7 +3691,7 @@ resetToInitial();
         return String(str).split('').map(ch => dict[ch] || ch).join('');
     }
 
-    function initLunarWidget() {
+     function initLunarWidget() {
         if (typeof Solar === 'undefined') return;
         const now = new Date();
         const solar = Solar.fromDate(now);
@@ -3656,12 +3701,21 @@ resetToInitial();
         document.getElementById('miniSolarMonthWeek').innerText = `${solar.getMonth()}月 週${weekNames[solar.getWeek()]}`;
         document.getElementById('miniSolarDay').innerText = solar.getDay();
 
-        const jieQi = toTraditionalAlmanac(lunar.getJieQi());
-        const lunarShort = jieQi ? `🌿 ${jieQi}` : toTraditionalAlmanac(`${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
-        document.getElementById('miniLunarText').innerText = lunarShort;
+        const subEl = document.getElementById('miniLunarText');
+        const clashZodiac = getClashedAvoidZodiac(lunar);
+
+        if (clashZodiac) {
+            subEl.innerText = `⚠️ 今日沖${clashZodiac}`;
+            subEl.classList.add('clash-alert');
+        } else {
+            subEl.classList.remove('clash-alert');
+            const jieQi = toTraditionalAlmanac(lunar.getJieQi());
+            const lunarShort = jieQi ? `🌿 ${jieQi}` : toTraditionalAlmanac(`${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
+            subEl.innerText = lunarShort;
+        }
     }
 
-        function openAlmanacModal(customDate) {
+    function openAlmanacModal(customDate) {
         if (typeof Solar === 'undefined') {
             alert("農民曆元件載入中，請稍候再試！");
             return;
@@ -3685,6 +3739,25 @@ resetToInitial();
             ? `🌿 今日節氣：【${todayJieQi}】`
             : `🌿 近期節氣：下一個節氣為「${nextJieQiName}」（${nextJieQi.getSolar().toYmd()}）`;
         document.getElementById('almanacJieQiBox').innerText = jieQiText;
+
+        // ✨ 顯示當日是否沖到設定的避沖生肖
+        const alertBox = document.getElementById('almanacZodiacAlertBox');
+        if (alertBox) {
+            const clashZ = getClashedAvoidZodiac(lunar);
+            const chongFull = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
+            if (clashZ) {
+                alertBox.style.background = '#fef2f2';
+                alertBox.style.border = '1px solid #fecaca';
+                alertBox.style.color = '#dc2626';
+                alertBox.innerText = `⚠️ 避沖提醒：此日「${chongFull}」，有沖到設定生肖（${clashZ}）！`;
+            } else {
+                alertBox.style.background = '#f0fdf4';
+                alertBox.style.border = '1px solid #bbf7d0';
+                alertBox.style.color = '#15803d';
+                const listLabel = avoidZodiacList.length > 0 ? avoidZodiacList.join('、') : '未設定';
+                alertBox.innerText = `✅ 避沖檢查通過：未沖到設定生肖（${listLabel}）`;
+            }
+        }
 
         const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
         const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
@@ -3729,22 +3802,82 @@ resetToInitial();
         resultText.innerText = "👆 快速查詢：" + cmdText;
         parseCommand(cmdText);
     }
+    // ✨ 專屬本命生肖避沖設定（避開「甲辰龍」與「己亥豬」沖煞日）
+        // ✨ 動態避沖生肖設定（預設避開「龍（甲辰龍）」與「豬（己亥豬）」，可在設定頁隨時調整）
+    const ALL_TWELVE_ZODIACS = [
+        { z: '鼠', label: '🐭 鼠' }, { z: '牛', label: '🐮 牛' }, { z: '虎', label: '🐯 虎' }, { z: '兔', label: '🐰 兔' },
+        { z: '龍', label: '🐲 龍' }, { z: '蛇', label: '🐍 蛇' }, { z: '馬', label: '🐴 馬' }, { z: '羊', label: '🐑 羊' },
+        { z: '猴', label: '🐵 猴' }, { z: '雞', label: '🐔 雞' }, { z: '狗', label: '🐶 狗' }, { z: '豬', label: '🐷 豬' }
+    ];
+    let avoidZodiacList = ['龍', '豬'];
+
+    function loadAvoidZodiacPrefs() {
+        const saved = localStorage.getItem('ai_avoid_zodiacs_v1');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed)) avoidZodiacList = parsed;
+            } catch (e) {}
+        }
+        renderZodiacSelectorUI();
+    }
+
+    function renderZodiacSelectorUI() {
+        const grid = document.getElementById('zodiacSelectorGrid');
+        const summary = document.getElementById('selectedZodiacSummary');
+        if (summary) {
+            summary.innerText = avoidZodiacList.length > 0
+                ? `目前避開：${avoidZodiacList.join('、')}`
+                : '目前無避沖限制';
+        }
+        if (!grid) return;
+        let html = '';
+        ALL_TWELVE_ZODIACS.forEach(item => {
+            const isSelected = avoidZodiacList.includes(item.z);
+            html += `<div class="zodiac-chip ${isSelected ? 'selected' : ''}" onclick="toggleAvoidZodiac('${item.z}')">${item.label}</div>`;
+        });
+        grid.innerHTML = html;
+    }
+
+    function toggleAvoidZodiac(z) {
+        const idx = avoidZodiacList.indexOf(z);
+        if (idx >= 0) {
+            avoidZodiacList.splice(idx, 1);
+        } else {
+            avoidZodiacList.push(z);
+        }
+        localStorage.setItem('ai_avoid_zodiacs_v1', JSON.stringify(avoidZodiacList));
+        renderZodiacSelectorUI();
+        initLunarWidget(); // 即時更新首頁雙曆小方卡狀態
+    }
+
+    function getClashedAvoidZodiac(lunar) {
+        if (!avoidZodiacList || avoidZodiacList.length === 0) return null;
+        const chongDesc = toTraditionalAlmanac(lunar.getDayChongDesc() || '');
+        for (const z of avoidZodiacList) {
+            if (chongDesc.includes(z)) return z;
+        }
+        return null;
+    }
+
+    function isAvoidZodiacClash(lunar) {
+        return getClashedAvoidZodiac(lunar) !== null;
+    }
 
     // ✨ 生活口語詞對應農民曆標準術語表
     function mapActionToAlmanacTerms(rawText) {
         const rules = [
-            { pattern: /祭祖|拜拜|祖先|上香|祭祀|掃墓|清明/, terms: ['祭祀', '謝墓'], label: '祭祀／祭祖' },
+            { pattern: /祭祖|拜拜|祖先|上香|祭祀|記事|記私|祈福|許願|還願|安太歲|掃墓|清明/, terms: ['祈福', '祭祀'], requireGoodDay: true, label: '祭祀祈福' },
             { pattern: /搬家|入宅|喬遷|搬新家/, terms: ['移徙', '入宅'], label: '搬家（移徙／入宅）' },
             { pattern: /結婚|嫁娶|訂婚|文定|迎娶/, terms: ['嫁娶', '訂盟', '納采'], label: '嫁娶／訂盟' },
-            { pattern: /剪髮|理髮|剪頭髮|剃頭/, terms: ['理髮', '剃頭'], label: '理髮' },
+            { pattern: /剪髮|理髮|禮法|里法|剪頭髮|剃頭/, terms: ['理髮', '剃頭'], label: '理髮' },
             { pattern: /開市|開業|開幕|開張|做生意/, terms: ['開市'], label: '開市開業' },
-            { pattern: /修繕|房屋修繕|修補|動土|裝修|修造|蓋房|動工/, terms: ['修造', '動土', '補垣'], label: '房屋修繕（修造／動土）' },
+            { pattern: /修繕|修扇|休善|房屋修繕|修補|動土|裝修|修造|蓋房|動工/, terms: ['修造', '動土', '補垣'], label: '房屋修繕（修造／動土）' },
             { pattern: /安床|換床/, terms: ['安床'], label: '安床' },
             { pattern: /出遊|旅遊|旅行|遠行|出國|出發/, terms: ['出行'], label: '出行旅遊' },
             { pattern: /看病|就醫|求醫|治療|開刀|手術/, terms: ['求醫', '治病', '醫療', '針灸'], label: '求醫治病' },
             { pattern: /簽約|立券|交易|買賣|交車/, terms: ['立券', '交易'], label: '立券交易' },
-            { pattern: /大掃除|打掃|掃除|清理/, terms: ['掃舍'], label: '掃舍大掃除' },
-            { pattern: /祈福|許願|還願|安太歲/, terms: ['祈福', '齋醮'], label: '祈福' }
+            { pattern: /大掃除|打掃|掃除|清理|斷捨離|清潔/, terms: ['掃舍'], label: '掃舍大掃除' },
         ];
         for (const r of rules) {
             if (r.pattern.test(rawText)) return r;
@@ -3860,8 +3993,12 @@ resetToInitial();
                         const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
                         const isYi = actionInfo.terms.some(t => yiList.includes(t));
                         const isJi = actionInfo.terms.some(t => jiList.includes(t));
+                        // 過濾掉「餘事勿取、諸事不宜」以及黑道凶日（只保留黃道吉日或非凶日）
+                        const hasBadTag = jiList.some(j => /餘事勿取|余事勿取|諸事不宜|诸事不宜/.test(j));
+                        const isBlackDay = lunar.getDayTianShenLuck && lunar.getDayTianShenLuck() === '凶';
+                        const passStrict = actionInfo.requireGoodDay ? (!hasBadTag && !isBlackDay && yiList.includes('祈福')) : !hasBadTag;
 
-                        if (isYi && !isJi) {
+                            if (isYi && !isJi && passStrict && !isAvoidZodiacClash(lunar)) {
                             const lunarStr = toTraditionalAlmanac(`農曆${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
                             const chongStr = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
                             const goodHours = getAuspiciousHoursText(lunar);
@@ -3912,11 +4049,13 @@ resetToInitial();
                     const lunar = solar.getLunar();
                     const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
                     const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
-
                     const isYi = actionInfo.terms.some(t => yiList.includes(t));
                     const isJi = actionInfo.terms.some(t => jiList.includes(t));
+                    const hasBadTag = jiList.some(j => /餘事勿取|余事勿取|諸事不宜|诸事不宜/.test(j));
+                    const isBlackDay = lunar.getDayTianShenLuck && lunar.getDayTianShenLuck() === '凶';
+                    const passStrict = actionInfo.requireGoodDay ? (!hasBadTag && !isBlackDay && yiList.includes('祈福')) : !hasBadTag;
 
-                    if (isYi && !isJi) {
+                        if (isYi && !isJi && passStrict && !isAvoidZodiacClash(lunar)) {
                         const lunarStr = toTraditionalAlmanac(`農曆${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
                         const chongStr = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
                         const goodHours = getAuspiciousHoursText(lunar);
@@ -3939,9 +4078,10 @@ resetToInitial();
                 speak(emptyMsg);
                 return;
             }
+            const avoidLabel = avoidZodiacList.length > 0 ? `🛡️ 已自動避開「${avoidZodiacList.join('、')}」沖煞日\n` : '';
+            let cardLines = `✨【${rangeLabel}・${actionInfo.label}吉日精選】\n${avoidLabel}`;
 
-            let cardLines = `✨【${rangeLabel}・${actionInfo.label}吉日精選】\n`;
-            foundDays.forEach((item, idx) => {
+       foundDays.forEach((item, idx) => {
                 cardLines += `${idx + 1}. ${item.solarStr}｜${item.lunarStr}（${item.chongStr}）\n   ⏰ 吉時：${item.goodHours}\n`;
             });
 
@@ -3967,7 +4107,11 @@ resetToInitial();
             const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
             const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
             const goodHours = getAuspiciousHoursText(lunar);
-
+            const clashedZ = getClashedAvoidZodiac(lunar);
+            const clashWarn = clashedZ
+                ? ` ⚠️ 特別提醒：這天「${toTraditionalAlmanac('沖' + lunar.getDayChongDesc())}」，有沖到設定生肖（${clashedZ}），建議改選其他吉日喔！`
+                : ` ✅ 這天沒有沖到設定生肖（${avoidZodiacList.join('、') || '無'}），可以安心安排！`;
+            
             let verdictMsg = "";
             if (actionInfo) {
                 const isYi = actionInfo.terms.some(t => yiList.includes(t));
@@ -3984,6 +4128,7 @@ resetToInitial();
                 const jiSpeech = jiList.length > 0 ? jiList.slice(0, 4).join('、') : '無特別禁忌';
                 verdictMsg = `${dateLabel}是${lunarStr}。當天適合：${yiSpeech}；比較不適合：${jiSpeech}。`;
             }
+            verdictMsg += clashWarn;
 
             statusText.innerText = `📅 已查詢 ${dateLabel} 農民曆`;
             resultText.innerText = "📅 " + verdictMsg;
@@ -3997,6 +4142,7 @@ resetToInitial();
     }
 
 window.addEventListener('DOMContentLoaded', () => {
+    loadAvoidZodiacPrefs();
     initLunarWidget();
     loadChantPresets();
     loadSavedChantPrefs();
@@ -4087,6 +4233,7 @@ window.addEventListener('DOMContentLoaded', () => {
             <div class="almanac-ganzhi" id="almanacGanZhi"></div>
         </div>
         <div id="almanacJieQiBox" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 8px 12px; border-radius: 12px; font-size: 0.86rem; font-weight: 700; text-align: center;"></div>
+        <div id="almanacZodiacAlertBox" style="padding: 8px 12px; border-radius: 12px; font-size: 0.86rem; font-weight: 800; text-align: center;"></div>
         <div class="almanac-yiji-box">
             <div class="almanac-row">
                 <div class="badge-yi">宜</div>
