@@ -1015,7 +1015,33 @@
             color: #1e293b;
             font-weight: 600;
         }
-
+        /* ✨ 手機窄螢幕防重疊自適應調整 */
+        @media (max-width: 420px) {
+            .greeting-box {
+                max-width: calc(100% - 172px) !important;
+            }
+            .greeting-title {
+                font-size: 1.72rem;
+            }
+            .greeting-sub {
+                font-size: 0.85rem;
+            }
+            .robot-illustration {
+                width: 102px;
+                height: 102px;
+                right: -10px;
+            }
+            .mini-lunar-card {
+                right: 88px;
+                width: 76px;
+            }
+            .mini-lunar-day {
+                font-size: 1.75rem;
+            }
+            .mini-lunar-sub {
+                font-size: 0.72rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -3536,8 +3562,50 @@ resetToInitial();
         });
     }
     // =========================================================================
+     // ================= 📅 農民曆雙曆方卡、宜忌詳情與語音查詢（全繁體中文版） ====================
+    function toTraditionalAlmanac(str) {
+        if (!str) return '';
+        const dict = {
+            '扫': '掃', '舍': '舍', '馀': '餘', '余': '餘', '诸': '諸', '事': '事', '宜': '宜',
+            '祭': '祭', '祀': '祀', '祈': '祈', '福': '福', '求': '求', '嗣': '嗣', '开': '開',
+            '光': '光', '塑': '塑', '绘': '繪', '斋': '齋', '醮': '醮', '沐': '沐', '浴': '浴',
+            '剃': '剃', '头': '頭', '整': '整', '手': '手', '足': '足', '甲': '甲', '冠': '冠',
+            '笄': '笄', '嫁': '嫁', '娶': '娶', '纳': '納', '采': '采', '问': '問', '名': '名',
+            '订': '訂', '盟': '盟', '进': '進', '人': '人', '口': '口', '移': '移', '徙': '徙',
+            '安': '安', '床': '床', '床': '床', '帐': '帳', '帷': '帷', '修': '修', '造': '造',
+            '动': '動', '土': '土', '起': '起', '基': '基', '竖': '豎', '柱': '柱', '上': '上',
+            '梁': '梁', '盖': '蓋', '屋': '屋', '合': '合', '脊': '脊', '门': '門', '户': '戶',
+            '作': '作', '灶': '灶', '厕': '廁', '仓': '倉', '库': '庫', '市': '市', '立': '立',
+            '券': '券', '交': '交', '易': '易', '财': '財', '挂': '掛', '匾': '匾', '出': '出',
+            '行': '行', '赴': '赴', '任': '任', '远': '遠', '回': '回', '破': '破', '坏': '壞',
+            '垣': '垣', '墙': '牆', '伐': '伐', '木': '木', '架': '架', '马': '馬', '猎': '獵',
+            '渔': '漁', '捕': '捕', '鱼': '魚', '乘': '乘', '船': '船', '渡': '渡', '水': '水',
+            '栽': '栽', '种': '種', '牧': '牧', '养': '養', '畜': '畜', '禽': '禽', '医': '醫',
+            '疗': '療', '针': '針', '灸': '灸', '服': '服', '药': '藥', '裁': '裁', '衣': '衣',
+            '经': '經', '络': '絡', '酝': '醞', '酿': '釀', '鼓': '鼓', '铸': '鑄', '冶': '冶',
+            '器': '器', '物': '物', '入学': '入學', '习': '習', '艺': '藝', '启': '啟', '攒': '攢',
+            '葬': '葬', '谢': '謝', '墓': '墓', '碑': '碑', '除': '除', '服': '服', '成': '成',
+            '入': '入', '殓': '殮', '移': '移', '柩': '柩', '惊': '驚', '蛰': '蟄', '谷': '穀',
+            '雨': '雨', '满': '滿', '芒': '芒', '处': '處', '暑': '暑', '寒': '寒', '露': '露',
+            '霜': '霜', '降': '降', '小': '小', '大': '大', '雪': '雪', '冬': '冬', '至': '至',
+            '夏': '夏', '春': '春', '分': '分', '秋': '秋', '清': '清', '明': '明', '立': '立',
+            '白': '白', '龙': '龍', '虎': '虎', '蛇': '蛇', '鸡': '雞', '狗': '狗', '猪': '豬',
+            '鼠': '鼠', '牛': '牛', '兔': '兔', '羊': '羊', '猴': '猴', '东': '東', '南': '南',
+            '西': '西', '北': '北', '中': '中', '宫': '宮', '房': '房', '碓': '碓', '磨': '磨',
+            '栖': '棲', '厨': '廚', '炉': '爐', '外': '外', '内': '內', '阳': '陽', '阴': '陰',
+            '德': '德', '恩': '恩', '母': '母', '四': '四', '相': '相', '时': '時', '岁': '歲',
+            '月': '月', '日': '日', '天': '天', '赦': '赦', '愿': '願', '六': '六', '仪': '儀',
+            '玉': '玉', '堂': '堂', '金': '金', '匮': '匱', '宝': '寶', '光': '光', '青': '青',
+            '司': '司', '命': '命', '明': '明', '堂': '堂', '不': '不', '将': '將', '吉': '吉',
+            '期': '期', '普': '普', '护': '護', '福': '福', '生': '生', '圣': '聖', '心': '心',
+            '益': '益', '后': '後', '续': '續', '世': '世', '民': '民', '巫': '巫', '临': '臨',
+            '喜': '喜', '神': '神', '贵': '貴', '驿': '驛', '天后': '天后', '解': '解', '除': '除',
+            '鸣': '鳴', '吠': '吠', '对': '對', '五': '五', '富': '富', '厌': '厭', '煞': '煞',
+            '贡': '貢', '兵': '兵', '宝': '寶', '义': '義', '专': '專', '制': '制', '伐': '伐'
+        };
+        return String(str).split('').map(ch => dict[ch] || ch).join('');
+    }
 
-    // ==================== 📅 農民曆雙曆方卡、宜忌詳情與語音查詢 ====================
     function initLunarWidget() {
         if (typeof Solar === 'undefined') return;
         const now = new Date();
@@ -3548,8 +3616,8 @@ resetToInitial();
         document.getElementById('miniSolarMonthWeek').innerText = `${solar.getMonth()}月 週${weekNames[solar.getWeek()]}`;
         document.getElementById('miniSolarDay').innerText = solar.getDay();
 
-        const jieQi = lunar.getJieQi();
-        const lunarShort = jieQi ? `🌿 ${jieQi}` : `${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`;
+        const jieQi = toTraditionalAlmanac(lunar.getJieQi());
+        const lunarShort = jieQi ? `🌿 ${jieQi}` : toTraditionalAlmanac(`${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
         document.getElementById('miniLunarText').innerText = lunarShort;
     }
 
@@ -3566,31 +3634,32 @@ resetToInitial();
         document.getElementById('almanacSolarFull').innerText =
             `陽曆 ${solar.getYear()} 年 ${solar.getMonth()} 月 ${solar.getDay()} 日（星期${weekNames[solar.getWeek()]}）`;
         document.getElementById('almanacLunarFull').innerText =
-            `農曆 ${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`;
+            toTraditionalAlmanac(`農曆 ${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
         document.getElementById('almanacGanZhi').innerText =
-            `${lunar.getYearInGanZhi()}年（${lunar.getYearShengXiao()}年） ${lunar.getMonthInGanZhi()}月 ${lunar.getDayInGanZhi()}日`;
+            toTraditionalAlmanac(`${lunar.getYearInGanZhi()}年（${lunar.getYearShengXiao()}年） ${lunar.getMonthInGanZhi()}月 ${lunar.getDayInGanZhi()}日`);
 
-        const todayJieQi = lunar.getJieQi();
+        const todayJieQi = toTraditionalAlmanac(lunar.getJieQi());
         const nextJieQi = lunar.getNextJieQi();
+        const nextJieQiName = toTraditionalAlmanac(nextJieQi.getName());
         let jieQiText = todayJieQi
             ? `🌿 今日節氣：【${todayJieQi}】`
-            : `🌿 近期節氣：下一個節氣為「${nextJieQi.getName()}」（${nextJieQi.getSolar().toYmd()}）`;
+            : `🌿 近期節氣：下一個節氣為「${nextJieQiName}」（${nextJieQi.getSolar().toYmd()}）`;
         document.getElementById('almanacJieQiBox').innerText = jieQiText;
 
-        const yiList = lunar.getDayYi();
-        const jiList = lunar.getDayJi();
-        document.getElementById('almanacYiList').innerText = (yiList && yiList.length > 0) ? yiList.join('、') : '諸事不宜';
-        document.getElementById('almanacJiList').innerText = (jiList && jiList.length > 0) ? jiList.join('、') : '無特別禁忌';
+        const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
+        const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
+        document.getElementById('almanacYiList').innerText = yiList.length > 0 ? yiList.join('、') : '諸事不宜';
+        document.getElementById('almanacJiList').innerText = jiList.length > 0 ? jiList.join('、') : '無特別禁忌';
 
-        document.getElementById('almanacChongSha').innerText = `沖${lunar.getDayChongDesc()} 煞${lunar.getDaySha()}`;
-        document.getElementById('almanacTaiShen').innerText = lunar.getDayPositionTai() || '無';
-        const jiShen = lunar.getDayJiShen();
-        document.getElementById('almanacJiShen').innerText = (jiShen && jiShen.length > 0) ? jiShen.slice(0, 6).join('、') : '無';
+        document.getElementById('almanacChongSha').innerText = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()} 煞${lunar.getDaySha()}`);
+        document.getElementById('almanacTaiShen').innerText = toTraditionalAlmanac(lunar.getDayPositionTai()) || '無';
+        const jiShen = (lunar.getDayJiShen() || []).map(toTraditionalAlmanac);
+        document.getElementById('almanacJiShen').innerText = jiShen.length > 0 ? jiShen.slice(0, 6).join('、') : '無';
 
         document.getElementById('almanacModal').style.display = 'flex';
     }
 
-       function speakTodayAlmanac() {
+    function speakTodayAlmanac() {
         if (typeof Solar === 'undefined') {
             statusText.innerText = "⚠️ 農民曆資料載入中，請稍候再試";
             return;
@@ -3598,14 +3667,14 @@ resetToInitial();
         openAlmanacModal();
         const now = new Date();
         const lunar = Solar.fromDate(now).getLunar();
-        const lunarDateStr = `農曆${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`;
-        const jieQi = lunar.getJieQi();
+        const lunarDateStr = toTraditionalAlmanac(`農曆${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
+        const jieQi = toTraditionalAlmanac(lunar.getJieQi());
         const jieQiSpeech = jieQi ? `，今天剛好是節氣${jieQi}` : "";
-        const yiArr = lunar.getDayYi() || [];
-        const jiArr = lunar.getDayJi() || [];
+        const yiArr = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
+        const jiArr = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
         const yiSpeech = yiArr.length > 0 ? yiArr.slice(0, 5).join('、') : '沒有特別適合的項目';
         const jiSpeech = jiArr.length > 0 ? jiArr.slice(0, 4).join('、') : '沒有特別禁忌';
-        const chongSpeech = `沖${lunar.getDayChongDesc()}、煞${lunar.getDaySha()}`;
+        const chongSpeech = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}、煞${lunar.getDaySha()}`);
 
         const replyMsg = `今天是${lunarDateStr}${jieQiSpeech}。今天適合：${yiSpeech}；比較不適合：${jiSpeech}；另外今天${chongSpeech}喔。`;
         statusText.innerText = "📅 已為您查詢今日農民曆";
@@ -3614,7 +3683,6 @@ resetToInitial();
 
         speak(replyMsg);
     }
-
 window.addEventListener('DOMContentLoaded', () => {
     initLunarWidget();
     loadChantPresets();
