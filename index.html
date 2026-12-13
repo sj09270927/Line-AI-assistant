@@ -1149,68 +1149,72 @@
             font-size: 1.08rem;
             line-height: 1.45;
         }
-        /* ✨ 農民曆彈窗內：精巧版月曆擇日樣式（一屏同時看月曆與詳情） */
+         /* ✨ 農民曆彈窗內：大字加粗版月曆擇日樣式 */
         .cal-months-stack {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            margin-top: 6px;
+            gap: 10px;
+            margin-top: 8px;
         }
         .cal-month-box {
             background: #ffffff;
             border: 1.5px solid #e2e8f0;
-            border-radius: 12px;
+            border-radius: 14px;
             overflow: hidden;
         }
         .cal-month-header {
             background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
             color: #ffffff;
             text-align: center;
-            font-weight: 800;
-            font-size: 0.85rem;
-            padding: 4px 0;
+            font-weight: 900;
+            font-size: 1rem;
+            padding: 6px 0;
+            letter-spacing: 0.5px;
         }
         .cal-week-row, .cal-days-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
             text-align: center;
-            padding: 2px 4px;
+            padding: 4px 5px;
         }
         .cal-week-row {
             background: #fffbeb;
-            font-size: 0.74rem;
-            font-weight: 700;
+            font-size: 0.88rem;
+            font-weight: 800;
             color: #92400e;
-            border-bottom: 1px solid #fde68a;
+            border-bottom: 1.5px solid #fde68a;
         }
         .cal-day-cell {
-            height: 28px;
+            height: 36px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.82rem;
-            color: #94a3b8;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #64748b;
         }
         .cal-day-cell.is-lucky {
             cursor: pointer;
-            font-weight: 800;
+            font-weight: 900;
             color: #ffffff;
         }
         .cal-day-cell.is-lucky span {
-            width: 24px;
-            height: 24px;
+            width: 31px;
+            height: 31px;
             border-radius: 50%;
             background: #d97706;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            font-size: 1.02rem;
             transition: transform 0.15s, background 0.15s;
         }
         .cal-day-cell.is-lucky.selected span {
             background: #dc2626;
-            box-shadow: 0 0 0 2.5px #fecaca;
-            transform: scale(1.1);
+            box-shadow: 0 0 0 3px #fecaca;
+            transform: scale(1.12);
         }
+
          /* ✨ 仿科技紫微網：護眼大字版彩色徽章農民曆卡片 */
         .zw-almanac-card {
             background: #fffbeb;
@@ -1292,6 +1296,16 @@
             font-weight: 800;
             letter-spacing: 0.5px;
         }
+        .zw-pill-jishi {
+            background: #dc2626;
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
     </style>
 </head>
 <body>
@@ -3990,8 +4004,15 @@ resetToInitial();
             jiEl.innerHTML = '<span style="color:#64748b;">無特別禁忌</span>';
         }
 
-        // 吉時
-        document.getElementById('almanacLuckyHours').innerText = getAuspiciousHoursText(lunar);
+        // 吉時（紅底白字小圓角膠囊）
+        const luckyHoursArr = getAuspiciousHoursText(lunar).split('、').filter(Boolean);
+        const luckyHoursEl = document.getElementById('almanacLuckyHours');
+        if (luckyHoursArr.length > 0) {
+            luckyHoursEl.innerHTML = luckyHoursArr.map(h => `<span class="zw-pill-jishi">${escapeHtml(h)}</span>`).join('');
+        } else {
+            luckyHoursEl.innerHTML = '<span style="color:#64748b;">無特別吉時</span>';
+        }
+
     }
 
     function openAlmanacModal(customDate) {
