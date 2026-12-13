@@ -1042,6 +1042,36 @@
                 font-size: 0.72rem;
             }
         }
+        /* ✨ 首頁常用指令快速點擊按鈕列 */
+        .quick-cmd-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 2px 2px 6px 2px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .quick-cmd-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .quick-cmd-chip {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid #bfdbfe;
+            color: #1e40af;
+            padding: 6px 12px;
+            border-radius: 18px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(147, 197, 253, 0.18);
+            transition: transform 0.15s, background 0.15s;
+            flex-shrink: 0;
+        }
+        .quick-cmd-chip:active {
+            transform: scale(0.94);
+            background: #dbeafe;
+        }
     </style>
 </head>
 <body>
@@ -1143,7 +1173,15 @@
                 </div>
             </div>
         </div>
-        
+        <!-- ✨ 常用語音指令快速點擊按鈕列（免開口一鍵查詢） -->
+        <div class="quick-cmd-bar">
+            <button type="button" class="quick-cmd-chip" onclick="runQuickCommand('今天農民曆適合做什麼？')">📅 今日農民曆</button>
+            <button type="button" class="quick-cmd-chip" onclick="runQuickCommand('下週六適合祭祖嗎？')">🕯️ 下週六祭祖嗎</button>
+            <button type="button" class="quick-cmd-chip" onclick="runQuickCommand('最近一個月內適合搬家的吉日和吉時？')">🏠 1個月內搬家吉日</button>
+            <button type="button" class="quick-cmd-chip" onclick="runQuickCommand('最近一個月內適合嫁娶的吉日和吉時？')">💍 1個月內嫁娶吉日</button>
+            <button type="button" class="quick-cmd-chip" onclick="runQuickCommand('最近一個月內適合理髮的吉日和吉時？')">💇 1個月內理髮吉日</button>
+            <button type="button" class="quick-cmd-chip" onclick="switchTabByName('stats')">📊 本月記帳統計</button>
+        </div>        
         <div class="voice-section">
             <div class="mic-wrapper" id="micWrapper">
                 <div class="mic-ripple"></div>
@@ -2777,11 +2815,11 @@ return result;
 function parseCommand(text) {
 statusText.innerText = "AI 正在分析語意...";
 let pendingData = null;
-// ✨ 優先判斷是否為「查詢農民曆 / 今天適合或不適合做什麼」語音指令
-const hasAlmanacKeyword = /農民曆|農曆|黃曆|陰曆|適合做什麼|不適合做什麼|適合幹嘛|不適合幹嘛|禁忌|忌諱|節氣|沖煞|適合.*嗎|好日子|幾月幾號|初幾/.test(text);
+// ✨ 優先判斷是否為「查詢農民曆 / 吉日吉時 / 某日適合做某事嗎」語音指令
+const hasAlmanacKeyword = /農民曆|農曆|黃曆|陰曆|適合|不適合|吉日|吉時|好日子|禁忌|忌諱|節氣|沖煞|幾月幾號|初幾/.test(text);
 const isLogExpenseOrNote = /花|買|元|塊|提醒|叫我|通知|記帳|日記/.test(text);
 if (hasAlmanacKeyword && !isLogExpenseOrNote) {
-    speakTodayAlmanac();
+    handleAlmanacQuery(text);
     return;
 }
 const hasExpenseKeyword = /花|買|元|塊|付|費|錢/.test(text);
@@ -3622,12 +3660,12 @@ resetToInitial();
         document.getElementById('miniLunarText').innerText = lunarShort;
     }
 
-    function openAlmanacModal() {
+        function openAlmanacModal(customDate) {
         if (typeof Solar === 'undefined') {
             alert("農民曆元件載入中，請稍候再試！");
             return;
         }
-        const now = new Date();
+        const now = customDate instanceof Date ? customDate : new Date();
         const solar = Solar.fromDate(now);
         const lunar = solar.getLunar();
         const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
@@ -3683,6 +3721,220 @@ resetToInitial();
         voiceHint.innerText = "請點擊麥克風開始";
 
         speak(replyMsg);
+    }
+
+    // ✨ 快速按鈕觸發入口
+    function runQuickCommand(cmdText) {
+        resultText.innerText = "👆 快速查詢：" + cmdText;
+        parseCommand(cmdText);
+    }
+
+    // ✨ 生活口語詞對應農民曆標準術語表
+    function mapActionToAlmanacTerms(rawText) {
+        const rules = [
+            { pattern: /祭祖|拜拜|祖先|上香|祭祀|掃墓|清明/, terms: ['祭祀', '謝墓'], label: '祭祀／祭祖' },
+            { pattern: /搬家|入宅|喬遷|搬新家/, terms: ['移徙', '入宅'], label: '搬家（移徙／入宅）' },
+            { pattern: /結婚|嫁娶|訂婚|文定|迎娶/, terms: ['嫁娶', '訂盟', '納采'], label: '嫁娶／訂盟' },
+            { pattern: /剪髮|理髮|剪頭髮|剃頭/, terms: ['理髮', '剃頭'], label: '理髮' },
+            { pattern: /開市|開業|開幕|開張|做生意/, terms: ['開市'], label: '開市開業' },
+            { pattern: /動土|裝修|修造|蓋房|動工/, terms: ['修造', '動土'], label: '修造動土' },
+            { pattern: /安床|換床/, terms: ['安床'], label: '安床' },
+            { pattern: /出遊|旅遊|旅行|遠行|出國|出發/, terms: ['出行'], label: '出行旅遊' },
+            { pattern: /看病|就醫|求醫|治療|開刀|手術/, terms: ['求醫', '治病', '醫療', '針灸'], label: '求醫治病' },
+            { pattern: /簽約|立券|交易|買賣|交車/, terms: ['立券', '交易'], label: '立券交易' },
+            { pattern: /大掃除|打掃|掃除|清理/, terms: ['掃舍'], label: '掃舍大掃除' },
+            { pattern: /祈福|許願|還願|安太歲/, terms: ['祈福', '齋醮'], label: '祈福' }
+        ];
+        for (const r of rules) {
+            if (r.pattern.test(rawText)) return r;
+        }
+        // 若未命中常見詞，嘗試抓取「適合XX」中間的 2~4 個字
+        const m = rawText.match(/適合([^\s？?嗎的吉日和時]{2,4})/);
+        if (m && m[1]) {
+            const term = toTraditionalAlmanac(m[1]);
+            return { terms: [term], label: term };
+        }
+        return null;
+    }
+
+    // ✨ 取得指定日期的農民曆吉時（十二時辰中為「吉」的時段）
+    function getAuspiciousHoursText(lunar) {
+        try {
+            const times = lunar.getTimes();
+            const hourRanges = ['23-01', '01-03', '03-05', '05-07', '07-09', '09-11', '11-13', '13-15', '15-17', '17-19', '19-21', '21-23'];
+            const goodHours = [];
+            for (let i = 0; i < times.length && i < 12; i++) {
+                const t = times[i];
+                if (t.getTianShenLuck && t.getTianShenLuck() === '吉') {
+                    goodHours.push(`${t.getZhi()}時(${hourRanges[i]})`);
+                }
+            }
+            return goodHours.length > 0 ? goodHours.slice(0, 4).join('、') : '辰時(07-09)、午時(11-13)';
+        } catch (e) {
+            return '辰時(07-09)、午時(11-13)';
+        }
+    }
+
+    // ✨ 解析相對日期（明天、後天、本週X、下週X、X月X日）
+    function parseTargetDateFromQuery(text) {
+        const now = new Date();
+        const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        if (/明天|明日/.test(text)) {
+            base.setDate(base.getDate() + 1);
+            return base;
+        }
+        if (/後天/.test(text)) {
+            base.setDate(base.getDate() + 2);
+            return base;
+        }
+        // 匹配「這週/本週/下週/下下週 + 星期一~日」
+        const weekMatch = text.match(/(這|本|下下|下)(?:週|周|星期|禮拜)([一二三四五六日天])/);
+        if (weekMatch) {
+            const prefix = weekMatch[1];
+            const dayMap = { '日': 0, '天': 0, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6 };
+            const targetW = dayMap[weekMatch[2]];
+            const currentW = base.getDay();
+            let diff = targetW - currentW;
+            if (prefix === '下') {
+                diff += 7;
+            } else if (prefix === '下下') {
+                diff += 14;
+            } else if (diff < 0) {
+                diff += 7;
+            }
+            base.setDate(base.getDate() + diff);
+            return base;
+        }
+        // 匹配「X月X日/號」
+        const mdMatch = text.match(/(\d{1,2})月(\d{1,2})[號日]?/);
+        if (mdMatch) {
+            const m = parseInt(mdMatch[1], 10) - 1;
+            const d = parseInt(mdMatch[2], 10);
+            const target = new Date(now.getFullYear(), m, d);
+            if (target < base) target.setFullYear(now.getFullYear() + 1);
+            return target;
+        }
+        return null;
+    }
+
+    // ✨ 農民曆智慧總控台（分流：1.範圍找吉日吉時 / 2.指定某天適合嗎 / 3.查詢今日農民曆）
+    function handleAlmanacQuery(text) {
+        if (typeof Solar === 'undefined') {
+            statusText.innerText = "⚠️ 農民曆資料載入中，請稍候再試";
+            return;
+        }
+        const actionInfo = mapActionToAlmanacTerms(text);
+        const isRangeSearch = /最近|未來|內|吉日|好日子|哪幾天|什麼時候適合/.test(text);
+
+        // 情況 1：查詢「最近 X 個月／天內適合 XX 的吉日和吉時」
+        if (isRangeSearch && actionInfo) {
+            let daysToScan = 30;
+            let rangeLabel = "最近 1 個月";
+            const monthMatch = text.match(/(?:最近|未來)?\s*([一二兩三四五六1-6])\s*個?月/);
+            const dayMatch = text.match(/(?:最近|未來)?\s*(\d{1,3})\s*天/);
+            const cnNum = { '一': 1, '二': 2, '兩': 2, '三': 3, '四': 4, '五': 5, '六': 6 };
+
+            if (monthMatch) {
+                const mCount = cnNum[monthMatch[1]] || parseInt(monthMatch[1], 10) || 1;
+                daysToScan = mCount * 30;
+                rangeLabel = `最近 ${mCount} 個月`;
+            } else if (dayMatch) {
+                daysToScan = Math.min(parseInt(dayMatch[1], 10), 180);
+                rangeLabel = `最近 ${daysToScan} 天`;
+            }
+
+            const now = new Date();
+            const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+            const foundDays = [];
+
+            for (let i = 0; i <= daysToScan; i++) {
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+                const solar = Solar.fromDate(d);
+                const lunar = solar.getLunar();
+                const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
+                const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
+
+                const isYi = actionInfo.terms.some(t => yiList.includes(t));
+                const isJi = actionInfo.terms.some(t => jiList.includes(t));
+
+                if (isYi && !isJi) {
+                    const lunarStr = toTraditionalAlmanac(`農曆${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
+                    const chongStr = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
+                    const goodHours = getAuspiciousHoursText(lunar);
+                    foundDays.push({
+                        solarStr: `${solar.getMonth()}月${solar.getDay()}日(週${weekNames[solar.getWeek()]})`,
+                        lunarStr: lunarStr,
+                        chongStr: chongStr,
+                        goodHours: goodHours
+                    });
+                    if (foundDays.length >= 5) break; // 最多精選前 5 個最近吉日
+                }
+            }
+
+            if (foundDays.length === 0) {
+                const emptyMsg = `${rangeLabel}內沒有找到特別標註宜「${actionInfo.label}」的吉日喔，建議可擴大月份再查詢看看！`;
+                statusText.innerText = "📅 吉日查詢完成";
+                resultText.innerText = "📅 " + emptyMsg;
+                voiceHint.innerText = "請點擊麥克風開始";
+                speak(emptyMsg);
+                return;
+            }
+
+            let cardLines = `✨【${rangeLabel}內・${actionInfo.label}吉日精選】\n`;
+            foundDays.forEach((item, idx) => {
+                cardLines += `${idx + 1}. ${item.solarStr}｜${item.lunarStr}（${item.chongStr}）\n   ⏰ 吉時：${item.goodHours}\n`;
+            });
+
+            const first = foundDays[0];
+            const speechMsg = `${rangeLabel}內適合${actionInfo.label}的吉日，最近的一天是${first.solarStr}，${first.lunarStr}，當天吉時推薦${first.goodHours}。畫面已為您列出前${foundDays.length}個好日子喔！`;
+
+            statusText.innerText = `📅 已為您找到 ${foundDays.length} 個吉日`;
+            resultText.innerText = cardLines.trim();
+            voiceHint.innerText = "請點擊麥克風開始";
+            speak(speechMsg);
+            return;
+        }
+
+        // 情況 2：指定特定日期查詢（如「下週六適合祭祖嗎？」、「明天適合剪頭髮嗎？」）
+        const targetDate = parseTargetDateFromQuery(text);
+        if (targetDate) {
+            openAlmanacModal(targetDate);
+            const solar = Solar.fromDate(targetDate);
+            const lunar = solar.getLunar();
+            const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+            const dateLabel = `${solar.getMonth()}月${solar.getDay()}日星期${weekNames[solar.getWeek()]}`;
+            const lunarStr = toTraditionalAlmanac(`農曆${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
+            const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
+            const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
+            const goodHours = getAuspiciousHoursText(lunar);
+
+            let verdictMsg = "";
+            if (actionInfo) {
+                const isYi = actionInfo.terms.some(t => yiList.includes(t));
+                const isJi = actionInfo.terms.some(t => jiList.includes(t));
+                if (isYi && !isJi) {
+                    verdictMsg = `${dateLabel}（${lunarStr}）非常適合「${actionInfo.label}」喔！當天吉時為：${goodHours}。`;
+                } else if (isJi) {
+                    verdictMsg = `${dateLabel}（${lunarStr}）農民曆上標註忌諱「${actionInfo.label}」，建議避開或另擇吉日喔！`;
+                } else {
+                    verdictMsg = `${dateLabel}（${lunarStr}）屬於平常日，沒有特別禁忌「${actionInfo.label}」，若要進行可選吉時：${goodHours}。`;
+                }
+            } else {
+                const yiSpeech = yiList.length > 0 ? yiList.slice(0, 5).join('、') : '諸事不宜';
+                const jiSpeech = jiList.length > 0 ? jiList.slice(0, 4).join('、') : '無特別禁忌';
+                verdictMsg = `${dateLabel}是${lunarStr}。當天適合：${yiSpeech}；比較不適合：${jiSpeech}。`;
+            }
+
+            statusText.innerText = `📅 已查詢 ${dateLabel} 農民曆`;
+            resultText.innerText = "📅 " + verdictMsg;
+            voiceHint.innerText = "請點擊麥克風開始";
+            speak(verdictMsg);
+            return;
+        }
+
+        // 情況 3：預設查詢「今日農民曆」
+        speakTodayAlmanac();
     }
 window.addEventListener('DOMContentLoaded', () => {
     initLunarWidget();
