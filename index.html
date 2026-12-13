@@ -1149,7 +1149,68 @@
             font-size: 1.08rem;
             line-height: 1.45;
         }
-
+        /* ✨ 農民曆彈窗內：雙月曆擇日樣式（手機版上下排呈現） */
+        .cal-months-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .cal-month-box {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .cal-month-header {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            color: #ffffff;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.92rem;
+            padding: 6px 0;
+        }
+        .cal-week-row, .cal-days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            padding: 4px 6px;
+        }
+        .cal-week-row {
+            background: #fffbeb;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #92400e;
+            border-bottom: 1px solid #fde68a;
+        }
+        .cal-day-cell {
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.88rem;
+            color: #94a3b8;
+        }
+        .cal-day-cell.is-lucky {
+            cursor: pointer;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .cal-day-cell.is-lucky span {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #d97706;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s, background 0.15s;
+        }
+        .cal-day-cell.is-lucky.selected span {
+            background: #dc2626;
+            box-shadow: 0 0 0 3px #fecaca;
+            transform: scale(1.12);
+        }
 
     </style>
 </head>
@@ -1258,13 +1319,7 @@
                 </div>
             </div>
         </div>
-                      <!-- ✨ 常用語音指令快速點擊按鈕列（3 顆精簡四字版） -->
-        <div class="quick-cmd-bar">
-            <button type="button" class="quick-cmd-chip chip-red" onclick="runQuickCommand('最近一個月內適合祭祀的吉日和吉時？')">🕯️ 祭祀吉日</button>
-            <button type="button" class="quick-cmd-chip chip-green" onclick="runQuickCommand('最近一個月內適合理髮的吉日和吉時？')">💇 理髮吉日</button>
-            <button type="button" class="quick-cmd-chip chip-blue" onclick="runQuickCommand('最近一個月內適合房屋修繕的吉日和吉時？')">🏠 修繕吉日</button>
-        </div>
-        <div class="voice-section">
+            <div class="voice-section">
             <div class="mic-wrapper" id="micWrapper">
                 <div class="mic-ripple"></div>
                 <div class="mic-ripple delay-1"></div>
@@ -2866,14 +2921,13 @@ recognition.stop();
 }
 }
 });
-         function toggleStopButtonsDisplay(show) {
+    function toggleStopButtonsDisplay(show) {
         const displayVal = show ? 'inline-flex' : 'none';
-        ['stopSpeakBtn', 'modalStopSpeakBtn'].forEach(id => {
+        ['stopSpeakBtn', 'modalStopSpeakBtn', 'almanacStopSpeakBtn'].forEach(id => {
             const btn = document.getElementById(id);
             if (btn) btn.style.display = displayVal;
         });
     }
-
     function stopSpeakingNow() {
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
@@ -3797,13 +3851,10 @@ resetToInitial();
         }
     }
 
-    function openAlmanacModal(customDate) {
-        if (typeof Solar === 'undefined') {
-            alert("農民曆元件載入中，請稍候再試！");
-            return;
-        }
-        const now = customDate instanceof Date ? customDate : new Date();
-        const solar = Solar.fromDate(now);
+    let modalLuckyDateMap = {};
+
+    function renderAlmanacDayDetails(targetDate) {
+        const solar = Solar.fromDate(targetDate);
         const lunar = solar.getLunar();
         const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
 
@@ -3817,12 +3868,10 @@ resetToInitial();
         const todayJieQi = toTraditionalAlmanac(lunar.getJieQi());
         const nextJieQi = lunar.getNextJieQi();
         const nextJieQiName = toTraditionalAlmanac(nextJieQi.getName());
-        let jieQiText = todayJieQi
+        document.getElementById('almanacJieQiBox').innerText = todayJieQi
             ? `🌿 今日節氣：【${todayJieQi}】`
             : `🌿 近期節氣：下一個節氣為「${nextJieQiName}」（${nextJieQi.getSolar().toYmd()}）`;
-        document.getElementById('almanacJieQiBox').innerText = jieQiText;
 
-        // ✨ 顯示當日是否沖到設定的避沖生肖
         const alertBox = document.getElementById('almanacZodiacAlertBox');
         if (alertBox) {
             const clashZ = getClashedAvoidZodiac(lunar);
@@ -3847,11 +3896,150 @@ resetToInitial();
         document.getElementById('almanacJiList').innerText = jiList.length > 0 ? jiList.join('、') : '無特別禁忌';
 
         document.getElementById('almanacChongSha').innerText = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()} 煞${lunar.getDaySha()}`);
+        document.getElementById('almanacLuckyHours').innerText = getAuspiciousHoursText(lunar);
         document.getElementById('almanacTaiShen').innerText = toTraditionalAlmanac(lunar.getDayPositionTai()) || '無';
         const jiShen = (lunar.getDayJiShen() || []).map(toTraditionalAlmanac);
         document.getElementById('almanacJiShen').innerText = jiShen.length > 0 ? jiShen.slice(0, 6).join('、') : '無';
+    }
 
+    function openAlmanacModal(customDate) {
+        if (typeof Solar === 'undefined') {
+            alert("農民曆元件載入中，請稍候再試！");
+            return;
+        }
+        const now = customDate instanceof Date ? customDate : new Date();
+        document.getElementById('almanacModalMainTitle').innerText = "📅 農民曆宜忌與擇日";
+        document.getElementById('almanacCalendarResultWrap').style.display = 'none';
+        renderAlmanacDayDetails(now);
         document.getElementById('almanacModal').style.display = 'flex';
+    }
+
+     // ✨ 通用彈窗月曆渲染引擎（快捷按鈕 & 首頁語音查詢共用）
+    function renderLuckyCalendarInModal(label, rangeLabel, luckyDates) {
+        openAlmanacModal(luckyDates.length > 0 ? luckyDates[0].date : new Date());
+
+        const resultWrap = document.getElementById('almanacCalendarResultWrap');
+        const summaryEl = document.getElementById('almanacCalSummaryText');
+        const monthsContainer = document.getElementById('almanacCalMonthsContainer');
+        resultWrap.style.display = 'block';
+
+        if (luckyDates.length === 0) {
+            summaryEl.innerText = `${rangeLabel}內無符合「${label}」且避沖的吉日`;
+            monthsContainer.innerHTML = '';
+            const emptyMsg = `${rangeLabel}內沒有找到符合${label}的吉日喔。`;
+            statusText.innerText = "📅 吉日查詢完成";
+            resultText.innerText = "📅 " + emptyMsg;
+            speak(emptyMsg);
+            return;
+        }
+
+        summaryEl.innerText = `【宜】${label}（${rangeLabel}），共 ${luckyDates.length} 筆吉日`;
+
+        // 找出所有吉日涵蓋的不重複「年-月」，依序上下排渲染月曆
+        const monthKeys = [];
+        luckyDates.forEach(item => {
+            const y = item.date.getFullYear();
+            const m = item.date.getMonth();
+            if (!monthKeys.some(mk => mk.y === y && mk.m === m)) {
+                monthKeys.push({ y, m });
+            }
+        });
+
+        const firstLuckyKey = luckyDates[0].key;
+        let calHtml = '';
+
+        monthKeys.forEach(({ y, m }) => {
+            const firstDayOfMonth = new Date(y, m, 1).getDay();
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+            calHtml += `
+                <div class="cal-month-box">
+                    <div class="cal-month-header">${y}年${m + 1}月</div>
+                    <div class="cal-week-row">
+                        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+                    </div>
+                    <div class="cal-days-grid">
+            `;
+
+            for (let empty = 0; empty < firstDayOfMonth; empty++) {
+                calHtml += `<div class="cal-day-cell"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const key = `${y}-${m + 1}-${day}`;
+                const isLucky = Boolean(modalLuckyDateMap[key]);
+                const isSelected = key === firstLuckyKey;
+                if (isLucky) {
+                    calHtml += `<div class="cal-day-cell is-lucky ${isSelected ? 'selected' : ''}" data-cal-key="${key}" onclick="selectModalLuckyDay('${key}', this)"><span>${day}</span></div>`;
+                } else {
+                    calHtml += `<div class="cal-day-cell">${day}</div>`;
+                }
+            }
+
+            calHtml += `</div></div>`;
+        });
+
+        monthsContainer.innerHTML = calHtml;
+        renderAlmanacDayDetails(luckyDates[0].date);
+
+        // 首頁小方框只保留清爽的一行摘要
+        const first = luckyDates[0];
+        const lunarSpoken = toTraditionalAlmanac(`農曆${first.lunar.getMonthInChinese()}月${first.lunar.getDayInChinese()}`);
+        const speechMsg = `已為您查詢${rangeLabel}${label}吉日，有國曆${first.solar.getMonth()}月${first.solar.getDay()}日，即${lunarSpoken}，等共${luckyDates.length}日，請您參閱結果顯示。`;
+
+        statusText.innerText = `📅 已找到 ${luckyDates.length} 個吉日（已開啟月曆視窗）`;
+        resultText.innerText = `📅 ${speechMsg}`;
+        voiceHint.innerText = "請點擊麥克風開始";
+
+        // 自動平滑捲動至月曆區塊並語音播報
+        setTimeout(() => {
+            resultWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 150);
+        speak(speechMsg);
+    }
+
+    // ✨ 彈窗內 3 顆快捷吉日按鈕呼叫入口
+    function searchLuckyDaysInModal(label, terms) {
+        if (typeof Solar === 'undefined') return;
+        const now = new Date();
+        const startBase = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const luckyDates = [];
+        modalLuckyDateMap = {};
+
+        for (let i = 0; i <= 30; i++) {
+            const d = new Date(startBase.getFullYear(), startBase.getMonth(), startBase.getDate() + i);
+            const solar = Solar.fromDate(d);
+            const lunar = solar.getLunar();
+            const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
+            const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
+
+            const isYi = terms.some(t => yiList.includes(t));
+            const isJi = terms.some(t => jiList.includes(t));
+            const isAllBad = jiList.some(j => /諸事不宜|诸事不宜/.test(j));
+
+            if (isYi && !isJi && !isAllBad && !isAvoidZodiacClash(lunar)) {
+                const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+                modalLuckyDateMap[key] = d;
+                luckyDates.push({ date: d, solar, lunar, key });
+            }
+        }
+
+        renderLuckyCalendarInModal(label, "最近 1 個月", luckyDates);
+    }
+
+    function selectModalLuckyDay(key, cellEl) {
+        const targetDate = modalLuckyDateMap[key];
+        if (!targetDate) return;
+
+        document.querySelectorAll('#almanacCalMonthsContainer .cal-day-cell.is-lucky').forEach(el => {
+            el.classList.remove('selected');
+        });
+        if (cellEl) cellEl.classList.add('selected');
+
+        renderAlmanacDayDetails(targetDate);
+        // 平滑捲動回彈窗頂部查看該日宜忌細節
+        const modalCard = document.querySelector('#almanacModal .modal-card');
+        if (modalCard) modalCard.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function speakTodayAlmanac() {
@@ -4069,44 +4257,36 @@ resetToInitial();
         const solarMonthOnlyMatch = !text.match(/\d+\s*[號日]/) && targetLunarMonths.length === 0 && text.match(/(?:國曆|陽曆)?\s*(1[0-2]|[1-9])\s*月份?/);
         const isRangeSearch = /最近|未來|內|吉日|好日子|哪幾天|什麼時候適合|日子|月份/.test(text) || targetLunarMonths.length > 0 || solarMonthOnlyMatch;
 
-        // 情況 1：查詢「農曆 X 月份（支援多月）」或「最近 X 個月內」適合 XX 的吉日和吉時
+         // 情況 1：查詢「農曆 X 月份」或「最近 X 個月內」適合 XX 的吉日 → 自動彈出月曆視窗
         if ((isRangeSearch || targetLunarMonths.length > 0 || solarMonthOnlyMatch) && actionInfo) {
             const now = new Date();
-            const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
-            const foundDays = [];
+            const luckyDates = [];
+            modalLuckyDateMap = {};
             let rangeLabel = "最近 1 個月";
-            const maxResults = targetLunarMonths.length > 1 ? 10 : 6;
+
+            const checkAndCollectDate = (d) => {
+                const solar = Solar.fromDate(d);
+                const lunar = solar.getLunar();
+                const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
+                const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
+                const isYi = actionInfo.terms.some(t => yiList.includes(t));
+                const isJi = actionInfo.terms.some(t => jiList.includes(t));
+                const isAllBad = jiList.some(j => /諸事不宜|诸事不宜/.test(j));
+
+                if (isYi && !isJi && !isAllBad && !isAvoidZodiacClash(lunar)) {
+                    const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+                    modalLuckyDateMap[key] = d;
+                    luckyDates.push({ date: d, solar, lunar, key });
+                }
+            };
 
             if (targetLunarMonths.length > 0) {
                 rangeLabel = `農曆 ${lunarMonthTokens.join('、')}`;
-
                 for (let i = 0; i <= 380; i++) {
                     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-                    const solar = Solar.fromDate(d);
-                    const lunar = solar.getLunar();
-                    const curLM = Math.abs(lunar.getMonth());
-
+                    const curLM = Math.abs(Solar.fromDate(d).getLunar().getMonth());
                     if (targetLunarMonths.includes(curLM)) {
-                        const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
-                        const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
-                        const isYi = actionInfo.terms.some(t => yiList.includes(t));
-                        const isJi = actionInfo.terms.some(t => jiList.includes(t));
-                        const hasBadTag = jiList.some(j => /餘事勿取|余事勿取|諸事不宜|诸事不宜/.test(j));
-                        const isBlackDay = lunar.getDayTianShenLuck && lunar.getDayTianShenLuck() === '凶';
-                        const passStrict = actionInfo.requireGoodDay ? (!hasBadTag && !isBlackDay && yiList.includes('祈福')) : !hasBadTag;
-
-                        if (isYi && !isJi && passStrict && !isAvoidZodiacClash(lunar)) {
-                            const lunarStr = toTraditionalAlmanac(`農曆${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
-                            const chongStr = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
-                            const goodHours = getAuspiciousHoursText(lunar);
-                            foundDays.push({
-                                solarStr: `${solar.getMonth()}月${solar.getDay()}日(週${weekNames[solar.getWeek()]})`,
-                                lunarStr: lunarStr,
-                                chongStr: chongStr,
-                                goodHours: goodHours
-                            });
-                            if (foundDays.length >= maxResults) break;
-                        }
+                        checkAndCollectDate(d);
                     }
                 }
             } else {
@@ -4138,60 +4318,13 @@ resetToInitial();
 
                 for (let i = startOffset; i <= daysToScan; i++) {
                     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-                    const solar = Solar.fromDate(d);
-                    const lunar = solar.getLunar();
-                    const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
-                    const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
-                    const isYi = actionInfo.terms.some(t => yiList.includes(t));
-                    const isJi = actionInfo.terms.some(t => jiList.includes(t));
-                    const hasBadTag = jiList.some(j => /餘事勿取|余事勿取|諸事不宜|诸事不宜/.test(j));
-                    const isBlackDay = lunar.getDayTianShenLuck && lunar.getDayTianShenLuck() === '凶';
-                    const passStrict = actionInfo.requireGoodDay ? (!hasBadTag && !isBlackDay && yiList.includes('祈福')) : !hasBadTag;
-
-                    if (isYi && !isJi && passStrict && !isAvoidZodiacClash(lunar)) {
-                        const lunarStr = toTraditionalAlmanac(`農曆${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
-                        const chongStr = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
-                        const goodHours = getAuspiciousHoursText(lunar);
-                        foundDays.push({
-                            solarStr: `${solar.getMonth()}月${solar.getDay()}日(週${weekNames[solar.getWeek()]})`,
-                            lunarStr: lunarStr,
-                            chongStr: chongStr,
-                            goodHours: goodHours
-                        });
-                        if (foundDays.length >= maxResults) break;
-                    }
+                    checkAndCollectDate(d);
                 }
             }
 
-            if (foundDays.length === 0) {
-                const emptyMsg = `${rangeLabel}內沒有找到特別標註宜「${actionInfo.label}」的吉日喔，建議可擴大月份再查詢看看！`;
-                statusText.innerText = "📅 吉日查詢完成";
-                resultText.innerText = "📅 " + emptyMsg;
-                voiceHint.innerText = "請點擊麥克風開始";
-                speak(emptyMsg);
-                return;
-            }
-
-            const avoidHtml = avoidZodiacList.length > 0
-                ? `<div style="margin-bottom:4px;">🛡️ 已自動避開「<strong>${escapeHtml(avoidZodiacList.join('、'))}</strong>」沖煞日</div>`
-                : '';
-            let cardHtml = `<div style="font-weight:800; margin-bottom:2px;">✨【${escapeHtml(rangeLabel)}・${escapeHtml(actionInfo.label)}吉日精選】</div>${avoidHtml}`;
-
-            foundDays.forEach((item, idx) => {
-                cardHtml += `<div style="margin-top:6px;"><span class="lucky-date-red">${idx + 1}. ${escapeHtml(item.solarStr)}｜${escapeHtml(item.lunarStr)}</span>（${escapeHtml(item.chongStr)}）<br>⏰ 吉時：${escapeHtml(item.goodHours)}</div>`;
-            });
-
-            const first = foundDays[0];
-            const speechMsg = `${rangeLabel}適合${actionInfo.label}的吉日，最近的一天是${first.solarStr}，${first.lunarStr}，當天吉時推薦${first.goodHours}。畫面已為您列出共${foundDays.length}個好日子喔！`;
-
-            statusText.innerText = `📅 已為您找到 ${foundDays.length} 個吉日（可往下滑動檢視）`;
-            resultText.classList.add('almanac-scroll');
-            resultText.innerHTML = cardHtml;
-            voiceHint.innerText = "請點擊麥克風開始";
-            speak(speechMsg);
+            renderLuckyCalendarInModal(actionInfo.label, rangeLabel, luckyDates);
             return;
         }
-
                // 情況 2：指定特定日期查詢（如「下週六適合祭祖嗎？」、「明天適合剪頭髮嗎？」）
         const targetDate = parseTargetDateFromQuery(text);
         if (targetDate) {
@@ -4317,20 +4450,26 @@ window.addEventListener('DOMContentLoaded', () => {
         <button type="button" class="action-btn" id="saveCatBtn" onclick="saveCategoryItem()">💾 儲存分類設定</button>
     </div>
 </div>
-<!-- 彈出視窗 6：今日農民曆詳情卡片 -->
+<!-- 彈出視窗 6：農民曆宜忌與吉日查詢卡片 -->
 <div class="modal-backdrop" id="almanacModal" onclick="closeModal('almanacModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
         <div class="modal-title">
-            <span>📅 今日農民曆宜忌</span>
-            <button class="modal-close" onclick="closeModal('almanacModal')">✕</button>
+            <span id="almanacModalMainTitle">📅 今日農民曆宜忌</span>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <button type="button" id="almanacStopSpeakBtn" class="stop-speak-btn" style="display: none;" onclick="stopSpeakingNow()">
+                    ⏹️ 停止語音
+                </button>
+                <button class="modal-close" onclick="closeModal('almanacModal')">✕</button>
+            </div>
         </div>
+        <!-- 單日宜忌沖煞吉時資訊卡 -->
         <div class="almanac-banner">
             <div id="almanacSolarFull" style="font-size: 0.85rem; color: #78350f; font-weight: 700;"></div>
             <div class="almanac-lunar-big" id="almanacLunarFull"></div>
             <div class="almanac-ganzhi" id="almanacGanZhi"></div>
         </div>
-        <div id="almanacJieQiBox" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 8px 12px; border-radius: 12px; font-size: 0.86rem; font-weight: 700; text-align: center;"></div>
-        <div id="almanacZodiacAlertBox" style="padding: 8px 12px; border-radius: 12px; font-size: 0.86rem; font-weight: 800; text-align: center;"></div>
+        <div id="almanacJieQiBox" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 7px 12px; border-radius: 12px; font-size: 0.84rem; font-weight: 700; text-align: center;"></div>
+        <div id="almanacZodiacAlertBox" style="padding: 7px 12px; border-radius: 12px; font-size: 0.84rem; font-weight: 800; text-align: center;"></div>
         <div class="almanac-yiji-box">
             <div class="almanac-row">
                 <div class="badge-yi">宜</div>
@@ -4341,13 +4480,37 @@ window.addEventListener('DOMContentLoaded', () => {
                 <div class="almanac-tags" id="almanacJiList"></div>
             </div>
         </div>
-        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 10px 12px; font-size: 0.85rem; color: #78350f; line-height: 1.6;">
+        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 10px 12px; font-size: 0.85rem; color: #78350f; line-height: 1.65;">
             <div><strong>🧭 沖煞：</strong><span id="almanacChongSha"></span></div>
+            <div><strong>⏰ 吉時：</strong><span id="almanacLuckyHours" style="color: #b45309; font-weight: 700;"></span></div>
             <div><strong>👶 胎神占方：</strong><span id="almanacTaiShen"></span></div>
             <div><strong>✨ 吉神宜趨：</strong><span id="almanacJiShen"></span></div>
         </div>
+
+        <!-- ✨ 三大快捷吉日查詢按鈕（移入彈窗內） -->
+        <div style="border-top: 1px dashed #cbd5e1; padding-top: 10px;">
+            <div style="font-size: 0.82rem; font-weight: 800; color: #475569; margin-bottom: 6px; text-align: center;">
+                🔍 點擊查詢最近 1 個月吉日（自動避開設定生肖）：
+            </div>
+            <div class="quick-cmd-bar">
+                <button type="button" class="quick-cmd-chip chip-red" onclick="searchLuckyDaysInModal('祭祀祈福', ['祭祀', '祈福'])">🕯️ 祭祀吉日</button>
+                <button type="button" class="quick-cmd-chip chip-green" onclick="searchLuckyDaysInModal('理髮', ['理髮', '剃頭'])">💇 理髮吉日</button>
+                <button type="button" class="quick-cmd-chip chip-blue" onclick="searchLuckyDaysInModal('房屋修繕', ['修造', '動土', '補垣'])">🏠 修繕吉日</button>
+            </div>
+        </div>
+
+        <!-- ✨ 雙月曆吉日結果展示區（點擊快捷鈕後展開） -->
+        <div id="almanacCalendarResultWrap" style="display: none; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 16px; padding: 12px;">
+            <div id="almanacCalSummaryText" style="font-size: 0.88rem; font-weight: 800; color: #92400e; text-align: center;"></div>
+            <div style="font-size: 0.78rem; color: #dc2626; font-weight: 700; text-align: center; margin-top: 2px;">
+                ※ 點擊下方圓圈日期，上方立即切換該日詳情
+            </div>
+            <div id="almanacCalMonthsContainer" class="cal-months-stack"></div>
+        </div>
+
         <button type="button" class="action-btn" style="background: #d97706;" onclick="closeModal('almanacModal')">知道了，平安順心 🙏</button>
     </div>
 </div>
+
 </body>
 </html>
