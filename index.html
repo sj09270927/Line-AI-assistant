@@ -1149,17 +1149,17 @@
             font-size: 1.08rem;
             line-height: 1.45;
         }
-        /* ✨ 農民曆彈窗內：雙月曆擇日樣式（手機版上下排呈現） */
+        /* ✨ 農民曆彈窗內：精巧版月曆擇日樣式（一屏同時看月曆與詳情） */
         .cal-months-stack {
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            margin-top: 8px;
+            gap: 8px;
+            margin-top: 6px;
         }
         .cal-month-box {
             background: #ffffff;
             border: 1.5px solid #e2e8f0;
-            border-radius: 14px;
+            border-radius: 12px;
             overflow: hidden;
         }
         .cal-month-header {
@@ -1167,28 +1167,28 @@
             color: #ffffff;
             text-align: center;
             font-weight: 800;
-            font-size: 0.92rem;
-            padding: 6px 0;
+            font-size: 0.85rem;
+            padding: 4px 0;
         }
         .cal-week-row, .cal-days-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
             text-align: center;
-            padding: 4px 6px;
+            padding: 2px 4px;
         }
         .cal-week-row {
             background: #fffbeb;
-            font-size: 0.78rem;
+            font-size: 0.74rem;
             font-weight: 700;
             color: #92400e;
             border-bottom: 1px solid #fde68a;
         }
         .cal-day-cell {
-            height: 34px;
+            height: 28px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.88rem;
+            font-size: 0.82rem;
             color: #94a3b8;
         }
         .cal-day-cell.is-lucky {
@@ -1197,8 +1197,8 @@
             color: #ffffff;
         }
         .cal-day-cell.is-lucky span {
-            width: 28px;
-            height: 28px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
             background: #d97706;
             display: inline-flex;
@@ -1208,8 +1208,85 @@
         }
         .cal-day-cell.is-lucky.selected span {
             background: #dc2626;
-            box-shadow: 0 0 0 3px #fecaca;
-            transform: scale(1.12);
+            box-shadow: 0 0 0 2.5px #fecaca;
+            transform: scale(1.1);
+        }
+        /* ✨ 仿科技紫微網：精簡緊湊型彩色徽章農民曆卡片 */
+        .zw-almanac-card {
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            border-radius: 16px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.86rem;
+            color: #1e293b;
+        }
+        .zw-header-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #fde68a;
+            font-weight: 700;
+            color: #334155;
+            font-size: 0.85rem;
+        }
+        .zw-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding-bottom: 7px;
+            border-bottom: 1px dashed #fde68a;
+        }
+        .zw-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .zw-badge {
+            min-width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+        }
+        .zw-chong { background: #84cc16; }
+        .zw-yi    { background: #be185d; }
+        .zw-ji    { background: #1e3a8a; }
+        .zw-sha   { background: #475569; }
+        .zw-jishi { background: #ef4444; font-size: 0.72rem; letter-spacing: -0.5px; }
+        .zw-content {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            line-height: 1.45;
+            padding-top: 3px;
+            font-weight: 600;
+        }
+        .zw-pill-yi {
+            background: #be185d;
+            color: #ffffff;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .zw-pill-ji {
+            background: #1e3a8a;
+            color: #ffffff;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
         }
 
     </style>
@@ -3822,7 +3899,8 @@ resetToInitial();
             '喜': '喜', '神': '神', '贵': '貴', '驿': '驛', '天后': '天后', '解': '解', '除': '除',
             '鸣': '鳴', '吠': '吠', '对': '對', '五': '五', '富': '富', '厌': '厭', '煞': '煞',
             '贡': '貢', '兵': '兵', '宝': '寶', '义': '義', '专': '專', '制': '制', '伐': '伐', 
-            '梁': '樑', '坟': '墳'
+            '梁': '樑', '坟': '墳', '会': '會', '亲': '親', '结': '結', '网': '網', '畋': '畋', 
+            '猎': '獵', '娶': '娶', '嫁': '嫁'
         };
         return String(str).split('').map(ch => dict[ch] || ch).join('');
     }
@@ -3853,53 +3931,64 @@ resetToInitial();
 
     let modalLuckyDateMap = {};
 
-    function renderAlmanacDayDetails(targetDate) {
+       function renderAlmanacDayDetails(targetDate) {
         const solar = Solar.fromDate(targetDate);
         const lunar = solar.getLunar();
         const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
 
         document.getElementById('almanacSolarFull').innerText =
-            `陽曆 ${solar.getYear()} 年 ${solar.getMonth()} 月 ${solar.getDay()} 日（星期${weekNames[solar.getWeek()]}）`;
+            `國曆：${solar.getYear()}年${String(solar.getMonth()).padStart(2, '0')}月${String(solar.getDay()).padStart(2, '0')}日（週${weekNames[solar.getWeek()]}）`;
         document.getElementById('almanacLunarFull').innerText =
-            toTraditionalAlmanac(`農曆 ${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`);
-        document.getElementById('almanacGanZhi').innerText =
-            toTraditionalAlmanac(`${lunar.getYearInGanZhi()}年（${lunar.getYearShengXiao()}年） ${lunar.getMonthInGanZhi()}月 ${lunar.getDayInGanZhi()}日`);
+            toTraditionalAlmanac(`農曆：${lunar.getYearInGanZhi()}年［${lunar.getYearShengXiao()}］${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}（${lunar.getDayInGanZhi()}日）`);
 
         const todayJieQi = toTraditionalAlmanac(lunar.getJieQi());
         const nextJieQi = lunar.getNextJieQi();
         const nextJieQiName = toTraditionalAlmanac(nextJieQi.getName());
         document.getElementById('almanacJieQiBox').innerText = todayJieQi
             ? `🌿 今日節氣：【${todayJieQi}】`
-            : `🌿 近期節氣：下一個節氣為「${nextJieQiName}」（${nextJieQi.getSolar().toYmd()}）`;
+            : `🌿 近期節氣：下一個為「${nextJieQiName}」（${nextJieQi.getSolar().toYmd()}）`;
 
         const alertBox = document.getElementById('almanacZodiacAlertBox');
         if (alertBox) {
             const clashZ = getClashedAvoidZodiac(lunar);
-            const chongFull = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
             if (clashZ) {
-                alertBox.style.background = '#fef2f2';
-                alertBox.style.border = '1px solid #fecaca';
+                alertBox.style.background = '#fee2e2';
                 alertBox.style.color = '#dc2626';
-                alertBox.innerText = `⚠️ 避沖提醒：此日「${chongFull}」，有沖到設定生肖（${clashZ}）！`;
+                alertBox.innerText = `⚠️ 沖${clashZ}`;
             } else {
-                alertBox.style.background = '#f0fdf4';
-                alertBox.style.border = '1px solid #bbf7d0';
+                alertBox.style.background = '#dcfce7';
                 alertBox.style.color = '#15803d';
-                const listLabel = avoidZodiacList.length > 0 ? avoidZodiacList.join('、') : '未設定';
-                alertBox.innerText = `✅ 避沖檢查通過：未沖到設定生肖（${listLabel}）`;
+                const listLabel = avoidZodiacList.length > 0 ? avoidZodiacList.join('、') : '無';
+                alertBox.innerText = `✅ 避沖(${listLabel})通過`;
             }
         }
 
-        const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
-        const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
-        document.getElementById('almanacYiList').innerText = yiList.length > 0 ? yiList.join('、') : '諸事不宜';
-        document.getElementById('almanacJiList').innerText = jiList.length > 0 ? jiList.join('、') : '無特別禁忌';
+        // 沖煞分開呈現
+        document.getElementById('almanacChongOnly').innerText =
+            toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
+        document.getElementById('almanacShaOnly').innerText =
+            toTraditionalAlmanac(`${lunar.getDaySha()}方`);
 
-        document.getElementById('almanacChongSha').innerText = toTraditionalAlmanac(`沖${lunar.getDayChongDesc()} 煞${lunar.getDaySha()}`);
+        // 宜（桃紫色小圓角標籤）
+        const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
+        const yiEl = document.getElementById('almanacYiList');
+        if (yiList.length > 0) {
+            yiEl.innerHTML = yiList.map(item => `<span class="zw-pill-yi">${escapeHtml(item)}</span>`).join('');
+        } else {
+            yiEl.innerHTML = '<span style="color:#64748b;">諸事不宜</span>';
+        }
+
+        // 忌（深藍色小圓角標籤）
+        const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
+        const jiEl = document.getElementById('almanacJiList');
+        if (jiList.length > 0) {
+            jiEl.innerHTML = jiList.map(item => `<span class="zw-pill-ji">${escapeHtml(item)}</span>`).join('');
+        } else {
+            jiEl.innerHTML = '<span style="color:#64748b;">無特別禁忌</span>';
+        }
+
+        // 吉時
         document.getElementById('almanacLuckyHours').innerText = getAuspiciousHoursText(lunar);
-        document.getElementById('almanacTaiShen').innerText = toTraditionalAlmanac(lunar.getDayPositionTai()) || '無';
-        const jiShen = (lunar.getDayJiShen() || []).map(toTraditionalAlmanac);
-        document.getElementById('almanacJiShen').innerText = jiShen.length > 0 ? jiShen.slice(0, 6).join('、') : '無';
     }
 
     function openAlmanacModal(customDate) {
@@ -4026,8 +4115,7 @@ resetToInitial();
 
         renderLuckyCalendarInModal(label, "最近 1 個月", luckyDates);
     }
-
-    function selectModalLuckyDay(key, cellEl) {
+       function selectModalLuckyDay(key, cellEl) {
         const targetDate = modalLuckyDateMap[key];
         if (!targetDate) return;
 
@@ -4037,9 +4125,8 @@ resetToInitial();
         if (cellEl) cellEl.classList.add('selected');
 
         renderAlmanacDayDetails(targetDate);
-        // 平滑捲動回彈窗頂部查看該日宜忌細節
-        const modalCard = document.querySelector('#almanacModal .modal-card');
-        if (modalCard) modalCard.scrollTo({ top: 0, behavior: 'smooth' });
+        const detailSec = document.getElementById('almanacDetailSection');
+        if (detailSec) detailSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function speakTodayAlmanac() {
@@ -4450,11 +4537,11 @@ window.addEventListener('DOMContentLoaded', () => {
         <button type="button" class="action-btn" id="saveCatBtn" onclick="saveCategoryItem()">💾 儲存分類設定</button>
     </div>
 </div>
-<!-- 彈出視窗 6：農民曆宜忌與吉日查詢卡片 -->
+<!-- 彈出視窗 6：農民曆宜忌與吉日查詢卡片（上選日、下看詳情版） -->
 <div class="modal-backdrop" id="almanacModal" onclick="closeModal('almanacModal')">
-    <div class="modal-card" onclick="event.stopPropagation()">
-        <div class="modal-title">
-            <span id="almanacModalMainTitle">📅 今日農民曆宜忌</span>
+    <div class="modal-card" style="padding: 16px; gap: 10px; max-height: 88vh;" onclick="event.stopPropagation()">
+        <div class="modal-title" style="margin-bottom: 0;">
+            <span id="almanacModalMainTitle">📅 農民曆宜忌與擇日</span>
             <div style="display: flex; align-items: center; gap: 6px;">
                 <button type="button" id="almanacStopSpeakBtn" class="stop-speak-btn" style="display: none;" onclick="stopSpeakingNow()">
                     ⏹️ 停止語音
@@ -4462,55 +4549,58 @@ window.addEventListener('DOMContentLoaded', () => {
                 <button class="modal-close" onclick="closeModal('almanacModal')">✕</button>
             </div>
         </div>
-        <!-- 單日宜忌沖煞吉時資訊卡 -->
-        <div class="almanac-banner">
-            <div id="almanacSolarFull" style="font-size: 0.85rem; color: #78350f; font-weight: 700;"></div>
-            <div class="almanac-lunar-big" id="almanacLunarFull"></div>
-            <div class="almanac-ganzhi" id="almanacGanZhi"></div>
-        </div>
-        <div id="almanacJieQiBox" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 7px 12px; border-radius: 12px; font-size: 0.84rem; font-weight: 700; text-align: center;"></div>
-        <div id="almanacZodiacAlertBox" style="padding: 7px 12px; border-radius: 12px; font-size: 0.84rem; font-weight: 800; text-align: center;"></div>
-        <div class="almanac-yiji-box">
-            <div class="almanac-row">
-                <div class="badge-yi">宜</div>
-                <div class="almanac-tags" id="almanacYiList"></div>
-            </div>
-            <div class="almanac-row">
-                <div class="badge-ji">忌</div>
-                <div class="almanac-tags" id="almanacJiList"></div>
-            </div>
-        </div>
-        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 10px 12px; font-size: 0.85rem; color: #78350f; line-height: 1.65;">
-            <div><strong>🧭 沖煞：</strong><span id="almanacChongSha"></span></div>
-            <div><strong>⏰ 吉時：</strong><span id="almanacLuckyHours" style="color: #b45309; font-weight: 700;"></span></div>
-            <div><strong>👶 胎神占方：</strong><span id="almanacTaiShen"></span></div>
-            <div><strong>✨ 吉神宜趨：</strong><span id="almanacJiShen"></span></div>
-        </div>
 
-        <!-- ✨ 三大快捷吉日查詢按鈕（移入彈窗內） -->
-        <div style="border-top: 1px dashed #cbd5e1; padding-top: 10px;">
-            <div style="font-size: 0.82rem; font-weight: 800; color: #475569; margin-bottom: 6px; text-align: center;">
-                🔍 點擊查詢最近 1 個月吉日（自動避開設定生肖）：
-            </div>
+        <!-- 1️⃣ 最上方：三大快捷吉日查詢按鈕 -->
+        <div>
             <div class="quick-cmd-bar">
-                <button type="button" class="quick-cmd-chip chip-red" onclick="searchLuckyDaysInModal('祭祀祈福', ['祭祀', '祈福'])">🕯️ 祭祀吉日</button>
-                <button type="button" class="quick-cmd-chip chip-green" onclick="searchLuckyDaysInModal('理髮', ['理髮', '剃頭'])">💇 理髮吉日</button>
-                <button type="button" class="quick-cmd-chip chip-blue" onclick="searchLuckyDaysInModal('房屋修繕', ['修造', '動土', '補垣'])">🏠 修繕吉日</button>
+                <button type="button" class="quick-cmd-chip chip-red" style="padding: 8px 4px; font-size: 0.84rem;" onclick="searchLuckyDaysInModal('祭祀祈福', ['祭祀', '祈福'])">🕯️ 祭祀吉日</button>
+                <button type="button" class="quick-cmd-chip chip-green" style="padding: 8px 4px; font-size: 0.84rem;" onclick="searchLuckyDaysInModal('理髮', ['理髮', '剃頭'])">💇 理髮吉日</button>
+                <button type="button" class="quick-cmd-chip chip-blue" style="padding: 8px 4px; font-size: 0.84rem;" onclick="searchLuckyDaysInModal('房屋修繕', ['修造', '動土', '補垣'])">🏠 修繕吉日</button>
             </div>
         </div>
 
-        <!-- ✨ 雙月曆吉日結果展示區（點擊快捷鈕後展開） -->
-        <div id="almanacCalendarResultWrap" style="display: none; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 16px; padding: 12px;">
-            <div id="almanacCalSummaryText" style="font-size: 0.88rem; font-weight: 800; color: #92400e; text-align: center;"></div>
-            <div style="font-size: 0.78rem; color: #dc2626; font-weight: 700; text-align: center; margin-top: 2px;">
-                ※ 點擊下方圓圈日期，上方立即切換該日詳情
+        <!-- 2️⃣ 中間：雙月曆吉日圓圈點選區（點擊快捷鈕後直接展開於按鈕下方） -->
+        <div id="almanacCalendarResultWrap" style="display: none; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 14px; padding: 8px 10px;">
+            <div id="almanacCalSummaryText" style="font-size: 0.84rem; font-weight: 800; color: #92400e; text-align: center;"></div>
+            <div style="font-size: 0.74rem; color: #dc2626; font-weight: 700; text-align: center;">
+                👇 點擊圓圈日期，下方即時顯示該日宜忌與吉時
             </div>
             <div id="almanacCalMonthsContainer" class="cal-months-stack"></div>
         </div>
+       <!-- 3️⃣ 下方：仿科技紫微網精簡彩色徽章詳情卡 -->
+        <div id="almanacDetailSection" class="zw-almanac-card">
+            <div class="zw-header-lines">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;">
+                    <span id="almanacSolarFull">國曆：載入中...</span>
+                    <span id="almanacZodiacAlertBox" style="font-size: 0.75rem; padding: 1px 7px; border-radius: 8px;"></span>
+                </div>
+                <div id="almanacLunarFull" style="color: #92400e;">農曆：載入中...</div>
+                <div id="almanacJieQiBox" style="font-size: 0.76rem; color: #2563eb; font-weight: 600;"></div>
+            </div>
 
-        <button type="button" class="action-btn" style="background: #d97706;" onclick="closeModal('almanacModal')">知道了，平安順心 🙏</button>
+            <div class="zw-row">
+                <span class="zw-badge zw-chong">沖</span>
+                <div class="zw-content" id="almanacChongOnly"></div>
+            </div>
+            <div class="zw-row">
+                <span class="zw-badge zw-yi">宜</span>
+                <div class="zw-content" id="almanacYiList"></div>
+            </div>
+            <div class="zw-row">
+                <span class="zw-badge zw-ji">忌</span>
+                <div class="zw-content" id="almanacJiList"></div>
+            </div>
+            <div class="zw-row">
+                <span class="zw-badge zw-sha">煞</span>
+                <div class="zw-content" id="almanacShaOnly"></div>
+            </div>
+            <div class="zw-row">
+                <span class="zw-badge zw-jishi">吉時</span>
+                <div class="zw-content" id="almanacLuckyHours" style="color: #b91c1c; font-weight: 700;"></div>
+            </div>
+        </div>
+        <button type="button" class="action-btn" style="background: #d97706; padding: 10px;" onclick="closeModal('almanacModal')">知道了，平安順心 🙏</button>
     </div>
 </div>
-
 </body>
 </html>
