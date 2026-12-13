@@ -1211,33 +1211,34 @@
             box-shadow: 0 0 0 2.5px #fecaca;
             transform: scale(1.1);
         }
-        /* ✨ 仿科技紫微網：精簡緊湊型彩色徽章農民曆卡片 */
+         /* ✨ 仿科技紫微網：護眼大字版彩色徽章農民曆卡片 */
         .zw-almanac-card {
             background: #fffbeb;
             border: 1.5px solid #fde68a;
             border-radius: 16px;
-            padding: 12px 14px;
+            padding: 14px 15px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            font-size: 0.86rem;
+            gap: 11px;
+            font-size: 1rem;
             color: #1e293b;
         }
         .zw-header-lines {
             display: flex;
             flex-direction: column;
-            gap: 3px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid #fde68a;
-            font-weight: 700;
-            color: #334155;
-            font-size: 0.85rem;
+            gap: 5px;
+            padding-bottom: 9px;
+            border-bottom: 1.5px solid #fde68a;
+            font-weight: 800;
+            color: #1e293b;
+            font-size: 1.02rem;
+            line-height: 1.45;
         }
         .zw-row {
             display: flex;
             align-items: flex-start;
-            gap: 10px;
-            padding-bottom: 7px;
+            gap: 11px;
+            padding-bottom: 9px;
             border-bottom: 1px dashed #fde68a;
         }
         .zw-row:last-child {
@@ -1245,50 +1246,52 @@
             padding-bottom: 0;
         }
         .zw-badge {
-            min-width: 30px;
-            height: 30px;
+            min-width: 36px;
+            height: 36px;
             border-radius: 50%;
             color: #ffffff;
-            font-weight: 800;
-            font-size: 0.8rem;
+            font-weight: 900;
+            font-size: 0.95rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
         }
         .zw-chong { background: #84cc16; }
         .zw-yi    { background: #be185d; }
         .zw-ji    { background: #1e3a8a; }
         .zw-sha   { background: #475569; }
-        .zw-jishi { background: #ef4444; font-size: 0.72rem; letter-spacing: -0.5px; }
+        .zw-jishi { background: #ef4444; font-size: 0.84rem; letter-spacing: -0.5px; }
         .zw-content {
             flex: 1;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 5px;
-            line-height: 1.45;
-            padding-top: 3px;
-            font-weight: 600;
+            gap: 7px;
+            line-height: 1.55;
+            padding-top: 4px;
+            font-size: 1rem;
+            font-weight: 700;
         }
         .zw-pill-yi {
             background: #be185d;
             color: #ffffff;
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: 0.78rem;
-            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
         }
         .zw-pill-ji {
             background: #1e3a8a;
             color: #ffffff;
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: 0.78rem;
-            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
         }
-
     </style>
 </head>
 <body>
@@ -3900,7 +3903,7 @@ resetToInitial();
             '鸣': '鳴', '吠': '吠', '对': '對', '五': '五', '富': '富', '厌': '厭', '煞': '煞',
             '贡': '貢', '兵': '兵', '宝': '寶', '义': '義', '专': '專', '制': '制', '伐': '伐', 
             '梁': '樑', '坟': '墳', '会': '會', '亲': '親', '结': '結', '网': '網', '畋': '畋', 
-            '猎': '獵', '娶': '娶', '嫁': '嫁'
+            '猎': '獵', '娶': '娶', '嫁': '嫁', '钻': '鑽'
         };
         return String(str).split('').map(ch => dict[ch] || ch).join('');
     }
@@ -4569,15 +4572,14 @@ window.addEventListener('DOMContentLoaded', () => {
         </div>
        <!-- 3️⃣ 下方：仿科技紫微網精簡彩色徽章詳情卡 -->
         <div id="almanacDetailSection" class="zw-almanac-card">
-            <div class="zw-header-lines">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;">
+                     <div class="zw-header-lines">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                     <span id="almanacSolarFull">國曆：載入中...</span>
-                    <span id="almanacZodiacAlertBox" style="font-size: 0.75rem; padding: 1px 7px; border-radius: 8px;"></span>
+                    <span id="almanacZodiacAlertBox" style="font-size: 0.88rem; padding: 2px 9px; border-radius: 8px;"></span>
                 </div>
-                <div id="almanacLunarFull" style="color: #92400e;">農曆：載入中...</div>
-                <div id="almanacJieQiBox" style="font-size: 0.76rem; color: #2563eb; font-weight: 600;"></div>
+                <div id="almanacLunarFull" style="color: #92400e; font-size: 1.08rem;">農曆：載入中...</div>
+                <div id="almanacJieQiBox" style="font-size: 0.9rem; color: #2563eb; font-weight: 700;"></div>
             </div>
-
             <div class="zw-row">
                 <span class="zw-badge zw-chong">沖</span>
                 <div class="zw-content" id="almanacChongOnly"></div>
