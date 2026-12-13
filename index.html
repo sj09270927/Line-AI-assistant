@@ -4111,7 +4111,7 @@ resetToInitial();
             const clashWarn = clashedZ
                 ? ` ⚠️ 特別提醒：這天「${toTraditionalAlmanac('沖' + lunar.getDayChongDesc())}」，有沖到設定生肖（${clashedZ}），建議改選其他吉日喔！`
                 : ` ✅ 這天沒有沖到設定生肖（${avoidZodiacList.join('、') || '無'}），可以安心安排！`;
-            
+
             let verdictMsg = "";
             if (actionInfo) {
                 const isYi = actionInfo.terms.some(t => yiList.includes(t));
@@ -4131,7 +4131,7 @@ resetToInitial();
             verdictMsg += clashWarn;
 
             statusText.innerText = `📅 已查詢 ${dateLabel} 農民曆`;
-            resultText.innerText = "📅 " + verdictMsg;
+            resultText.innerHTML = `📅 <span class="lucky-date-red">${escapeHtml(dateLabel)}（${escapeHtml(lunarStr)}）</span>` + escapeHtml(verdictMsg.replace(`${dateLabel}（${lunarStr}）`, ''));
             voiceHint.innerText = "請點擊麥克風開始";
             speak(verdictMsg);
             return;
