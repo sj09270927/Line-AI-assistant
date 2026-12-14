@@ -2161,8 +2161,7 @@
         const wBadgeEl = document.getElementById('home-wish-badge');
         wPreviewEl.innerText = currentSoulData.wishText || "我值得擁有健康、豐盛與充滿愛的美好生活！";
         const p = currentSoulData.progress || { morning: 0, afternoon: 0, evening: 0 };
-        wBadgeEl.innerText = `早${p.morning}/3・午${p.afternoon}/6・晚${p.evening}/9`;
-
+        wBadgeEl.innerText = `早3、午6、晚9`;
         // 2. 感恩分頁列表渲染（1則完整展開；超過1則限制2行＋點擊彈窗）
         const listContainer = document.getElementById('gratitude-list-container');
         if (listContainer) {
