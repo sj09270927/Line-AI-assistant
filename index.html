@@ -1305,72 +1305,207 @@
             font-weight: 800;
             letter-spacing: 0.3px;
         }
+/* ==================== ✨ 首頁視覺全面升級樣式 ==================== */
 
+/* 1. 頂部三欄並排：左(雙曆) - 中(問候語) - 右(動態機器人) */
+.header-section {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 4px;
+    min-height: auto !important;
+    position: relative;
+}
+
+/* 左側：雙曆小方卡（取消原本的 absolute 定位，改為左側正常排列） */
+.mini-lunar-card {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    flex-shrink: 0;
+    width: 78px !important;
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
+    border: 1.5px solid #93c5fd;
+    overflow: hidden;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.18s ease;
+    z-index: 15;
+}
+.mini-lunar-card:active { transform: scale(0.93); }
+.mini-lunar-top {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: #ffffff;
+    font-size: 0.72rem !important;
+    font-weight: 700;
+    padding: 3px 0 !important;
+}
+.mini-lunar-day {
+    font-size: 1.65rem !important;
+    font-weight: 900;
+    color: #1e3a8a;
+    line-height: 1.2 !important;
+    padding: 4px 0 2px 0 !important;
+}
+.mini-lunar-sub {
+    font-size: 0.72rem !important;
+    font-weight: 800;
+    color: #b45309;
+    background: #fffbeb;
+    border-top: 1.5px dashed #fcd34d;
+    padding: 4px 2px !important;
+    white-space: nowrap;
+}
+
+/* 中間：問候語區塊 */
+.greeting-box {
+    flex: 1;
+    max-width: none !important;
+    text-align: center;
+    min-width: 0;
+}
+.greeting-title {
+    font-size: 1.55rem !important;
+    justify-content: center;
+    margin-bottom: 3px;
+}
+.greeting-sub {
+    font-size: 0.82rem !important;
+    line-height: 1.4;
+}
+
+/* 右側：雙圖切換揮手＋踏步躍動機器人 */
+.robot-wrapper {
+    position: relative;
+    flex-shrink: 0;
+    width: 72px;
+    height: 105px;
+    filter: drop-shadow(0 4px 6px rgba(37, 99, 235, 0.16));
+    animation: gentleBounce 1.2s ease-in-out infinite;
+}
+.robot-wrapper img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.robot-img-wave {
+    animation: handWaveSwitch 1.2s steps(1, end) infinite;
+}
+@keyframes gentleBounce {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+}
+@keyframes handWaveSwitch {
+    0%, 49% { opacity: 0; }
+    50%, 100% { opacity: 1; }
+}
+
+/* 2. 「感恩、願想、待辦」統一鮮明膠囊徽章與一致字級（1.05rem） */
+.soul-preview-title,
+.card-title {
+    font-size: 1.05rem !important;
+    font-weight: 800;
+}
+.pill-highlight {
+    display: inline-block;
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin: 0 2px;
+    line-height: 1.25;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+.pill-gratitude {
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); /* 暖陽活潑亮橘 */
+}
+.pill-wish {
+    background: linear-gradient(135deg, #9333ea 0%, #db2777 100%); /* 朝氣夢幻紫桃 */
+}
+.pill-todo {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); /* 活力晴空亮藍 */
+}
+
+/* 3. 底部麥克風：改法 C（原位精緻縮小，省下空間且保留波紋） */
+.voice-section {
+    margin: 4px 0 8px 0 !important;
+    gap: 8px !important;
+}
+.mic-wrapper {
+    width: 86px !important;
+    height: 86px !important;
+}
+.mic-ripple {
+    width: 62px !important;
+    height: 62px !important;
+}
+.mic-btn {
+    width: 62px !important;
+    height: 62px !important;
+    border-width: 3px !important;
+}
+.mic-icon {
+    width: 28px !important;
+    height: 28px !important;
+}
+.voice-hint-text {
+    font-size: 0.82rem !important;
+}
     </style>
 </head>
 <body>
 <div class="phone-container">
     <!-- 分頁 1：首頁 -->
     <div id="page-home" class="page-section">
+        <!-- 1. 頂部三欄並排：左(雙曆) - 中(問候語) - 右(動態揮手機氣人) -->
         <header class="header-section">
-            <div class="greeting-box">
-                <h1 class="greeting-title" id="greetingTitle">早安！🌞</h1>
-                <p class="greeting-sub" id="subTitle">又是美好幸運的一天開始喔！💖<br>請點擊麥克風後開始說話...</p>
-            </div>
-            <!-- ✨ 陽曆/農曆雙曆小方卡 -->
+            <!-- 左邊：陽曆/農曆雙曆小方卡 -->
             <div class="mini-lunar-card" onclick="openAlmanacModal()" title="點擊查看今日農民曆宜忌">
                 <div class="mini-lunar-top" id="miniSolarMonthWeek">12月 週六</div>
                 <div class="mini-lunar-day" id="miniSolarDay">12</div>
                 <div class="mini-lunar-sub" id="miniLunarText">十一月初四</div>
             </div>
-            <div class="robot-illustration">
-                <svg width="110" height="110" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="60" cy="60" r="52" fill="#DBEAFE" fill-opacity="0.6"/>
-                    <g class="robot-float">
-                        <g class="robot-waving-arm">
-                            <path d="M38 84C26 78 18 68 18 57" stroke="#60A5FA" stroke-width="6.5" stroke-linecap="round"/>
-                            <circle cx="18" cy="54" r="6.5" fill="#3B82F6"/>
-                            <circle cx="16.5" cy="52" r="2" fill="#FFFFFF" fill-opacity="0.85"/>
-                        </g>
-                        <path d="M82 84C90 87 95 92 96 98" stroke="#60A5FA" stroke-width="6" stroke-linecap="round"/>
-                        <circle cx="96" cy="99" r="5.5" fill="#3B82F6"/>
 
-                        <line x1="60" y1="14" x2="60" y2="26" stroke="#60A5FA" stroke-width="4" stroke-linecap="round"/>
-                        <circle cx="60" cy="12" r="5" fill="#3B82F6"/>
-                        <rect x="20" y="42" width="10" height="24" rx="5" fill="#3B82F6"/>
-                        <rect x="90" y="42" width="10" height="24" rx="5" fill="#3B82F6"/>
-                        <rect x="28" y="26" width="64" height="54" rx="22" fill="#FFFFFF" stroke="#93C5FD" stroke-width="4"/>
-                        <rect x="36" y="35" width="48" height="34" rx="14" fill="#1E3A8A"/>
-                        <path d="M44 50C44 47.5 47.5 47.5 47.5 50" stroke="#60A5FA" stroke-width="3.5" stroke-linecap="round"/>
-                        <path d="M72.5 50C72.5 47.5 76 47.5 76 50" stroke="#60A5FA" stroke-width="3.5" stroke-linecap="round"/>
-                        <circle cx="43" cy="56" r="3" fill="#F472B6" fill-opacity="0.8"/>
-                        <circle cx="77" cy="56" r="3" fill="#F472B6" fill-opacity="0.8"/>
-                        <path d="M55 57C57 60 63 60 65 57" stroke="#93C5FD" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M40 84C40 79 45 77 60 77C75 77 80 79 80 84V96C80 100 76 102 60 102C44 102 40 100 40 96V84Z" fill="#EFF6FF" stroke="#93C5FD" stroke-width="3.5"/>
-                        <circle cx="60" cy="90" r="7" fill="#3B82F6"/>
-                        <path d="M60 86V91M57.5 89.5C57.5 91 58.6 92 60 92C61.4 92 62.5 91 62.5 89.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-                    </g>
-                </svg>
+            <!-- 中間：問候語 -->
+            <div class="greeting-box">
+                <h1 class="greeting-title" id="greetingTitle">早安！🌞</h1>
+                <p class="greeting-sub" id="subTitle">又是美好幸運的一天開始喔！💖<br>請點擊麥克風後開始說話...</p>
+            </div>
+
+            <!-- 右邊：雙圖交替揮手＋踏步躍動機器人 -->
+            <div class="robot-wrapper">
+                <img src="robot1.png" alt="AI語音助理">
+                <img src="robot2.png" alt="AI語音助理揮手" class="robot-img-wave">
             </div>
         </header>
-        <!-- ✨ 首頁雙預覽微光小卡：今天感恩了嗎？＆ 近期的願想實現了嗎？ -->
+
+        <!-- 2. 由上到下整齊排列：感恩 -> 願想 -> 待辦（統一膠囊襯底白字與一致字級） -->
         <div class="soul-preview-group">
+            <!-- 感恩卡片 -->
             <div class="soul-preview-card gratitude-theme" onclick="switchTabByName('gratitude')">
                 <div class="soul-preview-left">
                     <div class="soul-preview-title">
-                        <span>💛 今天感恩了嗎？</span>
-                        <span id="home-gratitude-badge" style="font-size:0.75rem; background:#fde68a; padding:1px 8px; border-radius:10px;">自主記錄</span>
+                        <span>💛 今天<span class="pill-highlight pill-gratitude">感恩</span>了嗎？</span>
+                        <span id="home-gratitude-badge" style="font-size:0.75rem; background:#fde68a; padding:2px 8px; border-radius:10px;">自主記錄</span>
                     </div>
                     <div class="soul-preview-snippet" id="home-gratitude-preview">點擊首頁麥克風說出感謝，或點此查看今日感恩...</div>
                 </div>
                 <i class="fa-solid fa-chevron-right soul-preview-arrow"></i>
             </div>
 
+            <!-- 願想卡片 -->
             <div class="soul-preview-card wish-theme" onclick="switchTabByName('wish')">
                 <div class="soul-preview-left">
                     <div class="soul-preview-title">
-                        <span>✨ 近期的願想實現了嗎？</span>
-                        <span id="home-wish-badge" style="font-size:0.75rem; background:#e9d5ff; padding:1px 8px; border-radius:10px;">369練習</span>
+                        <span>✨ 近期的<span class="pill-highlight pill-wish">願想</span>實現了嗎？</span>
+                        <span id="home-wish-badge" style="font-size:0.75rem; background:#e9d5ff; padding:2px 8px; border-radius:10px;">369練習</span>
                     </div>
                     <div class="soul-preview-snippet" id="home-wish-preview">我值得擁有健康、豐盛與充滿愛的美好生活！</div>
                 </div>
@@ -1378,11 +1513,12 @@
             </div>
         </div>
 
+        <!-- 待辦卡片 -->
         <main class="card">
             <div class="card-header">
                 <div class="card-title">
-                    <i class="fa-regular fa-calendar-days" style="color: #3b82f6; font-size: 1.25rem;"></i>
-                    <span>今日待辦</span>
+                    <i class="fa-regular fa-calendar-days" style="color: #3b82f6; font-size: 1.2rem;"></i>
+                    <span>今日<span class="pill-highlight pill-todo">待辦</span></span>
                     <button class="refresh-btn" id="refreshBtn" title="重新同步試算表">
                         <i class="fa-solid fa-rotate-right"></i>
                     </button>
@@ -1392,15 +1528,16 @@
             <div class="todo-list" id="todo-container">
                 <p style="color: var(--text-muted); font-size: 0.9rem;">正在同步試算表行程...</p>
             </div>
-         <div class="status-bar" style="display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div class="status-bar" style="display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <span id="status">準備就緒</span>
                 <button type="button" id="stopSpeakBtn" class="stop-speak-btn" style="display: none;" onclick="stopSpeakingNow()">
                     ⏹️ 停止語音
                 </button>
             </div>
             <div id="result" class="result-box">識別結果與解析顯示在這裡...</div>
+        </main>
 
-        </main>        
+        <!-- 3. 下一個提醒 -->
         <div class="reminder-card">
             <div class="reminder-bell">🔔</div>
             <div class="reminder-body">
@@ -1413,7 +1550,9 @@
                 </div>
             </div>
         </div>
-            <div class="voice-section">
+
+        <!-- 4. 底部麥克風（改法 C：原位精緻縮小版） -->
+        <div class="voice-section">
             <div class="mic-wrapper" id="micWrapper">
                 <div class="mic-ripple"></div>
                 <div class="mic-ripple delay-1"></div>
@@ -1423,7 +1562,7 @@
                 </button>
             </div>
             <div class="voice-hint-text" id="voiceHint">請點擊麥克風開始</div>
-            <button type="button" id="langSwitchBtn" onclick="toggleRecognitionLang()" style="background: rgba(255,255,255,0.85); border: 1px solid #bfdbfe; color: #2563eb; padding: 4px 12px; border-radius: 16px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+            <button type="button" id="langSwitchBtn" onclick="toggleRecognitionLang()" style="background: rgba(255,255,255,0.85); border: 1px solid #bfdbfe; color: #2563eb; padding: 3px 11px; border-radius: 16px; font-size: 0.76rem; font-weight: 700; cursor: pointer;">
                 🌐 語音辨識：中文 (點擊切英文)
             </button>
         </div>
