@@ -1570,7 +1570,33 @@ main.card {
   margin: 4px 0 2px 0 !important;
   gap: 4px !important;
 }
-
+/* 再多省約 35px，讓「語音辨識：中文」膠囊也完整留在手機 Chrome 第一屏 */
+.mic-wrapper {
+  width: 70px !important;
+  height: 70px !important;
+}
+.mic-ripple {
+  width: 58px !important;
+  height: 58px !important;
+}
+.mic-btn {
+  width: 58px !important;
+  height: 58px !important;
+}
+#todo-container p {
+  padding: 2px 0 !important;
+}
+/* 鎖定首頁待辦列表高度：超過約 2 筆時只在列表內捲動，不撐開整張卡片 */
+#todo-container.todo-list {
+  max-height: 62px !important;
+  overflow-y: auto !important;
+  gap: 6px !important;
+  padding-right: 4px;
+}
+main.card {
+  max-height: none !important;
+  overflow-y: visible !important;
+}
     </style>
 </head>
 <body>
