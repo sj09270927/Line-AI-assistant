@@ -1458,6 +1458,81 @@
 .voice-hint-text {
     font-size: 0.82rem !important;
 }
+/* 四層無縫拼貼排版 */
+
+#page-home {
+  gap: 0 !important;
+}
+.soul-preview-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0 !important;
+  margin: 0 !important;
+}
+
+/* 1. 感恩：暖玫瑰粉 */
+.soul-preview-card.gratitude-theme {
+  background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%) !important;
+  border-radius: 20px 20px 0 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.gratitude-theme .soul-preview-title {
+  color: #9f1239 !important;
+}
+.pill-gratitude {
+  background: #e11d48 !important;
+  color: #ffffff !important;
+}
+#home-gratitude-badge {
+  background: #fda4af !important;
+  color: #881337 !important;
+}
+
+/* 2. 顯化：薄荷森林綠（精準鎖定膠囊白字與小標籤） */
+.soul-preview-card.wish-theme {
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.wish-theme .soul-preview-title {
+  color: #166534 !important;
+}
+.pill-highlight.pill-wish {
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+#home-wish-badge {
+  background: #86efac !important;
+  color: #14532d !important;
+}
+
+/* 3. 待辦：晴空水藍 + 內部捲軸上限 + 半透明結果框 */
+main.card {
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  max-height: 220px;
+  overflow-y: auto;
+}
+#result.result-box {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+}
+
+/* 4. 下一個提醒：暖奶油黃 */
+.reminder-card {
+  background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%) !important;
+  border-radius: 0 0 20px 20px !important;
+  margin-top: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
     </style>
 </head>
 <body>
