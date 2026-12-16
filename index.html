@@ -4537,7 +4537,28 @@ renderAlmanacDayDetails(targetDate);
 const detailSec = document.getElementById('almanacDetailSection');
 if (detailSec) detailSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-// 綁定農民曆卡片左右滑動手勢（往右滑＝次日/次月，往左滑＝前日/前月）
+// 統一控制農民曆切換「次/前日」或「次/前月」（滑動與點擊箭頭共用）
+function stepAlmanacView(step) {
+    if (almanacSwipeContext.isQuickSearch) {
+        const nextMonthDate = new Date(almanacSwipeContext.year, almanacSwipeContext.month + step, 1);
+        scanQuickLuckyMonth(
+            almanacSwipeContext.label,
+            almanacSwipeContext.terms,
+            nextMonthDate.getFullYear(),
+            nextMonthDate.getMonth(),
+            true
+        );
+    } else {
+        const nextDay = new Date(
+            currentAlmanacDisplayDate.getFullYear(),
+            currentAlmanacDisplayDate.getMonth(),
+            currentAlmanacDisplayDate.getDate() + step
+        );
+        renderAlmanacDayDetails(nextDay);
+    }
+}
+
+// 綁定農民曆卡片左右滑動手勢（往左滑＝次日/次月，往右滑＝前日/上月）
 window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
     const modalEl = document.getElementById('almanacModal');
     if (!modalEl) return;
@@ -4557,27 +4578,12 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
         const deltaY = e.changedTouches[0].clientY - touchStartY;
 
         if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
-            const step = deltaX > 0 ? 1 : -1;
-            if (almanacSwipeContext.isQuickSearch) {
-                const nextMonthDate = new Date(almanacSwipeContext.year, almanacSwipeContext.month + step, 1);
-                scanQuickLuckyMonth(
-                    almanacSwipeContext.label,
-                    almanacSwipeContext.terms,
-                    nextMonthDate.getFullYear(),
-                    nextMonthDate.getMonth(),
-                    true
-                );
-            } else {
-                const nextDay = new Date(
-                    currentAlmanacDisplayDate.getFullYear(),
-                    currentAlmanacDisplayDate.getMonth(),
-                    currentAlmanacDisplayDate.getDate() + step
-                );
-                renderAlmanacDayDetails(nextDay);
-            }
+            const step = deltaX < 0 ? 1 : -1;
+            stepAlmanacView(step);
         }
     }, { passive: true });
 });
+
 
     function speakTodayAlmanac() {
         if (typeof Solar === 'undefined') {
@@ -5018,11 +5024,13 @@ window.addEventListener('DOMContentLoaded', () => {
             <div id="almanacCalMonthsContainer" class="cal-months-stack"></div>
         </div>
        <!-- 3️⃣ 下方：仿科技紫微網精簡彩色徽章詳情卡 -->
-        <div style="font-size: 0.76rem; color: #b45309; text-align: center; font-weight: 700;">
-            👈 左右滑動卡片可切換前／次日（查詢吉日時可切換前／次月）👉
+               <!-- 放大居中的操作提示文字 -->
+        <div style="font-size: 0.88rem; color: #b45309; text-align: center; font-weight: 800;">
+            💡 左右滑動卡片或點擊箭頭可切換次／前日（月）
         </div>
+
         <div id="almanacDetailSection" class="zw-almanac-card">
-                     <div class="zw-header-lines">
+            <div class="zw-header-lines" style="border-bottom: none; padding-bottom: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                     <span id="almanacSolarFull">國曆：載入中...</span>
                     <span id="almanacZodiacAlertBox" style="font-size: 0.88rem; padding: 2px 9px; border-radius: 8px;"></span>
@@ -5030,10 +5038,23 @@ window.addEventListener('DOMContentLoaded', () => {
                 <div id="almanacLunarFull" style="color: #92400e; font-size: 1.08rem;">農曆：載入中...</div>
                 <div id="almanacJieQiBox" style="font-size: 0.9rem; color: #2563eb; font-weight: 700;"></div>
             </div>
+
+            <!-- 分界線兩側配置向左／向右切換箭頭 -->
+            <div style="display: flex; align-items: center; gap: 10px; margin: -2px 0;">
+                <button type="button" onclick="stepAlmanacView(1)" title="次日／次月" style="background: #fde68a; border: 1.5px solid #f59e0b; color: #92400e; width: 34px; height: 28px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 900; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.18);">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div style="flex: 1; height: 1.5px; background: #fde68a;"></div>
+                <button type="button" onclick="stepAlmanacView(-1)" title="前日／前月" style="background: #fde68a; border: 1.5px solid #f59e0b; color: #92400e; width: 34px; height: 28px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 900; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.18);">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+
             <div class="zw-row">
                 <span class="zw-badge zw-chong">沖</span>
                 <div class="zw-content" id="almanacChongOnly"></div>
             </div>
+
             <div class="zw-row">
                 <span class="zw-badge zw-yi">宜</span>
                 <div class="zw-content" id="almanacYiList"></div>
