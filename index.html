@@ -10,6 +10,15 @@
         (function() {
             const s = document.createElement('script');
             const host = 'cdn.jsdelivr' + '.net';
+            const path = '/npm/heic2any@0.0.4/dist/heic2any.min.js';
+            s.src = 'https://' + host + path;
+            document.head.appendChild(s);
+        })();
+    </script>
+    <script>
+        (function() {
+            const s = document.createElement('script');
+            const host = 'cdn.jsdelivr' + '.net';
             const path = '/npm/lunar-javascript@1.6.13/lunar.min.js';
             s.src = 'https://' + host + path;
             s.onload = function() {
@@ -1458,6 +1467,7 @@
 .voice-hint-text {
     font-size: 0.82rem !important;
 }
+
 /* 四層無縫拼貼排版 */
 
 #page-home {
@@ -1533,7 +1543,7 @@ main.card {
   border: none !important;
   box-shadow: none !important;
 }
- /* 手機 Chrome（含網址列）首屏緊湊微調：讓麥克風不用滑動就看得到 */
+/* 手機 Chrome（含網址列）首屏緊湊微調：讓麥克風不用滑動就看得到 */
 body {
   padding-bottom: 72px !important;
 }
@@ -1570,33 +1580,7 @@ main.card {
   margin: 4px 0 2px 0 !important;
   gap: 4px !important;
 }
-/* 再多省約 35px，讓「語音辨識：中文」膠囊也完整留在手機 Chrome 第一屏 */
-.mic-wrapper {
-  width: 70px !important;
-  height: 70px !important;
-}
-.mic-ripple {
-  width: 58px !important;
-  height: 58px !important;
-}
-.mic-btn {
-  width: 58px !important;
-  height: 58px !important;
-}
-#todo-container p {
-  padding: 2px 0 !important;
-}
-/* 鎖定首頁待辦列表高度：超過約 2 筆時只在列表內捲動，不撐開整張卡片 */
-#todo-container.todo-list {
-  max-height: 62px !important;
-  overflow-y: auto !important;
-  gap: 6px !important;
-  padding-right: 4px;
-}
-main.card {
-  max-height: none !important;
-  overflow-y: visible !important;
-}
+
     </style>
 </head>
 <body>
@@ -1631,7 +1615,7 @@ main.card {
             <div class="soul-preview-card gratitude-theme" onclick="switchTabByName('gratitude')">
                 <div class="soul-preview-left">
                     <div class="soul-preview-title">
-                        <span>🙏 今日<span class="pill-highlight pill-gratitude">感恩</span>了嗎？</span>
+                        <span>💛 今天<span class="pill-highlight pill-gratitude">感恩</span>了嗎？</span>
                         <span id="home-gratitude-badge" style="font-size:0.75rem; background:#fde68a; padding:2px 8px; border-radius:10px;">自主記錄</span>
                     </div>
                     <div class="soul-preview-snippet" id="home-gratitude-preview">點擊首頁麥克風說出感謝，或點此查看今日感恩...</div>
@@ -1643,7 +1627,7 @@ main.card {
             <div class="soul-preview-card wish-theme" onclick="switchTabByName('wish')">
                 <div class="soul-preview-left">
                     <div class="soul-preview-title">
-                        <span>✨ 今日<span class="pill-highlight pill-wish">顯化</span>了嗎？</span>
+                        <span>✨ 近期的<span class="pill-highlight pill-wish">願想</span>實現了嗎？</span>
                         <span id="home-wish-badge" style="font-size:0.75rem; background:#e9d5ff; padding:2px 8px; border-radius:10px;">369練習</span>
                     </div>
                     <div class="soul-preview-snippet" id="home-wish-preview">我值得擁有健康、豐盛與充滿愛的美好生活！</div>
@@ -1654,15 +1638,18 @@ main.card {
 
         <!-- 待辦卡片 -->
         <main class="card">
-            <div class="card-header">
-                <div class="card-title">
+                        <div class="card-header">
+                <div class="card-title" style="cursor: pointer;" onclick="switchTabByName('todo')">
                     <i class="fa-regular fa-calendar-days" style="color: #3b82f6; font-size: 1.2rem;"></i>
-                    <span>今日<span class="pill-highlight pill-todo">待辦</span>事項？</span>
-                    <button class="refresh-btn" id="refreshBtn" title="重新同步試算表">
+                    <span>今日<span class="pill-highlight pill-todo">待辦</span></span>
+                    <button class="refresh-btn" id="refreshBtn" title="重新同步試算表" onclick="event.stopPropagation()">
                         <i class="fa-solid fa-rotate-right"></i>
                     </button>
                 </div>
-                <div class="card-date" id="current-date">載入中...</div>
+                <div style="display: flex; align-items: center; gap: 8px; cursor: pointer;" onclick="switchTabByName('todo')">
+                    <div class="card-date" id="current-date">載入中...</div>
+                    <i class="fa-solid fa-chevron-right soul-preview-arrow"></i>
+                </div>
             </div>
             <div class="todo-list" id="todo-container">
                 <p style="color: var(--text-muted); font-size: 0.9rem;">正在同步試算表行程...</p>
@@ -1710,15 +1697,21 @@ main.card {
     <!-- 分頁 2：待辦總覽 -->
     <div id="page-todo" class="page-section" style="display: none;">
         <div class="card">
-            <div class="card-header">
+                       <div class="card-header">
                 <div class="card-title">
                     <i class="fa-regular fa-square-check" style="color: #3b82f6; font-size: 1.25rem;"></i>
                     <span>今日行程總覽</span>
                 </div>
-                <button class="refresh-btn" onclick="fetchAndRenderTodos()" title="重新整理">
-                    <i class="fa-solid fa-rotate-right"></i>
-                </button>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                    <button type="button" onclick="openAddTodoModal()" style="background: #2563eb; color: white; border: none; padding: 5px 11px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
+                        ➕ 新增
+                    </button>
+                    <button class="refresh-btn" onclick="fetchAndRenderTodos()" title="重新整理">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
             </div>
+
             <div class="todo-list" id="todo-full-container" style="max-height: 420px;">
                 <p style="color: #64748b; font-size: 0.92rem; text-align: center;">正在載入待辦清單...</p>
             </div>
@@ -1866,47 +1859,35 @@ main.card {
                     <span>助理系統設定</span>
                 </div>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 14px; font-size: 0.92rem; color: #334155;">
-                <div style="background: #eff6ff; padding: 12px; border-radius: 14px; line-height: 1.6;">
-                    <strong>📌 語音小提示：</strong><br>
-                    • 記帳範例：「午餐便當花了120元」、「買咖啡85塊」<br>
-                    • 提醒範例：「明天下午3點提醒我開會」、「今晚8點吃藥」<br>
-                    • 感恩範例：「今天天氣微風吹拂好舒服，心裡充滿感謝！」<br>
-                    • 農民曆範例：「今天農曆幾號？」、「今天適合做什麼？」、「今天不適合做什麼？」
+            <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.96rem; color: #334155;">
+                <!-- 1. 語音小提示（單行點擊彈出） -->
+                <div onclick="openModal('voiceTipsModal')" style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+                    <span style="font-weight: 800; color: #1e40af;">📌 語音小提示與操作說明</span>
+                    <i class="fa-solid fa-chevron-right" style="color: #60a5fa;"></i>
                 </div>
-<!-- ✨ 農民曆避沖生肖管理區塊 -->
-<div style="background: #fffbeb; border: 1px solid #fde68a; padding: 14px; border-radius: 16px;">
-    <div style="font-weight: 800; color: #92400e; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
-        <span>🛡️ 農民曆避沖生肖設定</span>
-        <span id="selectedZodiacSummary" style="font-size: 0.78rem; background: #fde68a; padding: 2px 8px; border-radius: 10px;">目前避開：龍、豬</span>
-    </div>
-    <p style="font-size: 0.8rem; color: #b45309; line-height: 1.4;">
-        點擊勾選要避開的生肖（預設已為您勾選「龍」與「豬」），查詢吉日與首頁日曆會自動同步提醒喔！
-    </p>
-    <div class="zodiac-grid" id="zodiacSelectorGrid"></div>
-</div>
+                <!-- 2. 農民曆避沖生肖設定（單行點擊彈出） -->
+                <div onclick="openModal('zodiacModal')" style="background: #fffbeb; border: 1px solid #fde68a; padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 8px;">
 
-<!-- ✨ 自訂記帳分類管理區塊 -->
-<div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 16px;">
-    <div style="font-weight: 800; color: #1e3a8a; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
-        <span>🏷️ 記帳分類管理（可自訂關鍵字）</span>
-        <button type="button" onclick="openCategoryModal()" style="background: #3b82f6; color: white; border: none; padding: 4px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
-            ➕ 新增分類
-        </button>
-    </div>
-    <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 10px;">
-        語音記帳時會根據關鍵字自動歸類，並同步寫入 Google 試算表「分類」欄位。
-    </p>
-    <div id="settings-category-list" style="display: flex; flex-direction: column; gap: 8px;">
-        <span style="font-size: 0.85rem; color: #94a3b8;">正在載入分類設定...</span>
-    </div>
-</div>
-                <button class="action-btn" onclick="forceSyncAll()">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span style="font-weight: 800; color: #92400e;">🛡️ 農民曆避沖生肖</span>
+                        <span id="selectedZodiacSummary" style="font-size: 0.8rem; background: #fde68a; color: #92400e; padding: 2px 8px; border-radius: 10px; font-weight: 700;">目前避開：龍、豬</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right" style="color: #f59e0b;"></i>
+                </div>
+
+                <!-- 3. 記帳分類管理（單行點擊彈出） -->
+                <div onclick="openCategoryManagerModal()" style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+                    <span style="font-weight: 800; color: #1e3a8a;">🏷️ 記帳分類管理（自訂關鍵字）</span>
+                    <i class="fa-solid fa-chevron-right" style="color: #64748b;"></i>
+                </div>
+
+                <button class="action-btn" style="margin-top: 4px;" onclick="forceSyncAll()">
                     <i class="fa-solid fa-cloud-arrow-down"></i> 立即同步雲端試算表資料
                 </button>
             </div>
         </div>
     </div>
+
         <!-- ✨ 分頁 7：唸佛計數與經咒學習 -->
     <div id="page-chant" class="page-section" style="display: none;">
                <div class="card chant-card">
@@ -1997,36 +1978,22 @@ main.card {
                 </button>
             </div>
         </div>
-        <!-- ✨ 今日與歷史唸佛累計統計清單（獨立在下方的新卡片） -->
-        <div class="card chant-card" style="margin-top: 2px;">
-            <div class="card-header">
-                <div class="card-title" style="color: #92400e;">
-                    <i class="fa-solid fa-scroll" style="color: #d97706; font-size: 1.15rem;"></i>
-                    <span>功德累計簿</span>
+              <!-- ✨ 今日經咒持誦統計（僅顯示當日有持誦的經咒、字體放大、位置上提） -->
+        <div class="card chant-card" style="margin-top: -6px;">
+            <div class="card-header" style="margin-bottom: 10px;">
+                <div class="card-title" style="color: #92400e; font-size: 1.15rem;">
+                    <i class="fa-solid fa-scroll" style="color: #d97706; font-size: 1.2rem;"></i>
+                    <span>今日經咒持誦統計：</span>
                 </div>
                 <button type="button" class="refresh-btn" style="background: #fef3c7; border-color: #fcd34d; color: #b45309;" onclick="fetchChantStats()" title="重新同步功德統計">
                     <i class="fa-solid fa-rotate-right"></i>
                 </button>
             </div>
-
-            <!-- 總遍數雙格看板 -->
-            <div style="display: flex; gap: 10px; margin-bottom: 12px;">
-                <div class="chant-stat-pill">
-                    <div style="font-size: 0.78rem; color: #92400e; font-weight: 700;">☀️ 今日累計</div>
-                    <div style="font-size: 1.35rem; font-weight: 800; color: #b45309; margin-top: 2px;"><span id="chantTodayTotal">0</span> 遍</div>
-                </div>
-                <div class="chant-stat-pill">
-                    <div style="font-size: 0.78rem; color: #92400e; font-weight: 700;">🏛️ 歷史總累計</div>
-                    <div style="font-size: 1.35rem; font-weight: 800; color: #78350f; margin-top: 2px;"><span id="chantAllTotal">0</span> 遍</div>
-                </div>
-            </div>
-
-           <!-- 各經咒明細清單 -->
-            <div style="font-size: 0.82rem; font-weight: 700; color: #92400e; margin-bottom: 6px;">📜 各部經咒持誦統計：</div>
-            <div id="chantBreakdownList" style="display: flex; flex-direction: column; gap: 8px;">
-                <p style="color: #b45309; font-size: 0.88rem; text-align: center; padding: 10px 0;">正在同步雲端功德紀錄...</p>
+            <div id="chantBreakdownList" style="display: flex; flex-direction: column; gap: 10px;">
+                <p style="color: #b45309; font-size: 0.96rem; text-align: center; padding: 8px 0;">正在同步雲端功德紀錄...</p>
             </div>
         </div>
+
     </div>          
     <nav class="bottom-nav">
         <a class="nav-item active" id="nav-home" onclick="switchTab('home', this)"><i class="fa-solid fa-house"></i><span>首頁</span></a>
@@ -2068,31 +2035,34 @@ main.card {
     </div>
 </div>
 
-<!-- 彈出視窗 5：編輯 / 刪除待辦提醒 -->
+<!-- 彈出視窗 5：新增 / 編輯 / 刪除待辦提醒 -->
 <div class="modal-backdrop" id="todoEditModal" onclick="closeModal('todoEditModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
         <div class="modal-title">
-            <span>⏰ 修改提醒事項</span>
+            <span id="todoModalHeading">⏰ 修改提醒事項</span>
             <button class="modal-close" onclick="closeModal('todoEditModal')">✕</button>
         </div>
         <input type="hidden" id="editTodoRowNum" value="">
-        <input type="hidden" id="editTodoDate" value="">
         <input type="hidden" id="editTodoIndex" value="-1">
         <div>
-            <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 5px;">1. 提醒時間：</label>
+            <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 5px;">1. 提醒日期：</label>
+            <input type="date" id="editTodoDateInput" class="chant-input" style="border-color: #93c5fd; color: #1e3a8a; font-size: 1rem; font-weight: 700;">
+        </div>
+        <div>
+            <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 5px;">2. 提醒時間：</label>
             <input type="time" id="editTodoTimeInput" class="chant-input" style="border-color: #93c5fd; color: #1e3a8a; font-size: 1.05rem; font-weight: 700;">
         </div>
         <div>
-            <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 5px;">2. 提醒內容：</label>
+            <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 5px;">3. 提醒內容：</label>
             <textarea id="editTodoTitleInput" class="wish-textarea" style="min-height: 75px; border-color: #93c5fd;" placeholder="輸入要提醒的事情..."></textarea>
         </div>
-        <p style="font-size: 0.78rem; color: #64748b;">💡 修改時間或內容後，系統會自動重新排程 LINE 推播提醒。</p>
+        <p style="font-size: 0.78rem; color: #64748b;">💡 儲存後將同步寫入 Google 試算表，並在指定時間透過 LINE 推播提醒。</p>
         <div style="display: flex; gap: 8px;">
             <button type="button" id="btnDeleteTodo" class="action-btn" style="background: #ef4444; flex: 0.45;" onclick="deleteTodoRecord()">
                 🗑️ 刪除
             </button>
             <button type="button" id="btnSaveTodo" class="action-btn" style="background: #2563eb; flex: 1;" onclick="saveTodoRecord()">
-                💾 儲存修改
+                💾 儲存並同步
             </button>
         </div>
     </div>
@@ -2111,7 +2081,7 @@ main.card {
         </div>
         <div>
             <label style="font-size: 0.88rem; font-weight: 700; color: #4c1d95; display: block; margin-bottom: 6px;">2. 選擇滿版願景背景圖片（從相簿選取）：</label>
-            <input type="file" id="wishImageFileInput" accept="image/*" style="font-size: 0.88rem; width: 100%;" onchange="handleWishImageSelect(event)">
+            <input type="file" id="wishImageFileInput" accept="image/*,.heic,.heif" style="font-size: 0.88rem; width: 100%;" onchange="handleWishImageSelect(event)">
             <p style="font-size: 0.78rem; color: #64748b; margin-top: 4px;">系統會自動幫您壓縮優化，並同步儲存到雲端試算表喔！</p>
         </div>
         <div>
@@ -2151,7 +2121,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxfTxhXbRyFomP9FhfwmQDXApAb8x2sLHUeL8b6d_QUC4KhbTvjKZBp6meRjZpKXfWkWA/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzF1kNECbmzQpb1UBHhamqOReYBqqCj4Hy7Tdsvuv2WsR06COn7mGMFsvjj8ogENHUDdg/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -2250,6 +2220,15 @@ main.card {
         loadStatsData();
         alert("✅ 已向雲端試算表發送同步請求！");
     }
+    function openModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) el.style.display = 'flex';
+    }
+
+    function openCategoryManagerModal() {
+        renderSettingsCategories();
+        openModal('categoryManagerModal');
+    }
 
     function closeModal(modalId) {
         const el = document.getElementById(modalId);
@@ -2300,7 +2279,8 @@ main.card {
         const wBadgeEl = document.getElementById('home-wish-badge');
         wPreviewEl.innerText = currentSoulData.wishText || "我值得擁有健康、豐盛與充滿愛的美好生活！";
         const p = currentSoulData.progress || { morning: 0, afternoon: 0, evening: 0 };
-        wBadgeEl.innerText = `早3、午6、晚9`;
+        wBadgeEl.innerText = `早${p.morning}/3・午${p.afternoon}/6・晚${p.evening}/9`;
+
         // 2. 感恩分頁列表渲染（1則完整展開；超過1則限制2行＋點擊彈窗）
         const listContainer = document.getElementById('gratitude-list-container');
         if (listContainer) {
@@ -2512,14 +2492,40 @@ main.card {
         document.getElementById('wishMusicUrlInput').value = currentSoulData.wishMusic || "";
     }
 
-    function handleWishImageSelect(event) {
-        const file = event.target.files[0];
+        async function handleWishImageSelect(event) {
+        let file = event.target.files[0];
         if (!file) return;
+
+        const saveBtn = document.getElementById('saveWishBtn');
+        const isHeic = /\.heic$|\.heif$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif';
+
+        if (isHeic && typeof heic2any === 'function') {
+            try {
+                if (saveBtn) {
+                    saveBtn.innerText = "⏳ 正在轉換手機照片格式...";
+                    saveBtn.disabled = true;
+                }
+                const convertedBlob = await heic2any({
+                    blob: file,
+                    toType: "image/jpeg",
+                    quality: 0.85
+                });
+                file = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+            } catch (err) {
+                console.error("HEIC 轉換失敗:", err);
+                alert("⚠️ 此張 HEIC 照片無法直接轉換，請嘗試用手機截圖或另存為 JPG 後再選取喔！");
+                if (saveBtn) {
+                    saveBtn.innerText = "💾 儲存願想設定";
+                    saveBtn.disabled = false;
+                }
+                return;
+            }
+        }
+
         const reader = new FileReader();
         reader.onload = function(e) {
             const img = new Image();
             img.onload = function() {
-                // 自動壓縮圖片寬度至 640px，確保能順暢存入 Google 試算表儲存格
                 const canvas = document.createElement('canvas');
                 const maxWidth = 1000;
                 const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
@@ -2528,11 +2534,23 @@ main.card {
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                 pendingWishImageBase64 = canvas.toDataURL('image/jpeg', 0.82);
+                if (saveBtn) {
+                    saveBtn.innerText = "💾 儲存願想設定";
+                    saveBtn.disabled = false;
+                }
+            };
+            img.onerror = function() {
+                alert("⚠️ 圖片讀取失敗，請改選其他照片或截圖上傳！");
+                if (saveBtn) {
+                    saveBtn.innerText = "💾 儲存願想設定";
+                    saveBtn.disabled = false;
+                }
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     }
+
     function saveWishSettings() {
         const newText = document.getElementById('wishTextInput').value.trim();
         const newMusic = document.getElementById('wishMusicUrlInput').value.trim();
@@ -3048,21 +3066,39 @@ document.getElementById('next-task').innerText = "今日提醒已全數完成 �
         updateNextReminderCard(todos);
     }
 
+        function getTodayDateString() {
+        const now = new Date();
+        return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, '0') + "-" + String(now.getDate()).padStart(2, '0');
+    }
+
+    function openAddTodoModal() {
+        document.getElementById('todoModalHeading').innerText = "➕ 新增提醒事項";
+        document.getElementById('editTodoIndex').value = "-1";
+        document.getElementById('editTodoRowNum').value = "";
+        document.getElementById('editTodoDateInput').value = getTodayDateString();
+        document.getElementById('editTodoTimeInput').value = "09:00";
+        document.getElementById('editTodoTitleInput').value = "";
+        document.getElementById('btnDeleteTodo').style.display = "none";
+        document.getElementById('todoEditModal').style.display = 'flex';
+    }
+
     function openTodoEditModal(idx) {
         const item = currentTodosList[idx];
         if (!item) return;
+        document.getElementById('todoModalHeading').innerText = "⏰ 修改提醒事項";
         document.getElementById('editTodoIndex').value = idx;
         document.getElementById('editTodoRowNum').value = item.rowNum || "";
-        document.getElementById('editTodoDate').value = item.date || "";
+        document.getElementById('editTodoDateInput').value = item.date || getTodayDateString();
         document.getElementById('editTodoTimeInput').value = item.time || "08:00";
         document.getElementById('editTodoTitleInput').value = item.title || "";
+        document.getElementById('btnDeleteTodo').style.display = "block";
         document.getElementById('todoEditModal').style.display = 'flex';
     }
 
     function saveTodoRecord() {
         const idx = parseInt(document.getElementById('editTodoIndex').value, 10);
         const rowNum = document.getElementById('editTodoRowNum').value;
-        const dateVal = document.getElementById('editTodoDate').value;
+        const dateVal = document.getElementById('editTodoDateInput').value || getTodayDateString();
         const newTime = document.getElementById('editTodoTimeInput').value.trim();
         const newTitle = document.getElementById('editTodoTitleInput').value.trim();
 
@@ -3075,17 +3111,60 @@ document.getElementById('next-task').innerText = "今日提醒已全數完成 �
         saveBtn.innerText = "⏳ 儲存中...";
         saveBtn.disabled = true;
 
-        // 1. 即時更新畫面與快取（包含首頁待辦、待辦分頁、下一個提醒卡片）
-        if (idx >= 0 && currentTodosList[idx]) {
+        const todayStr = getTodayDateString();
+
+        // 情況 A：手動新增待辦事項
+        if (idx < 0) {
+            if (dateVal === todayStr) {
+                currentTodosList.push({
+                    rowNum: "",
+                    date: dateVal,
+                    time: newTime,
+                    title: newTitle,
+                    done: false
+                });
+                currentTodosList.sort((a, b) => a.time.localeCompare(b.time));
+                localStorage.setItem('ai_assistant_todos_v11', JSON.stringify(currentTodosList));
+                renderTodoList(currentTodosList);
+            }
+
+            fetch(GAS_WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mode: 'addTodo',
+                    date: dateVal,
+                    time: newTime,
+                    title: newTitle
+                })
+            }).then(() => {
+                saveBtn.innerText = "💾 儲存並同步";
+                saveBtn.disabled = false;
+                closeModal('todoEditModal');
+                if (dateVal !== todayStr) {
+                    alert(`✅ 已新增 ${dateVal} ${newTime} 的提醒至雲端試算表！`);
+                }
+                setTimeout(() => fetchAndRenderTodos(), 1500);
+            });
+            return;
+        }
+
+        // 情況 B：修改既有的待辦事項
+        if (currentTodosList[idx]) {
+            currentTodosList[idx].date = dateVal;
             currentTodosList[idx].time = newTime;
             currentTodosList[idx].title = newTitle;
-            currentTodosList[idx].done = false; // 修改後恢復未發送狀態
-            currentTodosList.sort((a, b) => a.time.localeCompare(b.time));
+            currentTodosList[idx].done = false;
+            if (dateVal !== todayStr) {
+                currentTodosList.splice(idx, 1);
+            } else {
+                currentTodosList.sort((a, b) => a.time.localeCompare(b.time));
+            }
             localStorage.setItem('ai_assistant_todos_v11', JSON.stringify(currentTodosList));
             renderTodoList(currentTodosList);
         }
 
-        // 2. 同步至 Google 試算表
         if (rowNum) {
             fetch(GAS_WEB_APP_URL, {
                 method: 'POST',
@@ -3093,25 +3172,25 @@ document.getElementById('next-task').innerText = "今日提醒已全數完成 �
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     mode: 'updateTodo',
-rowNum: rowNum,
-date: dateVal,
-time: newTime,
-title: newTitle
-})
-}).then(() => {
-saveBtn.innerText = "💾 儲存修改";
-saveBtn.disabled = false;
-closeModal('todoEditModal');
-setTimeout(() => fetchAndRenderTodos(), 1500);
-});
-} else {
-// 若為剛語音新增尚未取得列號的項目，先重新同步一次試算表
-saveBtn.innerText = "💾 儲存修改";
-saveBtn.disabled = false;
-closeModal('todoEditModal');
-fetchAndRenderTodos();
-}
-}
+                    rowNum: rowNum,
+                    date: dateVal,
+                    time: newTime,
+                    title: newTitle
+                })
+            }).then(() => {
+                saveBtn.innerText = "💾 儲存並同步";
+                saveBtn.disabled = false;
+                closeModal('todoEditModal');
+                setTimeout(() => fetchAndRenderTodos(), 1500);
+            });
+        } else {
+            saveBtn.innerText = "💾 儲存並同步";
+            saveBtn.disabled = false;
+            closeModal('todoEditModal');
+            fetchAndRenderTodos();
+        }
+    }
+
 function deleteTodoRecord() {
 const idx = parseInt(document.getElementById('editTodoIndex').value, 10);
 const rowNum = document.getElementById('editTodoRowNum').value;
@@ -3968,13 +4047,14 @@ resetToInitial();
         });
     }
  
-// 6-2. 手動觸發發送「當日累計唸佛摘要」至 LINE
+    // 6-2. 手動觸發發送「當日累計唸佛摘要」至 LINE
     function sendDailyChantLineNotify() {
-        const todayTotalText = document.getElementById('chantTodayTotal')?.innerText || "0";
-        if (todayTotalText === "0") {
-            if (!confirm("目前畫面顯示今日累計為 0 遍，仍要發送今日唸佛摘要推播至 LINE 嗎？")) return;
+        const listEl = document.getElementById('chantBreakdownList');
+        const hasTodayRecord = listEl && listEl.querySelectorAll('.chant-today-item').length > 0;
+        if (!hasTodayRecord) {
+            if (!confirm("今日尚未有經咒持誦紀錄，仍要發送今日唸佛摘要推播至 LINE 嗎？")) return;
         } else {
-            if (!confirm(`確定要將今日累計（${todayTotalText} 遍）的唸佛摘要推播通知到 LINE 嗎？`)) return;
+            if (!confirm("確定要將今日經咒持誦統計摘要推播通知到 LINE 嗎？")) return;
         }
 
         const pushBtn = document.getElementById('pushDailyChantBtn');
@@ -3999,33 +4079,33 @@ resetToInitial();
         });
     }
 
-    // 7. 從試算表抓取今日與歷史累計遍數清單
+    // 7. 從試算表抓取「當日有唸到的經咒」個別統計（未唸到的不顯示）
     async function fetchChantStats() {
         const listEl = document.getElementById('chantBreakdownList');
         if (listEl) {
-            listEl.innerHTML = '<p style="color: #b45309; font-size: 0.85rem; text-align: center; padding: 8px 0;">⏳ 正在讀取試算表統計...</p>';
+            listEl.innerHTML = '<p style="color: #b45309; font-size: 0.96rem; text-align: center; padding: 8px 0;">⏳ 正在讀取試算表統計...</p>';
         }
         try {
             const response = await fetch(`${GAS_WEB_APP_URL}?action=getChantStats`);
             const resJson = await response.json();
             if (resJson && resJson.status === 'success' && resJson.data) {
-                const { todayTotal, allTotal, breakdown } = resJson.data;
-                document.getElementById('chantTodayTotal').innerText = Number(todayTotal).toLocaleString();
-                document.getElementById('chantAllTotal').innerText = Number(allTotal).toLocaleString();
+                const { breakdown } = resJson.data;
+                // 只篩選當日有持誦（today > 0）的經咒
+                const todayList = (breakdown || []).filter(item => Number(item.today) > 0);
 
-                if (!breakdown || breakdown.length === 0) {
-                    listEl.innerHTML = '<p style="color: #92400e; font-size: 0.88rem; text-align: center; padding: 10px 0;">尚無持誦紀錄，點擊上方開始第一遍共修吧！🙏</p>';
+                if (todayList.length === 0) {
+                    listEl.innerHTML = '<p style="color: #92400e; font-size: 0.96rem; text-align: center; padding: 8px 0;">今日尚未持誦經咒，點擊上方開始共修吧！🙏</p>';
                     return;
                 }
 
                 let html = '';
-                breakdown.forEach(item => {
+                todayList.forEach(item => {
                     html += `
-                        <div style="background: rgba(255,255,255,0.88); border: 1px solid #fde68a; border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;">
-                            <div style="font-weight: 800; color: #78350f; font-size: 0.94rem;">📿 ${escapeHtml(item.title)}</div>
-                            <div style="text-align: right; font-size: 0.82rem; color: #92400e;">
-                                今日 <strong style="color:#d97706; font-size:0.92rem;">${Number(item.today).toLocaleString()}</strong> 遍 ｜ 
-                                累計 <strong style="color:#78350f; font-size:0.92rem;">${Number(item.all).toLocaleString()}</strong> 遍
+                        <div class="chant-today-item" style="background: rgba(255,255,255,0.92); border: 1.5px solid #fcd34d; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;">
+                            <div style="font-weight: 800; color: #78350f; font-size: 1.08rem;">📿 ${escapeHtml(item.title)}</div>
+                            <div style="font-size: 1rem; color: #92400e; font-weight: 600;">
+                                今日 <strong style="color:#d97706; font-size:1.12rem;">${Number(item.today).toLocaleString()}</strong> 遍 ｜ 
+                                累計 <strong style="color:#78350f; font-size:1.12rem;">${Number(item.all).toLocaleString()}</strong> 遍
                             </div>
                         </div>
                     `;
@@ -4035,7 +4115,7 @@ resetToInitial();
         } catch (err) {
             console.error("讀取唸佛統計失敗:", err);
             if (listEl) {
-                listEl.innerHTML = '<p style="color: #b45309; font-size: 0.85rem; text-align: center;">⚠️ 暫時無法連線至雲端，請點擊右上角重新整理</p>';
+                listEl.innerHTML = '<p style="color: #b45309; font-size: 0.95rem; text-align: center;">⚠️ 暫時無法連線至雲端，請點擊右上角重新整理</p>';
             }
         }
     }
@@ -4223,10 +4303,19 @@ resetToInitial();
         }
     }
 
-    let modalLuckyDateMap = {};
+     let modalLuckyDateMap = {};
+    let currentAlmanacDisplayDate = new Date();
+    let almanacSwipeContext = {
+        isQuickSearch: false,
+        label: '',
+        terms: [],
+        year: 0,
+        month: 0 // 0 ~ 11
+    };
 
-       function renderAlmanacDayDetails(targetDate) {
-        const solar = Solar.fromDate(targetDate);
+    function renderAlmanacDayDetails(targetDate) {
+        currentAlmanacDisplayDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+        const solar = Solar.fromDate(currentAlmanacDisplayDate);
         const lunar = solar.getLunar();
         const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
 
@@ -4257,39 +4346,28 @@ resetToInitial();
             }
         }
 
-        // 沖煞分開呈現
         document.getElementById('almanacChongOnly').innerText =
             toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
         document.getElementById('almanacShaOnly').innerText =
             toTraditionalAlmanac(`${lunar.getDaySha()}方`);
 
-        // 宜（桃紫色小圓角標籤）
         const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
         const yiEl = document.getElementById('almanacYiList');
-        if (yiList.length > 0) {
-            yiEl.innerHTML = yiList.map(item => `<span class="zw-pill-yi">${escapeHtml(item)}</span>`).join('');
-        } else {
-            yiEl.innerHTML = '<span style="color:#64748b;">諸事不宜</span>';
-        }
+        yiEl.innerHTML = yiList.length > 0
+            ? yiList.map(item => `<span class="zw-pill-yi">${escapeHtml(item)}</span>`).join('')
+            : '<span style="color:#64748b;">諸事不宜</span>';
 
-        // 忌（深藍色小圓角標籤）
         const jiList = (lunar.getDayJi() || []).map(toTraditionalAlmanac);
         const jiEl = document.getElementById('almanacJiList');
-        if (jiList.length > 0) {
-            jiEl.innerHTML = jiList.map(item => `<span class="zw-pill-ji">${escapeHtml(item)}</span>`).join('');
-        } else {
-            jiEl.innerHTML = '<span style="color:#64748b;">無特別禁忌</span>';
-        }
+        jiEl.innerHTML = jiList.length > 0
+            ? jiList.map(item => `<span class="zw-pill-ji">${escapeHtml(item)}</span>`).join('')
+            : '<span style="color:#64748b;">無特別禁忌</span>';
 
-        // 吉時（紅底白字小圓角膠囊）
         const luckyHoursArr = getAuspiciousHoursText(lunar).split('、').filter(Boolean);
         const luckyHoursEl = document.getElementById('almanacLuckyHours');
-        if (luckyHoursArr.length > 0) {
-            luckyHoursEl.innerHTML = luckyHoursArr.map(h => `<span class="zw-pill-jishi">${escapeHtml(h)}</span>`).join('');
-        } else {
-            luckyHoursEl.innerHTML = '<span style="color:#64748b;">無特別吉時</span>';
-        }
-
+        luckyHoursEl.innerHTML = luckyHoursArr.length > 0
+            ? luckyHoursArr.map(h => `<span class="zw-pill-jishi">${escapeHtml(h)}</span>`).join('')
+            : '<span style="color:#64748b;">無特別吉時</span>';
     }
 
     function openAlmanacModal(customDate) {
@@ -4298,15 +4376,26 @@ resetToInitial();
             return;
         }
         const now = customDate instanceof Date ? customDate : new Date();
+        almanacSwipeContext = {
+            isQuickSearch: false,
+            label: '',
+            terms: [],
+            year: now.getFullYear(),
+            month: now.getMonth()
+        };
         document.getElementById('almanacModalMainTitle').innerText = "📅 農民曆宜忌與擇日";
         document.getElementById('almanacCalendarResultWrap').style.display = 'none';
         renderAlmanacDayDetails(now);
         document.getElementById('almanacModal').style.display = 'flex';
     }
 
-     // ✨ 通用彈窗月曆渲染引擎（快捷按鈕 & 首頁語音查詢共用）
-    function renderLuckyCalendarInModal(label, rangeLabel, luckyDates) {
-        openAlmanacModal(luckyDates.length > 0 ? luckyDates[0].date : new Date());
+    function renderLuckyCalendarInModal(label, rangeLabel, luckyDates, skipSpeak) {
+        const defaultDate = luckyDates.length > 0
+            ? luckyDates[0].date
+            : new Date(almanacSwipeContext.year, almanacSwipeContext.month, 1);
+
+        document.getElementById('almanacModalMainTitle').innerText = "📅 農民曆宜忌與擇日";
+        document.getElementById('almanacModal').style.display = 'flex';
 
         const resultWrap = document.getElementById('almanacCalendarResultWrap');
         const summaryEl = document.getElementById('almanacCalSummaryText');
@@ -4316,16 +4405,18 @@ resetToInitial();
         if (luckyDates.length === 0) {
             summaryEl.innerText = `${rangeLabel}內無符合「${label}」且避沖的吉日`;
             monthsContainer.innerHTML = '';
-            const emptyMsg = `${rangeLabel}內沒有找到符合${label}的吉日喔。`;
-            statusText.innerText = "📅 吉日查詢完成";
-            resultText.innerText = "📅 " + emptyMsg;
-            speak(emptyMsg);
+            renderAlmanacDayDetails(defaultDate);
+            if (!skipSpeak) {
+                const emptyMsg = `${rangeLabel}內沒有找到符合${label}的吉日喔。`;
+                statusText.innerText = "📅 吉日查詢完成";
+                resultText.innerText = "📅 " + emptyMsg;
+                speak(emptyMsg);
+            }
             return;
         }
 
         summaryEl.innerText = `【宜】${label}（${rangeLabel}），共 ${luckyDates.length} 筆吉日`;
 
-        // 找出所有吉日涵蓋的不重複「年-月」，依序上下排渲染月曆
         const monthKeys = [];
         luckyDates.forEach(item => {
             const y = item.date.getFullYear();
@@ -4372,32 +4463,43 @@ resetToInitial();
         monthsContainer.innerHTML = calHtml;
         renderAlmanacDayDetails(luckyDates[0].date);
 
-        // 首頁小方框只保留清爽的一行摘要
-        const first = luckyDates[0];
-        const lunarSpoken = toTraditionalAlmanac(`農曆${first.lunar.getMonthInChinese()}月${first.lunar.getDayInChinese()}`);
-        const speechMsg = `已為您查詢${rangeLabel}${label}吉日，有國曆${first.solar.getMonth()}月${first.solar.getDay()}日，即${lunarSpoken}，等共${luckyDates.length}日，請您參閱結果顯示。`;
+        if (!skipSpeak) {
+            const first = luckyDates[0];
+            const lunarSpoken = toTraditionalAlmanac(`農曆${first.lunar.getMonthInChinese()}月${first.lunar.getDayInChinese()}`);
+            const speechMsg = `已為您查詢${rangeLabel}${label}吉日，有國曆${first.solar.getMonth()}月${first.solar.getDay()}日，即${lunarSpoken}，等共${luckyDates.length}日，請您參閱結果顯示。`;
 
-        statusText.innerText = `📅 已找到 ${luckyDates.length} 個吉日（已開啟月曆視窗）`;
-        resultText.innerText = `📅 ${speechMsg}`;
-        voiceHint.innerText = "請點擊麥克風開始";
+            statusText.innerText = `📅 已找到 ${luckyDates.length} 個吉日（已開啟月曆視窗）`;
+            resultText.innerText = `📅 ${speechMsg}`;
+            voiceHint.innerText = "請點擊麥克風開始";
 
-        // 自動平滑捲動至月曆區塊並語音播報
-        setTimeout(() => {
-            resultWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 150);
-        speak(speechMsg);
+            setTimeout(() => {
+                resultWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 150);
+            speak(speechMsg);
+        }
     }
 
-    // ✨ 彈窗內 3 顆快捷吉日按鈕呼叫入口
-    function searchLuckyDaysInModal(label, terms) {
+    // 依指定年、月掃描該月吉日（支援快捷鍵與左右滑動切換前／次月）
+    function scanQuickLuckyMonth(label, terms, targetYear, targetMonth, skipSpeak) {
         if (typeof Solar === 'undefined') return;
         const now = new Date();
-        const startBase = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const isCurrentMonth = (targetYear === now.getFullYear() && targetMonth === now.getMonth());
+        const startDay = isCurrentMonth ? now.getDate() : 1;
+        const daysInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+
+        almanacSwipeContext = {
+            isQuickSearch: true,
+            label: label,
+            terms: terms,
+            year: targetYear,
+            month: targetMonth
+        };
+
         const luckyDates = [];
         modalLuckyDateMap = {};
 
-        for (let i = 0; i <= 30; i++) {
-            const d = new Date(startBase.getFullYear(), startBase.getMonth(), startBase.getDate() + i);
+        for (let day = startDay; day <= daysInMonth; day++) {
+            const d = new Date(targetYear, targetMonth, day);
             const solar = Solar.fromDate(d);
             const lunar = solar.getLunar();
             const yiList = (lunar.getDayYi() || []).map(toTraditionalAlmanac);
@@ -4414,21 +4516,66 @@ resetToInitial();
             }
         }
 
-        renderLuckyCalendarInModal(label, "最近 1 個月", luckyDates);
+        const rangeLabel = `${targetYear}年${targetMonth + 1}月`;
+        renderLuckyCalendarInModal(label, rangeLabel, luckyDates, skipSpeak);
     }
-       function selectModalLuckyDay(key, cellEl) {
+
+    // 彈窗內 3 顆快捷吉日按鈕呼叫入口
+    function searchLuckyDaysInModal(label, terms) {
+        const now = new Date();
+        scanQuickLuckyMonth(label, terms, now.getFullYear(), now.getMonth(), false);
+    }
+
+    function selectModalLuckyDay(key, cellEl) {
         const targetDate = modalLuckyDateMap[key];
         if (!targetDate) return;
+document.querySelectorAll('#almanacCalMonthsContainer .cal-day-cell.is-lucky').forEach(el => {
+el.classList.remove('selected');
+});
+if (cellEl) cellEl.classList.add('selected');
+renderAlmanacDayDetails(targetDate);
+const detailSec = document.getElementById('almanacDetailSection');
+if (detailSec) detailSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+// 綁定農民曆卡片左右滑動手勢（往右滑＝次日/次月，往左滑＝前日/前月）
+(function bindAlmanacSwipeGesture() {
+const modalEl = document.getElementById('almanacModal');
+if (!modalEl) return;
+let touchStartX = 0;
+let touchStartY = 0;
+modalEl.addEventListener('touchstart', function(e) {
+if (!e.touches || e.touches.length === 0) return;
+touchStartX = e.touches[0].clientX;
+touchStartY = e.touches[0].clientY;
+}, { passive: true });
+modalEl.addEventListener('touchend', function(e) {
+if (!e.changedTouches || e.changedTouches.length === 0) return;
+const deltaX = e.changedTouches[0].clientX - touchStartX;
+const deltaY = e.changedTouches[0].clientY - touchStartY;
+// 水平滑動距離超過 50px 且明顯大於垂直捲動
+if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY) * 1.3) {
+const step = deltaX > 0 ? 1 : -1; // 往右滑(+1)顯示次日/次月；往左滑(-1)顯示前日/前月
+if (almanacSwipeContext.isQuickSearch) {
+const nextMonthDate = new Date(almanacSwipeContext.year, almanacSwipeContext.month + step, 1);
+scanQuickLuckyMonth(
+almanacSwipeContext.label,
+almanacSwipeContext.terms,
+nextMonthDate.getFullYear(),
+nextMonthDate.getMonth(),
+true
+);
+} else {
+const nextDay = new Date(
+currentAlmanacDisplayDate.getFullYear(),
+currentAlmanacDisplayDate.getMonth(),
+currentAlmanacDisplayDate.getDate() + step
+);
+renderAlmanacDayDetails(nextDay);
+}
+}
+}, { passive: true });
+})();
 
-        document.querySelectorAll('#almanacCalMonthsContainer .cal-day-cell.is-lucky').forEach(el => {
-            el.classList.remove('selected');
-        });
-        if (cellEl) cellEl.classList.add('selected');
-
-        renderAlmanacDayDetails(targetDate);
-        const detailSec = document.getElementById('almanacDetailSection');
-        if (detailSec) detailSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
 
     function speakTodayAlmanac() {
         if (typeof Solar === 'undefined') {
@@ -4869,6 +5016,9 @@ window.addEventListener('DOMContentLoaded', () => {
             <div id="almanacCalMonthsContainer" class="cal-months-stack"></div>
         </div>
        <!-- 3️⃣ 下方：仿科技紫微網精簡彩色徽章詳情卡 -->
+        <div style="font-size: 0.76rem; color: #b45309; text-align: center; font-weight: 700;">
+            👈 左右滑動卡片可切換前／次日（查詢吉日時可切換前／次月）👉
+        </div>
         <div id="almanacDetailSection" class="zw-almanac-card">
                      <div class="zw-header-lines">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
@@ -4902,5 +5052,56 @@ window.addEventListener('DOMContentLoaded', () => {
         <button type="button" class="action-btn" style="background: #d97706; padding: 10px;" onclick="closeModal('almanacModal')">知道了，平安順心 🙏</button>
     </div>
 </div>
+<!-- 彈出視窗 7：語音小提示與操作說明 -->
+<div class="modal-backdrop" id="voiceTipsModal" onclick="closeModal('voiceTipsModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-title">
+            <span>📌 語音小提示與操作說明</span>
+            <button class="modal-close" onclick="closeModal('voiceTipsModal')">✕</button>
+        </div>
+        <div style="background: #eff6ff; padding: 14px; border-radius: 14px; line-height: 1.75; font-size: 0.94rem; color: #1e3a8a;">
+            • <strong>記帳範例：</strong>「午餐便當花了120元」、「買咖啡85塊」<br>
+            • <strong>提醒範例：</strong>「明天下午3點提醒我開會」、「今晚8點吃藥」<br>
+            • <strong>感恩範例：</strong>「今天天氣微風吹拂好舒服，心裡充滿感謝！」<br>
+            • <strong>農民曆範例：</strong>「今天農曆幾號？」、「今天適合做什麼？」、「下週六適合祭祖嗎？」
+        </div>
+        <button type="button" class="action-btn" onclick="closeModal('voiceTipsModal')">知道了 👍</button>
+    </div>
+</div>
+
+<!-- 彈出視窗 8：農民曆避沖生肖設定 -->
+<div class="modal-backdrop" id="zodiacModal" onclick="closeModal('zodiacModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-title">
+            <span>🛡️ 農民曆避沖生肖設定</span>
+            <button class="modal-close" onclick="closeModal('zodiacModal')">✕</button>
+        </div>
+        <p style="font-size: 0.86rem; color: #b45309; line-height: 1.5;">
+            點擊勾選要避開的生肖（預設已勾選「龍」與「豬」），查詢吉日與首頁日曆會自動同步提醒喔！
+        </p>
+        <div class="zodiac-grid" id="zodiacSelectorGrid"></div>
+        <button type="button" class="action-btn" style="background: #d97706;" onclick="closeModal('zodiacModal')">完成設定 ✨</button>
+    </div>
+</div>
+
+<!-- 彈出視窗 9：記帳分類管理清單 -->
+<div class="modal-backdrop" id="categoryManagerModal" onclick="closeModal('categoryManagerModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-title">
+            <span>🏷️ 記帳分類管理</span>
+            <button class="modal-close" onclick="closeModal('categoryManagerModal')">✕</button>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span style="font-size: 0.82rem; color: #64748b;">依關鍵字自動歸類並寫入試算表</span>
+            <button type="button" onclick="openCategoryModal()" style="background: #3b82f6; color: white; border: none; padding: 6px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap;">
+                ➕ 新增分類
+            </button>
+        </div>
+        <div id="settings-category-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto;">
+            <span style="font-size: 0.85rem; color: #94a3b8;">正在載入分類設定...</span>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
