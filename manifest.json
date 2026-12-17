@@ -1,4 +1,6 @@
 {
+  "_note": "📱 運作原理：當 display 設為 standalone 後，在手機 Chrome 或 Safari 點選「加到主畫面」，之後從桌面圖示打開時，瀏覽器的網址列會完全隱藏，變成跟下載的 App 一樣的全螢幕介面！",
+ 
   "name": "AI 語音智慧助手",
   "short_name": "AI語音助手",
   "description": "專屬語音記帳、行事曆提醒、感恩日記與顯化共修小幫手",
