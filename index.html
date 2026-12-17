@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>AI 語音智慧助手</title>
+    <!-- 📱 PWA 全螢幕應用程式設定（隱藏手機瀏覽器網址列） -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AI語音助手">
+    <link rel="apple-touch-icon" href="./robot1.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
@@ -2166,7 +2173,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbylkh5ivE5QArBokC9_0xV0NCUfuA9Ah-2P0FhK1jN5kjhWAFb63ZoFwB_cMZMryPEGwQ/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyS7PL0ZJZzwUmrBGvBxuiaVnB83_YZfjh5QSyd91Z56YzGvf0NBUJErkmfpPf0QCAm/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -3495,164 +3502,76 @@ result += digits.slice(n, n + 1).shift() + unit;
 }
 return result;
 }
-function parseCommand(text) {
-statusText.innerText = "AI 正在分析語意...";
-resultText.classList.remove('almanac-scroll');
-let pendingData = null;
-// ✨ 優先判斷是否為「查詢農民曆 / 吉日吉時 / 某日適合做某事嗎」語音指令
-const hasAlmanacKeyword = /農民曆|農曆|黃曆|陰曆|適合|不適合|吉日|吉時|好日子|禁忌|忌諱|節氣|沖煞|幾月幾號|初幾/.test(text);
-const isLogExpenseOrNote = /花|買|元|塊|提醒|叫我|通知|記帳|日記/.test(text);
-if (hasAlmanacKeyword && !isLogExpenseOrNote) {
-    handleAlmanacQuery(text);
-    return;
-}
-const hasExpenseKeyword = /花|買|元|塊|付|費|錢/.test(text);
-const amountMatch = text.match(/\d+/);
-const dateMatch = text.match(/(\d+)月(\d+)[號日]?/);
-const timeMatch = text.match(/(\d+)[點時](\d+|半)?/);
-const hasRelativeTime = /今天|今日|明天|明日|後天|早上|上午|中午|下午|晚上|晚間|半夜|凌晨|待會|等一下|稍後/.test(text);
-const hasReminderKeyword = /提醒|叫我|通知|記得|別忘|不要忘|行程|預約|開會|看診|領藥|吃藥/.test(text);
-// ✨ 新增：感恩關鍵字識別
-const hasGratitudeKeyword = /感恩|感謝|感動|感覺|感受|感觸|領受|領悟|謝謝|打動|心動|觸動|觸發|感到|thank|grateful|gratitude|thankful|blessed|appreciate|wonderful|happy/i.test(text);
-if (hasExpenseKeyword && amountMatch && !timeMatch) {
-const amount = amountMatch.slice(0, 1).pop();
-let protectedText = text.replace(/買菜/g, "BUY_VEG");
-const content = protectedText
-.replace(amount, "")
-.replace(/元|塊|今日|今天|花了|買了|花|買/g, "")
-.replace(/BUY_VEG/g, "買菜")
-.trim();
-pendingData = { mode: 'expense', content: content || "日常花費", amount: amount, rawText: text };
-}
-// ✨ 優先判斷感恩記錄（避免句子裡出現「今天天氣真好」被誤判成鬧鐘提醒）
-else if (hasGratitudeKeyword && !hasReminderKeyword && !timeMatch && !dateMatch) {
-pendingData = { mode: 'gratitude', content: text.trim(), rawText: text };
-}
-else if (hasReminderKeyword || dateMatch || /(\d{1,2})\/(\d{1,2})/.test(text) || timeMatch || hasRelativeTime) {
-    let now = new Date();
-    let dateStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, '0') + "-" + String(now.getDate()).padStart(2, '0');
-    
-    const slashDateMatch = text.match(/(\d{1,2})\/(\d{1,2})/);
-    const relDateMatch = text.match(/今天|今日|明天|明日|後天/);
+async function parseCommand(text) {
+    statusText.innerText = "AI 正在分析語意...";
+    resultText.classList.remove('almanac-scroll');
 
-    // 找出所有日期詞彙在句子中的位置，以「最先出現」的作為提醒日期
-    let candidates = [];
-    if (relDateMatch) candidates.push({ type: 'rel', index: relDateMatch.index, match: relDateMatch });
-    if (dateMatch) candidates.push({ type: 'zh', index: dateMatch.index, match: dateMatch });
-    if (slashDateMatch) candidates.push({ type: 'slash', index: slashDateMatch.index, match: slashDateMatch });
-    candidates.sort((a, b) => a.index - b.index);
-
-    let usedDateRegex = null;
-    if (candidates.length > 0) {
-        const firstDate = candidates[0];
-        if (firstDate.type === 'rel') {
-            const word = firstDate.match[0];
-            if (/明天|明日/.test(word)) {
-                const tomorrow = new Date(now);
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                dateStr = tomorrow.getFullYear() + "-" + String(tomorrow.getMonth() + 1).padStart(2, '0') + "-" + String(tomorrow.getDate()).padStart(2, '0');
-            } else if (/後天/.test(word)) {
-                const dayAfter = new Date(now);
-                dayAfter.setDate(dayAfter.getDate() + 2);
-                dateStr = dayAfter.getFullYear() + "-" + String(dayAfter.getMonth() + 1).padStart(2, '0') + "-" + String(dayAfter.getDate()).padStart(2, '0');
-            }
-            usedDateRegex = /今天|今日|明天|明日|後天/; // 只移除第一個相對日期
-        } else if (firstDate.type === 'zh') {
-            dateStr = now.getFullYear() + "-" + firstDate.match[1].padStart(2, '0') + "-" + firstDate.match[2].padStart(2, '0');
-            usedDateRegex = /(\d+)月(\d+)[號日]?/; // 只移除第一個「X月X日」
-        } else if (firstDate.type === 'slash') {
-            dateStr = now.getFullYear() + "-" + firstDate.match[1].padStart(2, '0') + "-" + firstDate.match[2].padStart(2, '0');
-            usedDateRegex = /(\d{1,2})\/(\d{1,2})/; // 只移除第一個「X/X」
-        }
+    // 1. 優先判斷農民曆查詢
+    const hasAlmanacKeyword = /農民曆|農曆|黃曆|陰曆|適合|不適合|吉日|吉時|好日子|禁忌|忌諱|節氣|沖煞|幾月幾號|初幾/.test(text);
+    const isLogExpenseOrNote = /花|買|元|塊|提醒|叫我|通知|記帳|日記/.test(text);
+    if (hasAlmanacKeyword && !isLogExpenseOrNote) {
+        handleAlmanacQuery(text);
+        return;
     }
 
-    // 智慧判斷時間
-    let timeStr = "08:00";
-    let isDefaultTime = false;
+    // 2. 交給後端 Gemini 2.5 Flash 進行智慧語意拆解（支援一句話同時記帳＋提醒＋感恩＋中文數字換算）
+    statusText.innerText = "🧠 Gemini AI 正在理解您的指令...";
+    try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=parseVoice&text=${encodeURIComponent(text)}`);
+        const resJson = await res.json();
 
-    if (timeMatch) {
-        let hour = parseInt(timeMatch[1], 10);
-        let minute = "00";
-        const mPart = timeMatch[2];
-        if (mPart) {
-            minute = (mPart === "半") ? "30" : mPart.padStart(2, '0');
+        if (resJson && resJson.status === 'success' && Array.isArray(resJson.items) && resJson.items.length > 0) {
+            const items = resJson.items.map(it => ({ ...it, rawText: text }));
+            savedPendingData = items; // 存入陣列（支援 1 筆或多筆）
+            isConfirmStage = true;
+            statusText.innerText = "🔊 正在語音確認中...";
+            voiceHint.innerText = "請準備回答對或不對";
+
+            // 組合語音確認句子
+            const summaryParts = items.map(item => {
+                if (item.mode === 'expense') {
+                    const spokenAmount = numberToChinese(String(item.amount));
+                    return `記帳「${item.content}」${spokenAmount}元`;
+                } else if (item.mode === 'gratitude') {
+                    return `寫入感恩日記「${item.content}」`;
+                } else {
+                    const dateParts = (item.date || '').split('-');
+                    const monthNum = parseInt(dateParts[1] || '1', 10);
+                    const dayNum = parseInt(dateParts[2] || '1', 10);
+                    const timeParts = (item.time || '08:00').split(':');
+                    const h24 = parseInt(timeParts[0], 10);
+                    const mNum = parseInt(timeParts[1], 10);
+                    let period = h24 < 6 ? "凌晨" : (h24 < 12 ? "早上" : (h24 === 12 ? "中午" : (h24 < 18 ? "下午" : "晚上")));
+                    let h12 = h24 % 12 || 12;
+                    let mSpoken = mNum === 0 ? "整" : (mNum === 30 ? "半" : mNum + "分");
+                    const spokenTime = period + h12 + "點" + mSpoken;
+                    return `提醒「${monthNum}月${dayNum}日 ${spokenTime} ${item.content}」`;
+                }
+            });
+
+            const askMsg = items.length > 1
+                ? `我幫您拆解成 ${items.length} 件事：${summaryParts.join('，以及')}，請問都對嗎？`
+                : `確認內容，請問是要：${summaryParts[0]}，對嗎？`;
+
+            resultText.innerText = "🤖 " + askMsg;
+            speak(askMsg, () => {
+                if (!isRecording && recognition) {
+                    recognition.continuous = false;
+                    recognition.interimResults = false;
+                    try { recognition.start(); } catch (e) {}
+                }
+            });
+            return;
         }
-        if ((/下午|晚上|晚間|pm|PM/.test(text)) && hour < 12) {
-            hour += 12;
-        } else if (/中午/.test(text) && hour < 11) {
-            hour += 12;
-        }
-        timeStr = hour.toString().padStart(2, '0') + ":" + minute;
-    } else {
-        isDefaultTime = true;
-        if (/早上|上午/.test(text)) timeStr = "09:00";
-        else if (/中午/.test(text)) timeStr = "12:00";
-        else if (/下午/.test(text)) timeStr = "14:00";
-        else if (/晚上|晚間/.test(text)) timeStr = "19:00";
-        else timeStr = "08:00";
+    } catch (err) {
+        console.log("Gemini 語意解析連線失敗:", err);
     }
 
-    let cleanContent = text;
-    if (usedDateRegex) {
-        cleanContent = cleanContent.replace(usedDateRegex, ""); // 僅刪除第一個觸發日期，保留後面的 12月22日
-    }
-    cleanContent = cleanContent
-        .replace(/(\d+)[點時](\d+|半)?分?/, "")
-        .replace(/早上|上午|中午|下午|晚上|晚間|半夜|凌晨|待會|等一下|稍後/, "")
-        .replace(/請提醒我|提醒我|記得|幫我記|通知我/g, "")
-        .trim();
-
-    if (!cleanContent) cleanContent = text;
-    pendingData = { 
-        mode: 'reminder', 
-        content: cleanContent, 
-        date: dateStr, 
-        time: timeStr, 
-        isDefaultTime: isDefaultTime,
-        rawText: text 
-    };
+    statusText.innerText = "❌ 無法辨識指令，請說出時間、金額或感恩心情再試一次。";
+    speak("抱歉，我沒有聽懂，請加上時間、金額或感恩心情再說一次。");
+    voiceHint.innerText = "請點擊麥克風重新開始";
 }
 
-if (pendingData) {
-savedPendingData = pendingData;
-isConfirmStage = true;
-statusText.innerText = "🔊 正在語音確認中...";
-voiceHint.innerText = "請準備回答對或不對";
-let askMsg = "";
-if (pendingData.mode === 'expense') {
-const spokenAmount = numberToChinese(pendingData.amount);
-askMsg = "確認記帳內容，請問是要記錄：" + pendingData.content + "，" + spokenAmount + "元，對嗎？";
-} else if (pendingData.mode === 'gratitude') {
-askMsg = "感受到您滿滿的幸福！請問要將這則感恩日記寫入雲端嗎？對嗎？";
-} else {
-const dateParts = pendingData.date.split('-');
-const monthNum = parseInt(dateParts.slice(1, 2).shift(), 10);
-const dayNum = parseInt(dateParts.slice(2, 3).shift(), 10);
-const spokenDate = monthNum + "月" + dayNum + "日";
-const timeParts = pendingData.time.split(':');
-const h24 = parseInt(timeParts.slice(0, 1).shift(), 10);
-const mNum = parseInt(timeParts.slice(1, 2).shift(), 10);
-let period = h24 < 6 ? "凌晨" : (h24 < 12 ? "早上" : (h24 === 12 ? "中午" : (h24 < 18 ? "下午" : "晚上")));
-let h12 = h24 % 12 || 12;
-let mSpoken = mNum === 0 ? "整" : (mNum === 30 ? "半" : mNum + "分");
-const spokenTime = period + h12 + "點" + mSpoken;
-const timeNote = pendingData.isDefaultTime ? "（未指定時間，預設為" + spokenTime + "）" : spokenTime;
-askMsg = "確認提醒：" + spokenDate + " " + timeNote + "，" + pendingData.content + "，對嗎？";
-}
-resultText.innerText = "🤖 " + askMsg;
-speak(askMsg, () => {
-if (!isRecording && recognition) {
-recognition.continuous = false;
-recognition.interimResults = false;
-try { recognition.start(); } catch(e) {}
-}
-});
-} else {
-statusText.innerText = "❌ 無法辨識指令，請說出時間、金額或感恩心情再試一次。";
-speak("抱歉，我沒有聽懂，請加上時間、金額或感恩心情再說一次。");
-voiceHint.innerText = "請點擊麥克風重新開始";
-}
-}
 function handleConfirmation(text) {
 resultText.innerText = "您的確認回答：" + text;
 if (text.includes("不") || text.includes("錯") || text.includes("取消") || text.includes("改")) {
@@ -3696,48 +3615,69 @@ micButton.classList.remove('confirming');
 micWrapper.classList.remove('recording');
 micWrapper.classList.remove('confirming');
 }
-function sendToGas(data) {
-fetch(GAS_WEB_APP_URL, {
-method: 'POST',
-mode: 'no-cors',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify(data)
-})
-.then(function() {
-const typeLabel = data.mode === 'expense' ? '記帳' : (data.mode === 'gratitude' ? '感恩日記' : '提醒事項');
-statusText.innerText = "✅ 處理完成！已成功寫入文件。";
-resultText.innerText = "[已記錄]\n類型: " + typeLabel + "\n內容: " + data.content;
-if (data.mode === 'reminder') {
-const cached = localStorage.getItem('ai_assistant_todos_v11');
-let currentTodos = cached ? JSON.parse(cached) : [];
-currentTodos.push({ title: data.content, time: data.time, done: false });
-localStorage.setItem('ai_assistant_todos_v11', JSON.stringify(currentTodos));
-renderTodoList(currentTodos);
-} else if (data.mode === 'gratitude') {
-// 先即時更新首頁預覽，並於 2.2 秒後向 GAS 抓回 Gemini 生成的專屬暖心迴響
-currentSoulData.latestGratitude = data.content;
-renderSoulUI();
-setTimeout(() => {
-fetchSoulData();
-}, 2200);
+async function sendToGas(dataOrList) {
+    const items = Array.isArray(dataOrList) ? dataOrList : [dataOrList];
+    try {
+        let hasReminder = false;
+        let hasGratitude = false;
+        const logLines = [];
+
+        for (const item of items) {
+            await fetch(GAS_WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(item)
+            });
+
+            const typeLabel = item.mode === 'expense' ? '記帳' : (item.mode === 'gratitude' ? '感恩日記' : '提醒事項');
+            const detailLabel = item.mode === 'expense'
+                ? `${item.content} ($${item.amount})`
+                : (item.mode === 'reminder' ? `${item.date} ${item.time} ${item.content}` : item.content);
+            logLines.push(`• [${typeLabel}] ${detailLabel}`);
+
+            if (item.mode === 'reminder') {
+                hasReminder = true;
+                const todayStr = getTodayDateString();
+                if (item.date === todayStr) {
+                    const cached = localStorage.getItem('ai_assistant_todos_v11');
+                    let currentTodos = cached ? JSON.parse(cached) : [];
+                    currentTodos.push({ title: item.content, time: item.time, done: false });
+                    localStorage.setItem('ai_assistant_todos_v11', JSON.stringify(currentTodos));
+                    renderTodoList(currentTodos);
+                }
+            } else if (item.mode === 'gratitude') {
+                hasGratitude = true;
+                currentSoulData.latestGratitude = item.content;
+                renderSoulUI();
+            }
+        }
+
+        statusText.innerText = `✅ 處理完成！已成功寫入 ${items.length} 筆資料。`;
+        resultText.innerText = `[已同步寫入雲端]\n` + logLines.join('\n');
+
+        if (hasGratitude) {
+            setTimeout(() => { fetchSoulData(); }, 2200);
+        }
+
+        const doneSpoken = hasGratitude && items.length === 1
+            ? "暖心迴響，已為您記錄感恩事項，祝福您平安喜樂！"
+            : `已為您完成 ${items.length} 筆記錄，祝福您平安順心。`;
+
+        speak(doneSpoken, function() {
+            setTimeout(() => {
+                resetToInitial();
+                if (hasReminder) fetchAndRenderTodos();
+            }, 2500);
+        });
+    } catch (err) {
+        statusText.innerText = "❌ 傳送失敗";
+        speak("糟糕，傳送失敗了。");
+        console.error(err);
+        resetToInitial();
+    }
 }
-const doneSpoken = data.mode === 'gratitude'
-? "暖心迴響，已為您記錄感恩事項，祝福您平安喜樂！"
-: "已寫入文件，祝福您平安順心。";
-speak(doneSpoken, function() {
-setTimeout(() => {
-resetToInitial();
-fetchAndRenderTodos();
-}, 2500);
-});
-})
-.catch(function(err) {
-statusText.innerText = "❌ 傳送失敗";
-speak("糟糕，傳送失敗了。");
-console.error(err);
-resetToInitial();
-});
-}
+
       // ==================== ✨ 唸佛計數器、計時器、常用選單與語音迴向 ====================
     let chantCount = 0;
     let chantSeconds = 0;
