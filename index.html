@@ -2492,7 +2492,7 @@ main.card {
                 saveBtn.innerText = "💾 儲存並同步";
                 saveBtn.disabled = false;
                 closeModal('gratitudeDetailModal');
-                setTimeout(() => fetchSoulData(), 2200);
+                setTimeout(() => fetchSoulData(), 3500);
             });
         }
     }
@@ -2801,7 +2801,7 @@ runNext369Round();
                         speak(currentSoulData.progress.lastGuide);
                     }
                 });
-            }, 2200);
+            }, 3500);
         });
     }
     function stop369Practice() {
@@ -3334,7 +3334,7 @@ micButton.classList.remove('confirming');
 micButton.classList.add('recording');
 micWrapper.classList.remove('confirming');
 micWrapper.classList.add('recording');
-statusText.innerText = "正在聆聽中，請說話（停頓 2.2 秒自動完成）...";
+statusText.innerText = "正在聆聽中，請說話（停頓 3.5 秒自動完成）...";
 voiceHint.innerText = "聆聽中（再點一次可提前結束）";
 }
 };
@@ -3374,7 +3374,7 @@ silenceTimer = setTimeout(() => {
 if (isRecording) {
 recognition.stop();
 }
-}, 2200);
+}, 3500);
 }
 };
 recognition.onend = () => {
@@ -3502,6 +3502,56 @@ result += digits.slice(n, n + 1).shift() + unit;
 }
 return result;
 }
+// 本地複合指令備援拆解器（當雲端 Gemini 逾時或回傳空陣列時自動接手）
+function localFallbackParse(text) {
+    const items = [];
+    // 依常見連接詞切分句子（例如：順便、還有、另外、然後、以及、並且）
+    const clauses = text.split(/順便|還有|另外|然後|以及|並且|，|,/).map(s => s.trim()).filter(Boolean);
+    const segments = clauses.length > 0 ? clauses : [text];
+
+    segments.forEach(seg => {
+        const hasExpense = /花|買|元|塊|付|費|錢|午餐|早餐|晚餐|飲料|咖啡|便當/.test(seg);
+        const amountMatch = seg.match(/\d+/);
+        const timeMatch = seg.match(/(\d+)[點時](\d+|半)?/);
+        const hasRelDate = /今天|今日|明天|明日|後天|早上|上午|中午|下午|晚上|晚間/.test(seg);
+        const hasRem = /提醒|叫我|通知|記得|別忘|不要忘|預約|開會|看診|領藥|吃藥/.test(seg);
+        const hasGrat = /感恩|感謝|感動|謝謝|開心|幸福/.test(seg);
+
+        if (hasExpense && amountMatch && !timeMatch) {
+            const amount = amountMatch[0];
+            const content = seg.replace(amount, "").replace(/元|塊|今日|今天|花了|買了|花|買/g, "").trim() || "日常花費";
+            items.push({ mode: 'expense', content, amount, rawText: text });
+        } else if (hasRem || timeMatch || hasRelDate) {
+            const now = new Date();
+            let dateStr = getTodayDateString();
+            if (/明天|明日/.test(seg)) {
+                const d = new Date(now); d.setDate(d.getDate() + 1);
+                dateStr = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
+            } else if (/後天/.test(seg)) {
+                const d = new Date(now); d.setDate(d.getDate() + 2);
+                dateStr = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
+            }
+            let timeStr = "08:00";
+            if (timeMatch) {
+                let h = parseInt(timeMatch[1], 10);
+                const m = timeMatch[2] ? (timeMatch[2] === "半" ? "30" : timeMatch[2].padStart(2, '0')) : "00";
+                if (/下午|晚上|晚間/.test(seg) && h < 12) h += 12;
+                timeStr = String(h).padStart(2, '0') + ":" + m;
+            } else if (/下午/.test(seg)) {
+                timeStr = "14:00";
+            } else if (/晚上|晚間/.test(seg)) {
+                timeStr = "19:00";
+            }
+            const cleanTitle = seg.replace(/今天|今日|明天|明日|後天|早上|上午|中午|下午|晚上|晚間|請提醒我|提醒我|記得|幫我記|通知我/g, "")
+                .replace(/(\d+)[點時](\d+|半)?分?/, "").trim() || seg;
+            items.push({ mode: 'reminder', content: cleanTitle, date: dateStr, time: timeStr, rawText: text });
+        } else if (hasGrat) {
+            items.push({ mode: 'gratitude', content: seg, rawText: text });
+        }
+    });
+    return items;
+}
+
 async function parseCommand(text) {
     statusText.innerText = "AI 正在分析語意...";
     resultText.classList.remove('almanac-scroll');
@@ -3514,63 +3564,70 @@ async function parseCommand(text) {
         return;
     }
 
-    // 2. 交給後端 Gemini 2.5 Flash 進行智慧語意拆解（支援一句話同時記帳＋提醒＋感恩＋中文數字換算）
+    // 2. 優先呼叫後端 Gemini 2.5 Flash 智慧拆解，若雲端未回傳則自動啟用本地複合解析備援
     statusText.innerText = "🧠 Gemini AI 正在理解您的指令...";
+    let items = [];
     try {
         const res = await fetch(`${GAS_WEB_APP_URL}?action=parseVoice&text=${encodeURIComponent(text)}`);
         const resJson = await res.json();
-
         if (resJson && resJson.status === 'success' && Array.isArray(resJson.items) && resJson.items.length > 0) {
-            const items = resJson.items.map(it => ({ ...it, rawText: text }));
-            savedPendingData = items; // 存入陣列（支援 1 筆或多筆）
-            isConfirmStage = true;
-            statusText.innerText = "🔊 正在語音確認中...";
-            voiceHint.innerText = "請準備回答對或不對";
-
-            // 組合語音確認句子
-            const summaryParts = items.map(item => {
-                if (item.mode === 'expense') {
-                    const spokenAmount = numberToChinese(String(item.amount));
-                    return `記帳「${item.content}」${spokenAmount}元`;
-                } else if (item.mode === 'gratitude') {
-                    return `寫入感恩日記「${item.content}」`;
-                } else {
-                    const dateParts = (item.date || '').split('-');
-                    const monthNum = parseInt(dateParts[1] || '1', 10);
-                    const dayNum = parseInt(dateParts[2] || '1', 10);
-                    const timeParts = (item.time || '08:00').split(':');
-                    const h24 = parseInt(timeParts[0], 10);
-                    const mNum = parseInt(timeParts[1], 10);
-                    let period = h24 < 6 ? "凌晨" : (h24 < 12 ? "早上" : (h24 === 12 ? "中午" : (h24 < 18 ? "下午" : "晚上")));
-                    let h12 = h24 % 12 || 12;
-                    let mSpoken = mNum === 0 ? "整" : (mNum === 30 ? "半" : mNum + "分");
-                    const spokenTime = period + h12 + "點" + mSpoken;
-                    return `提醒「${monthNum}月${dayNum}日 ${spokenTime} ${item.content}」`;
-                }
-            });
-
-            const askMsg = items.length > 1
-                ? `我幫您拆解成 ${items.length} 件事：${summaryParts.join('，以及')}，請問都對嗎？`
-                : `確認內容，請問是要：${summaryParts[0]}，對嗎？`;
-
-            resultText.innerText = "🤖 " + askMsg;
-            speak(askMsg, () => {
-                if (!isRecording && recognition) {
-                    recognition.continuous = false;
-                    recognition.interimResults = false;
-                    try { recognition.start(); } catch (e) {}
-                }
-            });
-            return;
+            items = resJson.items.map(it => ({ ...it, rawText: text }));
         }
     } catch (err) {
-        console.log("Gemini 語意解析連線失敗:", err);
+        console.log("Gemini 語意解析改用本地備援:", err);
+    }
+
+    if (items.length === 0) {
+        items = localFallbackParse(text);
+    }
+
+    if (items.length > 0) {
+        savedPendingData = items;
+        isConfirmStage = true;
+        statusText.innerText = "🔊 正在語音確認中...";
+        voiceHint.innerText = "請準備回答對或不對";
+
+        const summaryParts = items.map(item => {
+            if (item.mode === 'expense') {
+                const spokenAmount = numberToChinese(String(item.amount));
+                return `記帳「${item.content}」${spokenAmount}元`;
+            } else if (item.mode === 'gratitude') {
+                return `寫入感恩日記「${item.content}」`;
+            } else {
+                const dateParts = (item.date || '').split('-');
+                const monthNum = parseInt(dateParts[1] || '1', 10);
+                const dayNum = parseInt(dateParts[2] || '1', 10);
+                const timeParts = (item.time || '08:00').split(':');
+                const h24 = parseInt(timeParts[0], 10);
+                const mNum = parseInt(timeParts[1], 10);
+                let period = h24 < 6 ? "凌晨" : (h24 < 12 ? "早上" : (h24 === 12 ? "中午" : (h24 < 18 ? "下午" : "晚上")));
+                let h12 = h24 % 12 || 12;
+                let mSpoken = mNum === 0 ? "整" : (mNum === 30 ? "半" : mNum + "分");
+                const spokenTime = period + h12 + "點" + mSpoken;
+                return `提醒「${monthNum}月${dayNum}日 ${spokenTime} ${item.content}」`;
+            }
+        });
+
+        const askMsg = items.length > 1
+            ? `我幫您拆解成 ${items.length} 件事：${summaryParts.join('，以及')}，請問都對嗎？`
+            : `確認內容，請問是要：${summaryParts[0]}，對嗎？`;
+
+        resultText.innerText = "🤖 " + askMsg;
+        speak(askMsg, () => {
+            if (!isRecording && recognition) {
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                try { recognition.start(); } catch (e) {}
+            }
+        });
+        return;
     }
 
     statusText.innerText = "❌ 無法辨識指令，請說出時間、金額或感恩心情再試一次。";
     speak("抱歉，我沒有聽懂，請加上時間、金額或感恩心情再說一次。");
     voiceHint.innerText = "請點擊麥克風重新開始";
 }
+
 
 function handleConfirmation(text) {
 resultText.innerText = "您的確認回答：" + text;
@@ -3657,7 +3714,7 @@ async function sendToGas(dataOrList) {
         resultText.innerText = `[已同步寫入雲端]\n` + logLines.join('\n');
 
         if (hasGratitude) {
-            setTimeout(() => { fetchSoulData(); }, 2200);
+            setTimeout(() => { fetchSoulData(); }, 3500);
         }
 
         const doneSpoken = hasGratitude && items.length === 1
