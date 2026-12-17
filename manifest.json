@@ -1,0 +1,24 @@
+{
+  "name": "AI 語音智慧助手",
+  "short_name": "AI語音助手",
+  "description": "專屬語音記帳、行事曆提醒、感恩日記與顯化共修小幫手",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e0f2fe",
+  "theme_color": "#3b82f6",
+  "icons": [
+    {
+      "src": "./robot1.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./robot1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
