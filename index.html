@@ -1580,7 +1580,48 @@ main.card {
   margin: 4px 0 2px 0 !important;
   gap: 4px !important;
 }
-
+/* ✨ 願想分頁：一進頁面即滿版 + 練習時肯定語自動淡化 60% */
+#page-wish {
+    position: relative;
+    min-height: calc(100vh - 96px);
+}
+#page-wish .vision-board-full {
+    flex: 1;
+    min-height: calc(100vh - 104px) !important;
+    background-position: center 20% !important;
+    background-size: cover !important;
+}
+#page-wish .vision-affirmation-text {
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+#page-wish .vision-board-overlay {
+    transition: opacity 0.3s ease;
+}
+#page-wish .vision-board-full.dimmed-text .vision-affirmation-text {
+    opacity: 0.4 !important;
+}
+#page-wish .vision-board-full.dimmed-text .vision-board-overlay {
+    opacity: 0.25 !important;
+}
+#practiceActivePanel {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    width: calc(100% - 36px);
+    max-width: 444px;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(10px);
+}
+@media (min-width: 600px) {
+    #page-wish .vision-board-full {
+        background-size: contain !important;
+        background-repeat: no-repeat !important;
+        background-color: #1e1b4b !important;
+    }
+}
     </style>
 </head>
 <body>
@@ -2079,10 +2120,14 @@ main.card {
             <label style="font-size: 0.88rem; font-weight: 700; color: #4c1d95; display: block; margin-bottom: 6px;">1. 寫下您的肯定語／願想文字：</label>
             <textarea id="wishTextInput" class="wish-textarea" placeholder="例如：我每天都充滿健康活力，一切美好的事物都輕鬆流向我！"></textarea>
         </div>
-        <div>
+                <div>
             <label style="font-size: 0.88rem; font-weight: 700; color: #4c1d95; display: block; margin-bottom: 6px;">2. 選擇滿版願景背景圖片（從相簿選取）：</label>
             <input type="file" id="wishImageFileInput" accept="image/*,.heic,.heif" style="font-size: 0.88rem; width: 100%;" onchange="handleWishImageSelect(event)">
-            <p style="font-size: 0.78rem; color: #64748b; margin-top: 4px;">系統會自動幫您壓縮優化，並同步儲存到雲端試算表喔！</p>
+            <div style="background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 0.78rem; color: #5b21b6; line-height: 1.5;">
+                📐 <strong>圖片最適長寬比例建議：</strong><br>
+                • <strong>手機直式滿版（最推薦）：</strong><code>9 : 16</code>（例如 <code>1080 × 1920 px</code>），人物主體請盡量置中，上下預留空間給文字與按鈕。<br>
+                • <strong>電腦桌機觀看：</strong><code>16 : 9</code>（例如 <code>1920 × 1080 px</code>）或 <code>3 : 4</code> 直式圖（系統會自動等比例完整顯示不裁切）。
+            </div>
         </div>
         <div>
             <label style="font-size: 0.88rem; font-weight: 700; color: #4c1d95; display: block; margin-bottom: 6px;">3. 背景輕音樂（貼上 YouTube 網址，可留空）：</label>
@@ -2121,7 +2166,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzF1kNECbmzQpb1UBHhamqOReYBqqCj4Hy7Tdsvuv2WsR06COn7mGMFsvjj8ogENHUDdg/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbylkh5ivE5QArBokC9_0xV0NCUfuA9Ah-2P0FhK1jN5kjhWAFb63ZoFwB_cMZMryPEGwQ/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -2206,6 +2251,7 @@ main.card {
         }
         if (tabName === 'settings') {
             fetchCategories();
+            fetchVoiceTips();
         }
     }
 
@@ -2621,6 +2667,8 @@ osc.stop(ctx.currentTime + 0.35);
             targetCount: targetCount,
             currentCount: 0
         };
+     const boardEl = document.getElementById('visionBoardContainer');
+     if (boardEl) boardEl.classList.add('dimmed-text');
 
         document.getElementById('practiceActivePanel').style.display = 'block';
         document.getElementById('practiceStageTitle').innerText = periodNames[period] || '顯化練習';
@@ -2706,6 +2754,8 @@ runNext369Round();
         practiceState.justFinished = true;
         setTimeout(() => { practiceState.justFinished = false; }, 1500);
         document.getElementById('practiceActivePanel').style.display = 'none';
+     const boardEl = document.getElementById('visionBoardContainer');
+     if (boardEl) boardEl.classList.remove('dimmed-text');
 
         const fsManualRow = document.getElementById('fsManualStopRow');
         const fsHint = document.getElementById('fsPracticeHint');
@@ -2754,6 +2804,9 @@ runNext369Round();
             try { recognition.stop(); } catch (e) {}
         }
         document.getElementById('practiceActivePanel').style.display = 'none';
+     const boardEl = document.getElementById('visionBoardContainer');
+     if (boardEl) boardEl.classList.remove('dimmed-text');
+
         const fsManualRow = document.getElementById('fsManualStopRow');
         const fsHint = document.getElementById('fsPracticeHint');
         if (fsManualRow) fsManualRow.style.display = 'none';
@@ -4232,6 +4285,118 @@ resetToInitial();
             })
         });
     }
+    // ==================== 📌 語音小提示管理（讀取 / 新增 / 修改 / 刪除 / 同步試算表） ====================
+    const DEFAULT_VOICE_TIPS = [
+        { label: '記帳範例', text: '「午餐便當花了120元」、「買咖啡85塊」' },
+        { label: '提醒範例', text: '「明天下午3點提醒我開會」、「今晚8點吃藥」' },
+        { label: '感恩範例', text: '「今天天氣微風吹拂好舒服，心裡充滿感謝！」' },
+        { label: '農民曆範例', text: '「今天農曆幾號？」、「今天適合做什麼？」、「下週六適合祭祖嗎？」' }
+    ];
+    let userVoiceTips = [...DEFAULT_VOICE_TIPS];
+
+    async function fetchVoiceTips() {
+        const cached = localStorage.getItem('ai_voice_tips_v1');
+        if (cached) {
+            try { userVoiceTips = JSON.parse(cached); } catch (e) {}
+        }
+        renderVoiceTipsList();
+
+        try {
+            const res = await fetch(`${GAS_WEB_APP_URL}?action=getVoiceTips`);
+            const json = await res.json();
+            if (json && json.status === 'success' && Array.isArray(json.data) && json.data.length > 0) {
+                userVoiceTips = json.data;
+                localStorage.setItem('ai_voice_tips_v1', JSON.stringify(userVoiceTips));
+                renderVoiceTipsList();
+            }
+        } catch (err) {
+            console.log("讀取雲端語音提示略過:", err);
+        }
+    }
+
+    function renderVoiceTipsList() {
+        const container = document.getElementById('voiceTipsScrollList');
+        if (!container) return;
+        if (!userVoiceTips || userVoiceTips.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:0.88rem; padding:14px 0;">目前尚無提示說明，請點擊右上方「➕ 新增提示」建立喔！</p>';
+            return;
+        }
+        let html = '';
+        userVoiceTips.forEach((item, idx) => {
+            html += `
+                <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 13px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                        <strong style="color: #1e40af; font-size: 0.92rem;">• ${escapeHtml(item.label)}</strong>
+                        <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                            <button type="button" onclick="openVoiceTipForm(${idx})" style="background: #ffffff; border: 1px solid #93c5fd; color: #2563eb; padding: 3px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">✏️ 修改</button>
+                            <button type="button" onclick="deleteVoiceTipItem(${idx})" style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 3px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">🗑️ 刪除</button>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.9rem; color: #1e3a8a; line-height: 1.55; white-space: pre-wrap; word-break: break-word;">${escapeHtml(item.text)}</div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function openVoiceTipForm(idx) {
+        const box = document.getElementById('voiceTipEditorBox');
+        document.getElementById('editVoiceTipIndex').value = idx;
+        if (idx >= 0 && userVoiceTips[idx]) {
+            document.getElementById('voiceTipFormHeading').innerText = '✏️ 修改語音操作提示';
+            document.getElementById('voiceTipLabelInput').value = userVoiceTips[idx].label;
+            document.getElementById('voiceTipTextInput').value = userVoiceTips[idx].text;
+        } else {
+            document.getElementById('voiceTipFormHeading').innerText = '➕ 新增語音操作提示';
+            document.getElementById('voiceTipLabelInput').value = '';
+            document.getElementById('voiceTipTextInput').value = '';
+        }
+        box.style.display = 'flex';
+    }
+
+    function cancelVoiceTipForm() {
+        document.getElementById('voiceTipEditorBox').style.display = 'none';
+    }
+
+    function saveVoiceTipItem() {
+        const idx = parseInt(document.getElementById('editVoiceTipIndex').value, 10);
+        const label = document.getElementById('voiceTipLabelInput').value.trim() || '語音範例';
+        const text = document.getElementById('voiceTipTextInput').value.trim();
+        if (!text) {
+            alert("請輸入提示或範例內容喔！");
+            return;
+        }
+        if (idx >= 0 && userVoiceTips[idx]) {
+            userVoiceTips[idx] = { label, text };
+        } else {
+            userVoiceTips.push({ label, text });
+        }
+        syncVoiceTipsToCloud();
+        cancelVoiceTipForm();
+    }
+
+    function deleteVoiceTipItem(idx) {
+        const target = userVoiceTips[idx];
+        if (!target) return;
+        if (!confirm(`確定要刪除「${target.label}」這則操作說明嗎？`)) return;
+        userVoiceTips.splice(idx, 1);
+        syncVoiceTipsToCloud();
+    }
+
+    function syncVoiceTipsToCloud() {
+        localStorage.setItem('ai_voice_tips_v1', JSON.stringify(userVoiceTips));
+        renderVoiceTipsList();
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mode: 'saveVoiceTips',
+                tips: userVoiceTips
+            })
+        });
+    }
+
     // =========================================================================
      // ================= 📅 農民曆雙曆方卡、宜忌詳情與語音查詢（全繁體中文版） ====================
     function toTraditionalAlmanac(str) {
@@ -4924,8 +5089,10 @@ window.addEventListener('DOMContentLoaded', () => {
     fetchSoulData();
     fetchChantStats();
     fetchCategories();
+    fetchVoiceTips();
 });
 </script>
+
 <!-- ✨ 全螢幕高清願景板與 369 沉浸練習視窗 -->
 <div class="fullscreen-vision-modal" id="fullscreenVisionModal" onclick="togglePurePhotoMode(event)">
     <div class="fullscreen-vision-shade"></div>
@@ -5075,20 +5242,39 @@ window.addEventListener('DOMContentLoaded', () => {
         <button type="button" class="action-btn" style="background: #d97706; padding: 10px;" onclick="closeModal('almanacModal')">知道了，平安順心 🙏</button>
     </div>
 </div>
-<!-- 彈出視窗 7：語音小提示與操作說明 -->
+<!-- 彈出視窗 7：語音小提示與操作說明（支援新增/編輯/刪除 + 捲軸滑動 + 試算表同步） -->
 <div class="modal-backdrop" id="voiceTipsModal" onclick="closeModal('voiceTipsModal')">
-    <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-card" style="max-height: 85vh;" onclick="event.stopPropagation()">
         <div class="modal-title">
             <span>📌 語音小提示與操作說明</span>
             <button class="modal-close" onclick="closeModal('voiceTipsModal')">✕</button>
         </div>
-        <div style="background: #eff6ff; padding: 14px; border-radius: 14px; line-height: 1.75; font-size: 0.94rem; color: #1e3a8a;">
-            • <strong>記帳範例：</strong>「午餐便當花了120元」、「買咖啡85塊」<br>
-            • <strong>提醒範例：</strong>「明天下午3點提醒我開會」、「今晚8點吃藥」<br>
-            • <strong>感恩範例：</strong>「今天天氣微風吹拂好舒服，心裡充滿感謝！」<br>
-            • <strong>農民曆範例：</strong>「今天農曆幾號？」、「今天適合做什麼？」、「下週六適合祭祖嗎？」
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span style="font-size: 0.8rem; color: #64748b;">可自訂指令範例並同步至試算表</span>
+            <button type="button" onclick="openVoiceTipForm(-1)" style="background: #2563eb; color: white; border: none; padding: 6px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap;">
+                ➕ 新增提示
+            </button>
         </div>
-        <button type="button" class="action-btn" onclick="closeModal('voiceTipsModal')">知道了 👍</button>
+
+        <!-- 內嵌新增 / 修改表單（預設隱藏，點擊新增或編輯時展開） -->
+        <div id="voiceTipEditorBox" style="display: none; background: #f8fafc; border: 1.5px solid #93c5fd; border-radius: 14px; padding: 12px; flex-direction: column; gap: 8px;">
+            <input type="hidden" id="editVoiceTipIndex" value="-1">
+            <div style="font-size: 0.86rem; font-weight: 800; color: #1e40af;" id="voiceTipFormHeading">➕ 新增語音操作提示</div>
+            <input type="text" id="voiceTipLabelInput" class="chant-input" style="margin-top: 0; border-color: #bfdbfe; color: #1e3a8a;" placeholder="標題分類（例如：記帳範例、唸佛範例）">
+            <textarea id="voiceTipTextInput" class="wish-textarea" style="min-height: 68px; border-color: #bfdbfe;" placeholder="輸入語音指令範例或操作說明..."></textarea>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" onclick="cancelVoiceTipForm()" style="flex: 0.45; padding: 8px; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-weight: 700; cursor: pointer;">取消</button>
+                <button type="button" id="btnSaveVoiceTip" onclick="saveVoiceTipItem()" style="flex: 1; padding: 8px; border-radius: 10px; border: none; background: #2563eb; color: #ffffff; font-weight: 700; cursor: pointer;">💾 儲存並同步雲端</button>
+            </div>
+        </div>
+
+        <!-- 可上下滑動的捲軸清單容器 -->
+        <div id="voiceTipsScrollList" style="max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 4px;">
+            <p style="text-align: center; color: #64748b; font-size: 0.9rem; padding: 12px 0;">正在同步雲端提示文字...</p>
+        </div>
+
+        <button type="button" class="action-btn" onclick="closeModal('voiceTipsModal')">完成關閉 👍</button>
     </div>
 </div>
 
