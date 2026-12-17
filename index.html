@@ -2173,7 +2173,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwKVjM5K7j8psc2wXtl_PwNGQAanNX3jz5MHKshrzsAXo5PpdGxZT20TFA65vj3R61m/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyA-2Q81OjH877Jja_VkVphKot2kScP4RQmIep6rcBG7QE7x-wL_OPTza6yiraHvijSOg/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -3502,37 +3502,45 @@ result += digits.slice(n, n + 1).shift() + unit;
 }
 return result;
 }
-// 本地複合指令備援拆解器（支援具體「X月X日/號」與相對日期）
+// 本地複合指令備援拆解器（支援無逗號連講、記帳與提醒分離、同時間多動作繼承）
 function localFallbackParse(text) {
     const items = [];
-    const clauses = text.split(/順便|還有|另外|然後|，|,/).map(s => s.trim()).filter(Boolean);
-    const segments = clauses.length > 0 ? clauses : [text];
+    // 1. 先自動在「金額+單位」後方插入分隔符，解決語音辨識沒有逗號的問題（例如：晚餐250元明天早上9點...）
+    const normalizedText = text.replace(/(\d+\s*(?:元|塊|塊錢))(?!\s*[，,])/g, '$1，');
+    const clauses = normalizedText.split(/順便|還有|另外|，|,/).map(s => s.trim()).filter(Boolean);
+    const segments = clauses.length > 0 ? clauses : [normalizedText];
 
     segments.forEach(seg => {
+        // 處理「...然後...」的連續動作：若前半段是提醒，後半段沒提時間與金額，直接併入同一筆提醒
         const hasExpense = /花|買|元|塊|付|費|錢|午餐|早餐|晚餐|飲料|咖啡|便當/.test(seg);
-        const amountMatch = seg.match(/\d+/);
+        const amountMatch = seg.match(/(\d+)\s*(?:元|塊|塊錢)?/);
         const timeMatch = seg.match(/(\d+)[點時](\d+|半)?/);
-        const mdMatch = seg.match(/(\d{1,2})月(\d{1,2})[號日]?/); // 新增：抓取「X月X日/號」
+        const mdMatch = seg.match(/(\d{1,2})月(\d{1,2})[號日]?/);
         const hasRelDate = /今天|今日|明天|明日|後天|早上|上午|中午|下午|晚上|晚間/.test(seg) || Boolean(mdMatch);
         const hasRem = /提醒|叫我|通知|記得|別忘|不要忘|預約|開會|看診|領藥|吃藥/.test(seg);
         const hasGrat = /感恩|感謝|感動|謝謝|開心|幸福/.test(seg);
 
-        if (hasExpense && amountMatch && !timeMatch && !mdMatch) {
-            const amount = amountMatch[0];
-            const content = seg.replace(amount, "").replace(/元|塊|今日|今天|花了|買了|花|買/g, "").trim() || "日常花費";
+        // 只要明確有「元/塊」或「花/買」且有數字，即使同句有其他時間詞也優先提取記帳
+        const isPureExpense = hasExpense && amountMatch && (!hasRem || /元|塊/.test(seg));
+
+        if (isPureExpense) {
+            const amount = amountMatch[1];
+            const content = seg
+                .replace(amountMatch[0], "")
+                .replace(/元|塊錢|塊|今日|今天|花了|買了|花|買/g, "")
+                .trim() || "日常花費";
             items.push({ mode: 'expense', content, amount, rawText: text });
         } else if (hasRem || timeMatch || hasRelDate) {
             const now = new Date();
             let dateStr = getTodayDateString();
 
             if (mdMatch) {
-                // 解析具體月日，例如「12月18號」
                 const m = parseInt(mdMatch[1], 10);
                 const d = parseInt(mdMatch[2], 10);
                 let y = now.getFullYear();
                 const targetCheck = new Date(y, m - 1, d);
                 const todayCheck = new Date(y, now.getMonth(), now.getDate());
-                if (targetCheck < todayCheck) y += 1; // 若已過今年日期則自動算明年
+                if (targetCheck < todayCheck) y += 1;
                 dateStr = y + "-" + String(m).padStart(2, '0') + "-" + String(d).padStart(2, '0');
             } else if (/明天|明日/.test(seg)) {
                 const d = new Date(now); d.setDate(d.getDate() + 1);
@@ -3554,16 +3562,21 @@ function localFallbackParse(text) {
                 timeStr = "19:00";
             }
 
-            // 徹底清掉「請提醒」、月日、時段與時間，只保留乾淨的待辦事項
-            const cleanTitle = seg
+            // 注意：保留「農曆12月」這類查詢內容中的月份，只移除句首作為提醒時間的日期詞
+            let cleanTitle = seg
                 .replace(/請提醒我|請提醒|提醒我|提醒|今天|今日|明天|明日|後天|早上|上午|中午|下午|晚上|晚間|記得|幫我記|通知我/g, "")
-                .replace(/\d{1,2}月\d{1,2}[號日]?/g, "")
-                .replace(/(\d+)[點時](\d+|半)?分?整?/g, "")
-                .trim() || seg;
+                .replace(/(\d+)[點時](\d+|半)?分?整?/g, "");
+            if (mdMatch) {
+                cleanTitle = cleanTitle.replace(mdMatch[0], "");
+            }
+            cleanTitle = cleanTitle.trim() || seg;
 
             items.push({ mode: 'reminder', content: cleanTitle, date: dateStr, time: timeStr, rawText: text });
         } else if (hasGrat) {
             items.push({ mode: 'gratitude', content: seg, rawText: text });
+        } else if (items.length > 0 && items[items.length - 1].mode === 'reminder') {
+            // 若前一句是提醒，且這一句沒有獨立時間或金額（例如「，然後去剪頭髮」），自動合併至上一筆提醒
+            items[items.length - 1].content += "，" + seg;
         }
     });
     return items;
