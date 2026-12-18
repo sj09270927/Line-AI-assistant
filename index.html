@@ -1629,6 +1629,46 @@ main.card {
         background-color: #1e1b4b !important;
     }
 }
+/* ✨ 雙曆紅點、待辦標籤、月曆標示與行程摘要樣式 */
+.mini-lunar-dot {
+    position: absolute; top: 4px; right: 5px; width: 9px; height: 9px;
+    border-radius: 50%; background: #ef4444; border: 1.5px solid #ffffff;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
+    animation: dotPulse 1.6s infinite; display: none;
+}
+@keyframes dotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.75; }
+}
+.todo-filter-tabs {
+    display: flex; gap: 8px; margin-bottom: 12px; background: #eff6ff;
+    padding: 4px; border-radius: 14px; border: 1px solid #bfdbfe;
+}
+.todo-tab-btn {
+    flex: 1; border: none; background: transparent; color: #3b82f6;
+    font-size: 0.88rem; font-weight: 800; padding: 7px 0;
+    border-radius: 10px; cursor: pointer; transition: all 0.2s;
+}
+.todo-tab-btn.active {
+    background: #2563eb; color: #ffffff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+.cal-day-cell { position: relative; }
+.cal-day-cell.has-event::after {
+    content: ""; position: absolute; bottom: 2px; width: 5px; height: 5px;
+    border-radius: 50%; background: #2563eb;
+}
+.almanac-agenda-box {
+    background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 14px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
+}
+.almanac-agenda-item {
+    background: #ffffff; border: 1px solid #bfdbfe; border-radius: 10px;
+    padding: 7px 10px; display: flex; justify-content: space-between;
+    align-items: center; gap: 8px; cursor: pointer;
+    font-size: 0.9rem; color: #1e3a8a;
+}
+
     </style>
 </head>
 <body>
@@ -1638,11 +1678,13 @@ main.card {
         <!-- 1. 頂部三欄並排：左(雙曆) - 中(問候語) - 右(動態揮手機氣人) -->
         <header class="header-section">
             <!-- 左邊：陽曆/農曆雙曆小方卡 -->
-            <div class="mini-lunar-card" onclick="openAlmanacModal()" title="點擊查看今日農民曆宜忌">
-                <div class="mini-lunar-top" id="miniSolarMonthWeek">12月 週六</div>
-                <div class="mini-lunar-day" id="miniSolarDay">12</div>
-                <div class="mini-lunar-sub" id="miniLunarText">十一月初四</div>
-            </div>
+    <div class="mini-lunar-card" onclick="openAlmanacModal()" title="點擊查看今日農民曆與當日行程">
+      <span class="mini-lunar-dot" id="miniLunarEventDot"></span>
+    <div class="mini-lunar-top" id="miniSolarMonthWeek">12月 週六</div>
+    <div class="mini-lunar-day" id="miniSolarDay">12</div>
+    <div class="mini-lunar-sub" id="miniLunarText">十一月初四</div>
+  </div>
+
 
             <!-- 中間：問候語 -->
             <div class="greeting-box">
@@ -1744,27 +1786,26 @@ main.card {
 
     <!-- 分頁 2：待辦總覽 -->
     <div id="page-todo" class="page-section" style="display: none;">
-        <div class="card">
-                       <div class="card-header">
-                <div class="card-title">
-                    <i class="fa-regular fa-square-check" style="color: #3b82f6; font-size: 1.25rem;"></i>
-                    <span>今日行程總覽</span>
-                </div>
-                <div style="display: flex; gap: 6px; align-items: center;">
-                    <button type="button" onclick="openAddTodoModal()" style="background: #2563eb; color: white; border: none; padding: 5px 11px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
-                        ➕ 新增
-                    </button>
-                    <button class="refresh-btn" onclick="fetchAndRenderTodos()" title="重新整理">
-                        <i class="fa-solid fa-rotate-right"></i>
-                    </button>
-                </div>
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="fa-regular fa-square-check" style="color: #3b82f6; font-size: 1.25rem;"></i>
+                <span>行事曆與待辦總覽</span>
             </div>
-
-            <div class="todo-list" id="todo-full-container" style="max-height: 420px;">
-                <p style="color: #64748b; font-size: 0.92rem; text-align: center;">正在載入待辦清單...</p>
+            <div style="display: flex; gap: 6px; align-items: center;">
+                <button type="button" onclick="openAddTodoModal()" style="background: #2563eb; color: white; border: none; padding: 5px 11px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">➕ 新增</button>
+                <button class="refresh-btn" onclick="fetchAndRenderTodos()" title="重新整理"><i class="fa-solid fa-rotate-right"></i></button>
             </div>
         </div>
+        <div class="todo-filter-tabs">
+            <button type="button" class="todo-tab-btn active" id="tabBtnToday" onclick="switchTodoFilter('today')">📌 今日行程</button>
+            <button type="button" class="todo-tab-btn" id="tabBtnAll" onclick="switchTodoFilter('all')">🗓️ 未來全部排程</button>
+        </div>
+        <div class="todo-list" id="todo-full-container" style="max-height: 440px;">
+            <p style="color: #64748b; font-size: 0.92rem; text-align: center;">正在載入待辦清單...</p>
+        </div>
     </div>
+</div>
 
         <!-- ✨ 分頁 3：每日感恩紀錄 -->
     <div id="page-gratitude" class="page-section" style="display: none;">
@@ -2092,9 +2133,11 @@ main.card {
         </div>
         <input type="hidden" id="editTodoRowNum" value="">
         <input type="hidden" id="editTodoIndex" value="-1">
+        <input type="hidden" id="editTodoSource" value="today">
+        <input type="hidden" id="editTodoGcalId" value="">
         <div>
             <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 5px;">1. 提醒日期：</label>
-            <input type="date" id="editTodoDateInput" class="chant-input" style="border-color: #93c5fd; color: #1e3a8a; font-size: 1rem; font-weight: 700;">
+            <input type="date" id="editTodoDateInput" class="chant-input" style="border-color: #93c5fd; color: #1e3a8a; font-size: 1rem; font-weight: 700;" onchange="onTodoDateChange()">
         </div>
         <div>
             <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 5px;">2. 提醒時間：</label>
@@ -2102,19 +2145,29 @@ main.card {
         </div>
         <div>
             <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 5px;">3. 提醒內容：</label>
-            <textarea id="editTodoTitleInput" class="wish-textarea" style="min-height: 75px; border-color: #93c5fd;" placeholder="輸入要提醒的事情..."></textarea>
+            <textarea id="editTodoTitleInput" class="wish-textarea" style="min-height: 70px; border-color: #93c5fd;" placeholder="輸入要提醒的事情..."></textarea>
         </div>
-        <p style="font-size: 0.78rem; color: #64748b;">💡 儲存後將同步寫入 Google 試算表，並在指定時間透過 LINE 推播提醒。</p>
+        <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 800; color: #0369a1; cursor: pointer;">
+                <input type="checkbox" id="editTodoSyncCalCheck" style="width: 17px; height: 17px; accent-color: #2563eb;">
+                <span>📅 同步至我與家人的 Google 日曆</span>
+            </label>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <span style="font-size: 0.86rem; font-weight: 800; color: #1e3a8a;">🔔 LINE 推播：</span>
+                <select id="editTodoNotifySelect" style="border: 1px solid #93c5fd; border-radius: 10px; padding: 5px 8px; font-size: 0.85rem; font-weight: 700; color: #1e3a8a; background: #ffffff;">
+                    <option value="prev_19">前一天晚上 19:00 推播</option>
+                    <option value="on_time">當天指定時間準時推播</option>
+                    <option value="none">不推播（僅寫入日曆）</option>
+                </select>
+            </div>
+        </div>
         <div style="display: flex; gap: 8px;">
-            <button type="button" id="btnDeleteTodo" class="action-btn" style="background: #ef4444; flex: 0.45;" onclick="deleteTodoRecord()">
-                🗑️ 刪除
-            </button>
-            <button type="button" id="btnSaveTodo" class="action-btn" style="background: #2563eb; flex: 1;" onclick="saveTodoRecord()">
-                💾 儲存並同步
-            </button>
+            <button type="button" id="btnDeleteTodo" class="action-btn" style="background: #ef4444; flex: 0.45;" onclick="deleteTodoRecord()">🗑️ 刪除</button>
+            <button type="button" id="btnSaveTodo" class="action-btn" style="background: #2563eb; flex: 1;" onclick="saveTodoRecord()">💾 儲存並同步</button>
         </div>
     </div>
 </div>
+
 
 <!-- 彈出視窗 2：設定滿版願景板圖片與肯定語 -->
 <div class="modal-backdrop" id="wishEditModal" onclick="closeModal('wishEditModal')">
@@ -2173,7 +2226,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz7y1Xs-9Msl66lax7LwvuekUNvNdz6v869D6JuG3DNAN5WE7lKxV0Q31DP3K1AIWPzJQ/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzdwB-Zgf9LtYEzzJsHJ85TWszLLg17nXYghlVGrcBCdbbgePHZVMxUdFjpuRFcFb2ewQ/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -2492,7 +2545,7 @@ main.card {
                 saveBtn.innerText = "💾 儲存並同步";
                 saveBtn.disabled = false;
                 closeModal('gratitudeDetailModal');
-                setTimeout(() => fetchSoulData(), 3500);
+                setTimeout(() => fetchSoulData(), 10000);
             });
         }
     }
@@ -2801,7 +2854,7 @@ runNext369Round();
                         speak(currentSoulData.progress.lastGuide);
                     }
                 });
-            }, 3500);
+            }, 10000);
         });
     }
     function stop369Practice() {
@@ -3077,233 +3130,236 @@ document.getElementById('next-task').innerText = "今日提醒已全數完成 �
 }
 }
      // ==================== ✨ 待辦事項：渲染與編輯 / 刪除（連動首頁與試算表） ====================
-    let currentTodosList = [];
+let currentTodosList = new Array();
+let upcomingTodosList = new Array();
+let currentTodoFilter = 'today';
 
-    function renderTodoList(todos) {
-        currentTodosList = todos || [];
-        if (!todos || todos.length === 0) {
-            const emptyHtml = '<p style="color: #64748b; font-size: 0.92rem; text-align: center; padding: 10px 0;">今日試算表尚無提醒紀錄</p>';
-            todoContainer.innerHTML = emptyHtml;
-            if (todoFullContainer) todoFullContainer.innerHTML = emptyHtml;
-            updateNextReminderCard([]);
-            return;
-        }
+function switchTodoFilter(filterType) {
+    currentTodoFilter = filterType;
+    document.getElementById('tabBtnToday').classList.toggle('active', filterType === 'today');
+    document.getElementById('tabBtnAll').classList.toggle('active', filterType === 'all');
+    renderFullTodoTab();
+}
+
+function updateHomeLunarDot() {
+    const dot = document.getElementById('miniLunarEventDot');
+    if (!dot) return;
+    const list = currentTodosList || new Array();
+    const hasTodayUndone = list.some(t => !t.done);
+    dot.style.display = hasTodayUndone ? 'block' : 'none';
+}
+
+function renderTodoList(todos, upcoming) {
+    currentTodosList = todos || new Array();
+    if (Array.isArray(upcoming)) {
+        upcomingTodosList = upcoming;
+    } else if (upcomingTodosList.length === 0) {
+        upcomingTodosList = currentTodosList.slice();
+    }
+    updateHomeLunarDot();
+
+    if (currentTodosList.length === 0) {
+        todoContainer.innerHTML = '<p style="color: #64748b; font-size: 0.92rem; text-align: center; padding: 10px 0;">今日試算表尚無提醒紀錄</p>';
+    } else {
         let homeHtml = '';
-        let fullHtml = '';
-
-        todos.forEach((todo, idx) => {
+        currentTodosList.forEach((todo, idx) => {
             const checkedClass = todo.done ? 'checked' : '';
             const checkIcon = todo.done ? '<i class="fa-solid fa-check"></i>' : '';
             const textClass = todo.done ? 'completed' : '';
-            const timeHtml = todo.time ? '<div class="todo-time">' + todo.time + '</div>' : '';
-            
-            // 首頁精簡版（點擊也可編輯）
-            homeHtml += 
-                '<div class="todo-item" style="cursor:pointer;" onclick="openTodoEditModal(' + idx + ')">' +
-                    '<div class="todo-left">' +
-                        '<div class="todo-checkbox ' + checkedClass + '">' + checkIcon + '</div>' +
-                        '<span class="todo-text ' + textClass + '">' + escapeHtml(todo.title) + '</span>' +
-                    '</div>' +
-                    timeHtml +
-                '</div>';
-
-            // 待辦分頁完整版（附帶明確編輯按鈕）
-            fullHtml += 
-                '<div class="todo-item" style="background: rgba(255,255,255,0.75); padding: 10px 12px; border-radius: 14px; border: 1px solid #dbeafe; cursor:pointer;" onclick="openTodoEditModal(' + idx + ')">' +
-                    '<div class="todo-left">' +
-                        '<div class="todo-checkbox ' + checkedClass + '">' + checkIcon + '</div>' +
-                        '<span class="todo-text ' + textClass + '">' + escapeHtml(todo.title) + '</span>' +
-                    '</div>' +
-                    '<div style="display:flex; align-items:center; gap:8px;">' +
-                        timeHtml +
-                        '<span style="color:#3b82f6; font-size:0.85rem;"><i class="fa-solid fa-pen-to-square"></i></span>' +
-                    '</div>' +
-                '</div>';
+            const badges = (todo.hasGcal ? '📅' : '') + (todo.pushEnabled === false ? '🔕' : '');
+            homeHtml += '<div class="todo-item" style="cursor:pointer;" onclick="openTodoEditModal(' + idx + ', \'today\')">' +
+                '<div class="todo-left"><div class="todo-checkbox ' + checkedClass + '">' + checkIcon + '</div>' +
+                '<span class="todo-text ' + textClass + '">' + escapeHtml(todo.title) + ' ' + badges + '</span></div>' +
+                '<div class="todo-time">' + (todo.time || '') + '</div></div>';
         });
-
         todoContainer.innerHTML = homeHtml;
-        if (todoFullContainer) todoFullContainer.innerHTML = fullHtml;
-        updateNextReminderCard(todos);
     }
+    renderFullTodoTab();
+    updateNextReminderCard(currentTodosList);
+}
 
-        function getTodayDateString() {
-        const now = new Date();
-        return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, '0') + "-" + String(now.getDate()).padStart(2, '0');
+function renderFullTodoTab() {
+    if (!todoFullContainer) return;
+    const list = currentTodoFilter === 'all' ? upcomingTodosList : currentTodosList;
+    if (!list || list.length === 0) {
+        todoFullContainer.innerHTML = '<p style="color: #64748b; font-size: 0.92rem; text-align: center; padding: 14px 0;">目前尚無排定行程</p>';
+        return;
     }
+    let fullHtml = '';
+    let lastDateGroup = '';
+    const wNames = ['日', '一', '二', '三', '四', '五', '六'];
 
-    function openAddTodoModal() {
-        document.getElementById('todoModalHeading').innerText = "➕ 新增提醒事項";
-        document.getElementById('editTodoIndex').value = "-1";
-        document.getElementById('editTodoRowNum').value = "";
-        document.getElementById('editTodoDateInput').value = getTodayDateString();
-        document.getElementById('editTodoTimeInput').value = "09:00";
-        document.getElementById('editTodoTitleInput').value = "";
-        document.getElementById('btnDeleteTodo').style.display = "none";
-        document.getElementById('todoEditModal').style.display = 'flex';
-    }
-
-    function openTodoEditModal(idx) {
-        const item = currentTodosList[idx];
-        if (!item) return;
-        document.getElementById('todoModalHeading').innerText = "⏰ 修改提醒事項";
-        document.getElementById('editTodoIndex').value = idx;
-        document.getElementById('editTodoRowNum').value = item.rowNum || "";
-        document.getElementById('editTodoDateInput').value = item.date || getTodayDateString();
-        document.getElementById('editTodoTimeInput').value = item.time || "08:00";
-        document.getElementById('editTodoTitleInput').value = item.title || "";
-        document.getElementById('btnDeleteTodo').style.display = "block";
-        document.getElementById('todoEditModal').style.display = 'flex';
-    }
-
-    function saveTodoRecord() {
-        const idx = parseInt(document.getElementById('editTodoIndex').value, 10);
-        const rowNum = document.getElementById('editTodoRowNum').value;
-        const dateVal = document.getElementById('editTodoDateInput').value || getTodayDateString();
-        const newTime = document.getElementById('editTodoTimeInput').value.trim();
-        const newTitle = document.getElementById('editTodoTitleInput').value.trim();
-
-        if (!newTime || !newTitle) {
-            alert("請填寫完整的提醒時間與內容喔！");
-            return;
+    list.forEach((todo, idx) => {
+        if (currentTodoFilter === 'all' && todo.date !== lastDateGroup) {
+            lastDateGroup = todo.date;
+            const dObj = new Date(todo.date + 'T00:00:00');
+            fullHtml += '<div style="font-size:0.82rem; font-weight:800; color:#1d4ed8; background:#dbeafe; padding:4px 10px; border-radius:8px; margin-top:4px;">📆 ' + (dObj.getMonth() + 1) + '月' + dObj.getDate() + '日（週' + wNames[dObj.getDay()] + '）</div>';
         }
+        const checkedClass = todo.done ? 'checked' : '';
+        const checkIcon = todo.done ? '<i class="fa-solid fa-check"></i>' : '';
+        const textClass = todo.done ? 'completed' : '';
+        const tags = new Array();
+        if (todo.hasGcal) tags.push('<span style="font-size:0.72rem; background:#dcfce7; color:#15803d; padding:1px 6px; border-radius:6px; font-weight:700;">📅 雙人日曆</span>');
+        if (todo.pushEnabled === false) tags.push('<span style="font-size:0.72rem; background:#f1f5f9; color:#64748b; padding:1px 6px; border-radius:6px; font-weight:700;">🔕 不推播</span>');
+        else if (todo.notifyTiming === '前一天19:00') tags.push('<span style="font-size:0.72rem; background:#fef3c7; color:#92400e; padding:1px 6px; border-radius:6px; font-weight:700;">🔔 前晚19:00</span>');
 
-        const saveBtn = document.getElementById('btnSaveTodo');
-        saveBtn.innerText = "⏳ 儲存中...";
-        saveBtn.disabled = true;
+        fullHtml += '<div class="todo-item" style="background: rgba(255,255,255,0.85); padding: 10px 12px; border-radius: 14px; border: 1px solid #dbeafe; cursor:pointer;" onclick="openTodoEditModal(' + idx + ', \'' + currentTodoFilter + '\')">' +
+            '<div class="todo-left"><div class="todo-checkbox ' + checkedClass + '">' + checkIcon + '</div>' +
+            '<div style="display:flex; flex-direction:column; gap:3px;"><span class="todo-text ' + textClass + '">' + escapeHtml(todo.title) + '</span>' +
+            (tags.length > 0 ? '<div style="display:flex; gap:4px; flex-wrap:wrap;">' + tags.join('') + '</div>' : '') + '</div></div>' +
+            '<div style="display:flex; align-items:center; gap:8px;"><div class="todo-time">' + (todo.time || '') + '</div><span style="color:#3b82f6; font-size:0.85rem;"><i class="fa-solid fa-pen-to-square"></i></span></div></div>';
+    });
+    todoFullContainer.innerHTML = fullHtml;
+}
+function getTodayDateString() {
+    const now = new Date();
+    return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, '0') + "-" + String(now.getDate()).padStart(2, '0');
+}
 
-        const todayStr = getTodayDateString();
+function onTodoDateChange() {
+    const dateVal = document.getElementById('editTodoDateInput').value;
+    const isCrossDay = dateVal > getTodayDateString();
+    document.getElementById('editTodoSyncCalCheck').checked = isCrossDay;
+    document.getElementById('editTodoNotifySelect').value = isCrossDay ? 'prev_19' : 'on_time';
+}
 
-        // 情況 A：手動新增待辦事項
-        if (idx < 0) {
-            if (dateVal === todayStr) {
-                currentTodosList.push({
-                    rowNum: "",
-                    date: dateVal,
-                    time: newTime,
-                    title: newTitle,
-                    done: false
-                });
-                currentTodosList.sort((a, b) => a.time.localeCompare(b.time));
-                localStorage.setItem('ai_assistant_todos_v11', JSON.stringify(currentTodosList));
-                renderTodoList(currentTodosList);
-            }
+function openAddTodoModal(presetDateStr) {
+    const targetDate = presetDateStr || getTodayDateString();
+    const isCrossDay = targetDate > getTodayDateString();
+    document.getElementById('todoModalHeading').innerText = "➕ 新增提醒與共享行程";
+    document.getElementById('editTodoIndex').value = "-1";
+    document.getElementById('editTodoRowNum').value = "";
+    document.getElementById('editTodoGcalId').value = "";
+    document.getElementById('editTodoSource').value = "today";
+    document.getElementById('editTodoDateInput').value = targetDate;
+    document.getElementById('editTodoTimeInput').value = "09:00";
+    document.getElementById('editTodoTitleInput').value = "";
+    document.getElementById('editTodoSyncCalCheck').checked = isCrossDay;
+    document.getElementById('editTodoNotifySelect').value = isCrossDay ? 'prev_19' : 'on_time';
+    document.getElementById('btnDeleteTodo').style.display = "none";
+    document.getElementById('todoEditModal').style.display = 'flex';
+}
 
-            fetch(GAS_WEB_APP_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    mode: 'addTodo',
-                    date: dateVal,
-                    time: newTime,
-                    title: newTitle
-                })
-            }).then(() => {
-                saveBtn.innerText = "💾 儲存並同步";
-                saveBtn.disabled = false;
-                closeModal('todoEditModal');
-                if (dateVal !== todayStr) {
-                    alert(`✅ 已新增 ${dateVal} ${newTime} 的提醒至雲端試算表！`);
+function openAddTodoForAlmanacDate() {
+    const y = currentAlmanacDisplayDate.getFullYear();
+    const m = String(currentAlmanacDisplayDate.getMonth() + 1).padStart(2, '0');
+    const d = String(currentAlmanacDisplayDate.getDate()).padStart(2, '0');
+    openAddTodoModal(y + "-" + m + "-" + d);
+}
+
+function openTodoEditModal(idx, sourceType) {
+    const list = sourceType === 'all' ? upcomingTodosList : currentTodosList;
+    const item = list[idx];
+    if (!item) return;
+    const isCrossDay = (item.date || '') > getTodayDateString();
+    document.getElementById('todoModalHeading').innerText = item.isExternalGcal ? "📅 編輯 Google 日曆行程" : "⏰ 修改行程與推播設定";
+    document.getElementById('editTodoIndex').value = idx;
+    document.getElementById('editTodoRowNum').value = item.rowNum || "";
+    document.getElementById('editTodoGcalId').value = item.gcalEventId || "";
+    document.getElementById('editTodoSource').value = sourceType || 'today';
+    document.getElementById('editTodoDateInput').value = item.date || getTodayDateString();
+    document.getElementById('editTodoTimeInput').value = item.time || "08:00";
+    document.getElementById('editTodoTitleInput').value = item.title || "";
+    document.getElementById('editTodoSyncCalCheck').checked = item.hasGcal !== undefined ? Boolean(item.hasGcal) : isCrossDay;
+    document.getElementById('editTodoNotifySelect').value = item.pushEnabled === false ? 'none' : (item.notifyTiming === '前一天19:00' ? 'prev_19' : 'on_time');
+    document.getElementById('btnDeleteTodo').style.display = "block";
+    document.getElementById('todoEditModal').style.display = 'flex';
+}
+
+function openTodoEditByUpcomingIdx(idx) {
+    if (idx >= 0 && upcomingTodosList[idx]) openTodoEditModal(idx, 'all');
+}
+
+function saveTodoRecord() {
+    const idx = parseInt(document.getElementById('editTodoIndex').value, 10);
+    const rowNum = document.getElementById('editTodoRowNum').value;
+    const gcalId = document.getElementById('editTodoGcalId').value;
+    const dateVal = document.getElementById('editTodoDateInput').value || getTodayDateString();
+    const newTime = document.getElementById('editTodoTimeInput').value.trim();
+    const newTitle = document.getElementById('editTodoTitleInput').value.trim();
+    const syncCal = document.getElementById('editTodoSyncCalCheck').checked;
+    const notifyVal = document.getElementById('editTodoNotifySelect').value;
+
+    if (!newTime || !newTitle) { alert("請填寫完整的提醒時間與內容喔！"); return; }
+    const saveBtn = document.getElementById('btnSaveTodo');
+    saveBtn.innerText = "⏳ 同步中...";
+    saveBtn.disabled = true;
+
+    fetch(GAS_WEB_APP_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            mode: idx < 0 ? 'addTodo' : 'updateTodo',
+            rowNum: rowNum, gcalEventId: gcalId, date: dateVal, time: newTime, title: newTitle,
+            syncCalendar: syncCal,
+            pushEnabled: notifyVal !== 'none',
+            notifyTiming: notifyVal === 'prev_19' ? '前一天19:00' : '當天準時'
+        })
+    }).then(() => {
+        saveBtn.innerText = "💾 儲存並同步";
+        saveBtn.disabled = false;
+        closeModal('todoEditModal');
+        setTimeout(() => {
+            fetchAndRenderTodos().then(() => {
+                if (document.getElementById('almanacModal').style.display === 'flex') {
+                    renderAlmanacDayDetails(currentAlmanacDisplayDate);
                 }
-                setTimeout(() => fetchAndRenderTodos(), 1500);
             });
-            return;
-        }
-
-        // 情況 B：修改既有的待辦事項
-        if (currentTodosList[idx]) {
-            currentTodosList[idx].date = dateVal;
-            currentTodosList[idx].time = newTime;
-            currentTodosList[idx].title = newTitle;
-            currentTodosList[idx].done = false;
-            if (dateVal !== todayStr) {
-                currentTodosList.splice(idx, 1);
-            } else {
-                currentTodosList.sort((a, b) => a.time.localeCompare(b.time));
-            }
-            localStorage.setItem('ai_assistant_todos_v11', JSON.stringify(currentTodosList));
-            renderTodoList(currentTodosList);
-        }
-
-        if (rowNum) {
-            fetch(GAS_WEB_APP_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    mode: 'updateTodo',
-                    rowNum: rowNum,
-                    date: dateVal,
-                    time: newTime,
-                    title: newTitle
-                })
-            }).then(() => {
-                saveBtn.innerText = "💾 儲存並同步";
-                saveBtn.disabled = false;
-                closeModal('todoEditModal');
-                setTimeout(() => fetchAndRenderTodos(), 1500);
-            });
-        } else {
-            saveBtn.innerText = "💾 儲存並同步";
-            saveBtn.disabled = false;
-            closeModal('todoEditModal');
-            fetchAndRenderTodos();
-        }
-    }
+        }, 1600);
+    });
+}
 
 function deleteTodoRecord() {
-const idx = parseInt(document.getElementById('editTodoIndex').value, 10);
-const rowNum = document.getElementById('editTodoRowNum').value;
-if (!confirm("確定要刪除這筆提醒事項嗎？")) return;
-if (idx >= 0) {
-currentTodosList.splice(idx, 1);
-localStorage.setItem('ai_assistant_todos_v11', JSON.stringify(currentTodosList));
-renderTodoList(currentTodosList);
+    const rowNum = document.getElementById('editTodoRowNum').value;
+    const gcalId = document.getElementById('editTodoGcalId').value;
+    if (!confirm("確定要刪除這筆行程嗎？（Google 日曆也會一併刪除）")) return;
+    closeModal('todoEditModal');
+    if (rowNum || gcalId) {
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: 'deleteTodo', rowNum: rowNum, gcalEventId: gcalId })
+        }).then(() => {
+            setTimeout(() => {
+                fetchAndRenderTodos().then(() => {
+                    if (document.getElementById('almanacModal').style.display === 'flex') {
+                        renderAlmanacDayDetails(currentAlmanacDisplayDate);
+                    }
+                });
+            }, 1500);
+        });
+    }
 }
-closeModal('todoEditModal');
-if (rowNum) {
-fetch(GAS_WEB_APP_URL, {
-method: 'POST',
-mode: 'no-cors',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({
-mode: 'deleteTodo',
-rowNum: rowNum
-})
-}).then(() => {
-setTimeout(() => fetchAndRenderTodos(), 1500);
-});
-}
-}
+
+
 async function fetchAndRenderTodos() {
-try {
-const response = await fetch(GAS_WEB_APP_URL);
-const data = await response.json();
-if (data && Array.isArray(data.todos)) {
-if (data.date) {
-document.getElementById('current-date').innerText = data.date;
+    try {
+        const response = await fetch(GAS_WEB_APP_URL + "?action=getUpcomingTodos");
+        const data = await response.json();
+        if (data && Array.isArray(data.todos)) {
+            if (data.date) document.getElementById('current-date').innerText = data.date;
+            const upcoming = Array.isArray(data.upcomingTodos) ? data.upcomingTodos : data.todos;
+            localStorage.setItem('ai_assistant_todos_v11', JSON.stringify(data.todos));
+            localStorage.setItem('ai_assistant_upcoming_v1', JSON.stringify(upcoming));
+            renderTodoList(data.todos, upcoming);
+        } else { loadCachedTodos(); }
+    } catch (error) { loadCachedTodos(); }
 }
-localStorage.setItem('ai_assistant_todos_v11', JSON.stringify(data.todos));
-renderTodoList(data.todos);
-} else {
-loadCachedTodos();
-}
-} catch (error) {
-loadCachedTodos();
-}
-}
+
 function loadCachedTodos() {
-const cached = localStorage.getItem('ai_assistant_todos_v11');
-if (cached) {
-try {
-const parsed = JSON.parse(cached);
-renderTodoList(parsed);
-return;
-} catch (e) {}
-}
-const noDataHtml = '尚未同步到試算表資料，請點擊右上方重新整理';
-todoContainer.innerHTML = noDataHtml;
-if (todoFullContainer) todoFullContainer.innerHTML = noDataHtml;
+    const cached = localStorage.getItem('ai_assistant_todos_v11');
+    const cachedUp = localStorage.getItem('ai_assistant_upcoming_v1');
+    if (cached) {
+        try {
+            const parsed = JSON.parse(cached);
+            const parsedUp = cachedUp ? JSON.parse(cachedUp) : parsed;
+            renderTodoList(parsed, parsedUp);
+            return;
+        } catch (e) {}
+    }
+    const noDataHtml = '尚未同步到試算表資料，請點擊右上方重新整理';
+    todoContainer.innerHTML = noDataHtml;
+    if (todoFullContainer) todoFullContainer.innerHTML = noDataHtml;
 }
 refreshBtn.addEventListener('click', () => {
 todoContainer.innerHTML = '正在重新同步試算表...';
@@ -3334,7 +3390,7 @@ micButton.classList.remove('confirming');
 micButton.classList.add('recording');
 micWrapper.classList.remove('confirming');
 micWrapper.classList.add('recording');
-statusText.innerText = "正在聆聽中，請說話（停頓 3.5 秒自動完成）...";
+statusText.innerText = "正在聆聽中，請從容說話（說完請再點一次麥克風，或停頓 10 秒自動完成）...";
 voiceHint.innerText = "聆聽中（再點一次可提前結束）";
 }
 };
@@ -3374,7 +3430,7 @@ silenceTimer = setTimeout(() => {
 if (isRecording) {
 recognition.stop();
 }
-}, 3500);
+}, 10000);
 }
 };
 recognition.onend = () => {
@@ -3637,10 +3693,26 @@ async function parseCommand(text) {
                 return `提醒「${monthNum}月${dayNum}日 ${spokenTime} ${item.content}」`;
             }
         });
+                let conflictWarning = "";
+        items.forEach(item => {
+            if (item.mode === 'reminder' && item.date) {
+                const tParts = (item.time || '08:00').split(':');
+                const newMins = parseInt(tParts[0], 10) * 60 + parseInt(tParts[1] || '0', 10);
+                const sameDayClash = (upcomingTodosList || new Array()).find(ev => {
+                    if (ev.date !== item.date) return false;
+                    const evParts = (ev.time || '08:00').split(':');
+                    const evMins = parseInt(evParts[0], 10) * 60 + parseInt(evParts[1] || '0', 10);
+                    return Math.abs(evMins - newMins) <= 60;
+                });
+                if (sameDayClash) {
+                    conflictWarning += ` ⚠️ 注意喔，${item.date} ${sameDayClash.time} 已經有排「${sameDayClash.title}」了！`;
+                }
+            }
+        });
 
         const askMsg = items.length > 1
-            ? `我幫您拆解成 ${items.length} 件事：${summaryParts.join('，以及')}，請問都對嗎？`
-            : `確認內容，請問是要：${summaryParts[0]}，對嗎？`;
+            ? `我幫您拆解成 ${items.length} 件事：${summaryParts.join('，以及')}，${conflictWarning ? conflictWarning + ' 請問還是要新增嗎？' : '請問都對嗎？'}`
+            : `確認內容，請問是要：${summaryParts[0]}，${conflictWarning ? conflictWarning + ' 請問還是要新增嗎？' : '對嗎？'}`;
 
         resultText.innerText = "🤖 " + askMsg;
         speak(askMsg, () => {
@@ -3744,7 +3816,7 @@ async function sendToGas(dataOrList) {
         resultText.innerText = `[已同步寫入雲端]\n` + logLines.join('\n');
 
         if (hasGratitude) {
-            setTimeout(() => { fetchSoulData(); }, 3500);
+            setTimeout(() => { fetchSoulData(); }, 10000);
         }
 
         const doneSpoken = hasGratitude && items.length === 1
@@ -4560,6 +4632,26 @@ async function sendToGas(dataOrList) {
         luckyHoursEl.innerHTML = luckyHoursArr.length > 0
             ? luckyHoursArr.map(h => `<span class="zw-pill-jishi">${escapeHtml(h)}</span>`).join('')
             : '<span style="color:#64748b;">無特別吉時</span>';
+
+        const agendaEl = document.getElementById('almanacDayAgendaList');
+           if (agendaEl) {
+               const yStr = currentAlmanacDisplayDate.getFullYear();
+               const mStr = String(currentAlmanacDisplayDate.getMonth() + 1).padStart(2, '0');
+               const dStr = String(currentAlmanacDisplayDate.getDate()).padStart(2, '0');
+               const targetIso = yStr + "-" + mStr + "-" + dStr;
+               const upList = upcomingTodosList || new Array();
+               const dayEvents = upList.filter(t => t.date === targetIso);
+           if (dayEvents.length === 0) {
+              agendaEl.innerHTML = '<span style="font-size: 0.84rem; color: #64748b;">這天目前尚無排定行程（可點右上角「➕ 排入這天」）</span>';
+     } else {
+        agendaEl.innerHTML = dayEvents.map(ev => {
+            const icons = (ev.hasGcal ? '📅' : '') + (ev.pushEnabled === false ? '🔕' : '🔔');
+            return '<div class="almanac-agenda-item" onclick="openTodoEditByUpcomingIdx(' + upList.indexOf(ev) + ')">' +
+                '<div><strong>' + escapeHtml(ev.time) + '</strong> ' + escapeHtml(ev.title) + ' ' + icons + '</div>' +
+                '<span style="color:#2563eb; font-size:0.8rem; font-weight:700;">編輯 ↗</span></div>';
+        }).join('');
+    }
+}
     }
 
     function openAlmanacModal(customDate) {
@@ -4642,13 +4734,20 @@ async function sendToGas(dataOrList) {
                 const key = `${y}-${m + 1}-${day}`;
                 const isLucky = Boolean(modalLuckyDateMap[key]);
                 const isSelected = key === firstLuckyKey;
-                if (isLucky) {
-                    calHtml += `<div class="cal-day-cell is-lucky ${isSelected ? 'selected' : ''}" data-cal-key="${key}" onclick="selectModalLuckyDay('${key}', this)"><span>${day}</span></div>`;
-                } else {
-                    calHtml += `<div class="cal-day-cell">${day}</div>`;
-                }
-            }
+                const isoCheck = y + "-" + String(m + 1).padStart(2, '0') + "-" + String(day).padStart(2, '0');
+                const upList = upcomingTodosList || new Array();
+                const hasEvent = upList.some(t => t.date === isoCheck);
+                const hasEventClass = hasEvent ? 'has-event' : '';
 
+        if (isLucky) {
+           calHtml += '<div class="cal-day-cell is-lucky ' + hasEventClass + ' ' + (isSelected ? 'selected' : '') + '" data-cal-key="' + key + '" onclick="selectModalLuckyDay(\'' + key + '\', this)"><span>' + day + '</span></div>';
+} else if (hasEvent) {
+    modalLuckyDateMap[key] = new Date(y, m, day);
+    calHtml += '<div class="cal-day-cell ' + hasEventClass + '" style="cursor:pointer; color:#1d4ed8; font-weight:900;" data-cal-key="' + key + '" onclick="selectModalLuckyDay(\'' + key + '\', this)">' + day + '</div>';
+} else {
+    calHtml += '<div class="cal-day-cell">' + day + '</div>';
+}
+        }
             calHtml += `</div></div>`;
         });
 
@@ -5266,6 +5365,15 @@ window.addEventListener('DOMContentLoaded', () => {
                 <div class="zw-content" id="almanacLuckyHours" style="color: #b91c1c; font-weight: 700;"></div>
             </div>
         </div>
+ <div class="almanac-agenda-box">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.92rem; font-weight: 800; color: #1e40af;">📋 當日日程摘要</span>
+        <button type="button" onclick="openAddTodoForAlmanacDate()" style="background: #2563eb; color: #ffffff; border: none; padding: 4px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">➕ 排入這天</button>
+    </div>
+    <div id="almanacDayAgendaList" style="display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-size: 0.84rem; color: #64748b;">這天目前尚無排定行程</span>
+    </div>
+</div>
         <button type="button" class="action-btn" style="background: #d97706; padding: 10px;" onclick="closeModal('almanacModal')">知道了，平安順心 🙏</button>
     </div>
 </div>
