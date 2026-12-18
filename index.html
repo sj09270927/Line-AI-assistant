@@ -3652,9 +3652,14 @@ function localFallbackParse(text) {
     return items;
 }
 
-async function parseCommand(text) {
+async function parseCommand(rawText) {
+    const text = normalizeVoiceText(rawText);
+    if (text !== rawText) {
+        resultText.innerText = "聽到指令（已智慧校正）：" + text;
+    }
     statusText.innerText = "AI 正在分析語意...";
     resultText.classList.remove('almanac-scroll');
+
 
     // 1. 優先判斷農民曆查詢
     const hasAlmanacKeyword = /農民曆|農曆|黃曆|陰曆|適合|不適合|吉日|吉時|好日子|禁忌|忌諱|節氣|沖煞|幾月幾號|初幾/.test(text);
@@ -4592,7 +4597,12 @@ async function sendToGas(dataOrList) {
     };
 
     function renderAlmanacDayDetails(targetDate) {
+        // 防呆：若傳入無效日期或小於 2000 年（如 1900 年），強制修正為今天
+        if (!(targetDate instanceof Date) || isNaN(targetDate.getTime()) || targetDate.getFullYear() < 2000) {
+            targetDate = new Date();
+        }
         currentAlmanacDisplayDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+        // ... 以下維持原本程式碼 ...
         const solar = Solar.fromDate(currentAlmanacDisplayDate);
         const lunar = solar.getLunar();
         const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
@@ -4623,7 +4633,6 @@ async function sendToGas(dataOrList) {
                 alertBox.innerText = `✅ 避沖(${listLabel})通過`;
             }
         }
-
         document.getElementById('almanacChongOnly').innerText =
             toTraditionalAlmanac(`沖${lunar.getDayChongDesc()}`);
         document.getElementById('almanacShaOnly').innerText =
@@ -4982,15 +4991,30 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
         return getClashedAvoidZodiac(lunar) !== null;
     }
 
-    // ✨ 生活口語詞對應農民曆標準術語表
+    // ✨ 新增：前端語音同音錯字預處理（解決 Web Speech API 辨識怪字）
+    function normalizeVoiceText(rawText) {
+        if (!rawText) return "";
+        let text = String(rawText);
+        // 1. 修正「今年」誤判為「今嚴/金年/今黏」
+        text = text.replace(/今嚴|金年|今黏/g, '今年');
+        // 2. 若語境包含農民曆相關字眼，強制將「記事/寄四/祭司/騎士/記私/季四」轉為「祭祀」
+        if (/農民曆|農曆|黃曆|陰曆|適合|吉日|好日子|日子|拜拜|祖先/.test(text)) {
+            text = text.replace(/記事|寄四|祭司|騎士|記私|季四|既四/g, '祭祀');
+            text = text.replace(/理法|禮法|里法/g, '理髮');
+            text = text.replace(/休善|修扇|修善/g, '修繕');
+        }
+        return text;
+    }
+
+    // ✨ 生活口語詞對應農民曆標準術語表（已補齊所有同音誤判字）
     function mapActionToAlmanacTerms(rawText) {
         const rules = [
-            { pattern: /祭祖|拜拜|祖先|上香|祭祀|記事|記私|祈福|許願|還願|安太歲|掃墓|清明/, terms: ['祈福', '祭祀'], requireGoodDay: true, label: '祭祀祈福' },
+            { pattern: /祭祖|拜拜|祖先|上香|祭祀|記事|寄四|祭司|騎士|記私|季四|祈福|許願|還願|安太歲|掃墓|清明/, terms: ['祈福', '祭祀'], requireGoodDay: true, label: '祭祀祈福' },
             { pattern: /搬家|入宅|喬遷|搬新家/, terms: ['移徙', '入宅'], label: '搬家（移徙／入宅）' },
             { pattern: /結婚|嫁娶|訂婚|文定|迎娶/, terms: ['嫁娶', '訂盟', '納采'], label: '嫁娶／訂盟' },
-            { pattern: /剪髮|理髮|禮法|里法|剪頭髮|剃頭/, terms: ['理髮', '剃頭'], label: '理髮' },
+            { pattern: /剪髮|理髮|理法|禮法|里法|剪頭髮|剃頭/, terms: ['理髮', '剃頭'], label: '理髮' },
             { pattern: /開市|開業|開幕|開張|做生意/, terms: ['開市'], label: '開市開業' },
-            { pattern: /修繕|修扇|休善|房屋修繕|修補|動土|裝修|修造|蓋房|動工/, terms: ['修造', '動土', '補垣'], label: '房屋修繕（修造／動土）' },
+            { pattern: /修繕|修扇|休善|修善|房屋修繕|修補|動土|裝修|修造|蓋房|動工/, terms: ['修造', '動土', '補垣'], label: '房屋修繕（修造／動土）' },
             { pattern: /安床|換床/, terms: ['安床'], label: '安床' },
             { pattern: /出遊|旅遊|旅行|遠行|出國|出發/, terms: ['出行'], label: '出行旅遊' },
             { pattern: /看病|就醫|求醫|治療|開刀|手術/, terms: ['求醫', '治病', '醫療', '針灸'], label: '求醫治病' },
@@ -5000,7 +5024,6 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
         for (const r of rules) {
             if (r.pattern.test(rawText)) return r;
         }
-        // 若未命中常見詞，嘗試抓取「適合XX」中間的 2~4 個字
         const m = rawText.match(/適合([^\s？?嗎的吉日和時]{2,4})/);
         if (m && m[1]) {
             const term = toTraditionalAlmanac(m[1]);
@@ -5008,6 +5031,7 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
         }
         return null;
     }
+
 
     // ✨ 取得指定日期的農民曆吉時（十二時辰中為「吉」的時段）
     function getAuspiciousHoursText(lunar) {
@@ -5128,16 +5152,26 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
                 }
             };
 
-            if (targetLunarMonths.length > 0) {
+                        if (targetLunarMonths.length > 0) {
                 rangeLabel = `農曆 ${lunarMonthTokens.join('、')}`;
-                for (let i = 0; i <= 380; i++) {
+                const askNextYear = /明年|下一年/.test(text);
+                const todayLunarYear = Solar.fromDate(now).getLunar().getYear();
+                const targetLunarYear = askNextYear ? (todayLunarYear + 1) : todayLunarYear;
+
+                for (let i = 0; i <= 400; i++) {
                     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-                    const curLM = Math.abs(Solar.fromDate(d).getLunar().getMonth());
-                    if (targetLunarMonths.includes(curLM)) {
+                    const lunarObj = Solar.fromDate(d).getLunar();
+                    const curLunarYear = lunarObj.getYear();
+                    const curLM = Math.abs(lunarObj.getMonth());
+
+                    if (curLunarYear === targetLunarYear && targetLunarMonths.includes(curLM)) {
                         checkAndCollectDate(d);
                     }
+                    if (curLunarYear > targetLunarYear) {
+                        break;
+                    }
                 }
-            } else {
+               } else {
                 let startOffset = 0;
                 let daysToScan = 30;
                 const monthMatch = text.match(/(?:最近|未來)\s*([一二兩三四五六1-6])\s*個?月/);
