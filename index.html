@@ -2125,7 +2125,7 @@ main.card {
 </div>
 
 <!-- 彈出視窗 5：新增 / 編輯 / 刪除待辦提醒 -->
-<div class="modal-backdrop" id="todoEditModal" onclick="closeModal('todoEditModal')">
+<div class="modal-backdrop" id="todoEditModal" style="z-index: 1100;" onclick="closeModal('todoEditModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
         <div class="modal-title">
             <span id="todoModalHeading">⏰ 修改提醒事項</span>
@@ -3141,18 +3141,32 @@ function switchTodoFilter(filterType) {
     renderFullTodoTab();
 }
 
+function isTodayItemDone(item) {
+    if (item.done) return true;
+    const todayStr = getTodayDateString();
+    if (item.date === todayStr && item.time && item.time.includes(':')) {
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const parts = item.time.split(':');
+        const itemMins = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+        if (nowMins > itemMins) return true;
+    }
+    return false;
+}
+
 function updateHomeLunarDot() {
     const dot = document.getElementById('miniLunarEventDot');
     if (!dot) return;
     const list = currentTodosList || new Array();
-    const hasTodayUndone = list.some(t => !t.done);
+    const hasTodayUndone = list.some(t => !isTodayItemDone(t));
     dot.style.display = hasTodayUndone ? 'block' : 'none';
 }
 
 function renderTodoList(todos, upcoming) {
-    currentTodosList = todos || new Array();
+    const rawTodos = todos || new Array();
+    currentTodosList = rawTodos.map(t => ({ ...t, done: isTodayItemDone(t) }));
     if (Array.isArray(upcoming)) {
-        upcomingTodosList = upcoming;
+        upcomingTodosList = upcoming.map(t => ({ ...t, done: isTodayItemDone(t) }));
     } else if (upcomingTodosList.length === 0) {
         upcomingTodosList = currentTodosList.slice();
     }
