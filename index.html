@@ -3437,7 +3437,7 @@ handleConfirmation(displaySpeech);
 }
 } else {
 if (displaySpeech) {
-resultText.innerText = "🎙️ 即時字幕：" + displaySpeech;
+    resultText.innerText = "🎙️ 即時字幕：" + normalizeVoiceText(displaySpeech);
 }
 clearTimeout(silenceTimer);
 silenceTimer = setTimeout(() => {
