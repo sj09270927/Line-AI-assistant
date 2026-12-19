@@ -71,7 +71,7 @@
         const timerEl = document.getElementById('chantTimerDisplay');
         if (timerEl) timerEl.innerText = '00:00';
     }
-    // ✨ 永久記憶每部經咒的佛像背景圖（本機獨立儲存＋自動適度壓縮同步雲端）
+    // ✨ 永久記憶每部經咒的佛像背景圖（雲端試算表為準＋本機快取加速，手機桌機完全同步）
     function getLocalChantBgMap() {
         try { return JSON.parse(localStorage.getItem('ai_chant_bg_map_v1') || '{}'); } catch (e) { return {}; }
     }
@@ -83,7 +83,7 @@
         try { localStorage.setItem('ai_chant_bg_map_v1', JSON.stringify(map)); } catch (e) {}
     }
 
-    // 1. 儲存設定時，同步寫入本機獨立圖庫（確保超過試算表字數上限也不遺失）
+    // 1. 儲存設定時，同步寫入本機快取
     const _origSaveChantPresetFromModal = saveChantPresetFromModal;
     saveChantPresetFromModal = function() {
         const title = document.getElementById('modalChantTitleInput').value.trim();
@@ -91,7 +91,7 @@
         _origSaveChantPresetFromModal();
     };
 
-    // 2. 選取或載入經咒時，自動從雲端或本機圖庫帶出對應佛像背景
+    // 2. 選取經咒時，套用對應佛像背景並通知雲端記住最後選擇
     const _origApplyChantPreset = applyChantPreset;
     applyChantPreset = function() {
         _origApplyChantPreset();
@@ -99,29 +99,71 @@
         const bgMap = getLocalChantBgMap();
         const preset = chantPresetsList.find(p => p.title === title);
         const finalBg = (preset && preset.bgImage) ? preset.bgImage : (bgMap[title] || "");
-        if (finalBg) {
-            applyChantBackground(finalBg);
-            localStorage.setItem('ai_chant_bg', finalBg);
+        applyChantBackground(finalBg);
+        localStorage.setItem('ai_chant_bg', finalBg);
+        if (title && typeof GAS_WEB_APP_URL !== 'undefined') {
+            fetch(GAS_WEB_APP_URL, {
+                method: 'POST', mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: 'setLastChant', title: title })
+            }).catch(() => {});
         }
     };
 
-    // 3. 雲端讀取常用經咒清單後，自動合併本機已存的佛像背景，並自動選中上次持誦的經咒
-    const _origLoadChantPresets = loadChantPresets;
+    // 3. 雲端讀取常用經咒清單後，自動以雲端圖片更新本機快取，並自動選中雲端記憶的最後經咒
     loadChantPresets = async function() {
-        await _origLoadChantPresets();
-        const bgMap = getLocalChantBgMap();
-        chantPresetsList.forEach(p => {
-            if (!p.bgImage && bgMap[p.title]) p.bgImage = bgMap[p.title];
-        });
-        const savedName = localStorage.getItem('ai_chant_name');
-        if (savedName) {
-            const idx = chantPresetsList.findIndex(p => p.title === savedName);
+        const cached = localStorage.getItem('ai_chant_presets_v1');
+        if (cached) {
+            try {
+                const parsed = JSON.parse(cached);
+                if (Array.isArray(parsed) && parsed.length > 0) chantPresetsList = parsed;
+            } catch (e) {}
+        }
+        renderChantPresetSelect();
+        const initialSaved = localStorage.getItem('ai_chant_name');
+        if (initialSaved) {
+            const initIdx = chantPresetsList.findIndex(p => p.title === initialSaved);
             const sel = document.getElementById('chantPresetSelect');
-            if (idx >= 0 && sel) {
-                sel.value = String(idx);
-                applyChantPreset();
+            if (initIdx >= 0 && sel) {
+                sel.value = String(initialSaved);
+                sel.value = String(initIdx);
+                _origApplyChantPreset();
             }
         }
+
+        try {
+            const response = await fetch(`${GAS_WEB_APP_URL}?action=getChantPresets`);
+            const resJson = await response.json();
+            if (resJson && resJson.status === 'success' && Array.isArray(resJson.data) && resJson.data.length > 0) {
+                const merged = [...resJson.data];
+                DEFAULT_CHANT_PRESETS.forEach(def => {
+                    if (!merged.some(m => m.title === def.title)) merged.push(def);
+                });
+                const bgMap = getLocalChantBgMap();
+                merged.forEach(p => {
+                    if (p.bgImage) {
+                        setLocalChantBgForTitle(p.title, p.bgImage);
+                    } else if (bgMap[p.title]) {
+                        p.bgImage = bgMap[p.title];
+                    }
+                });
+                chantPresetsList = merged;
+                localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
+                renderChantPresetSelect();
+
+                const cloudLastTitle = (resJson.lastChantTitle || '').trim();
+                const targetTitle = cloudLastTitle || localStorage.getItem('ai_chant_name') || (chantPresetsList[0] ? chantPresetsList[0].title : '');
+                if (targetTitle) {
+                    localStorage.setItem('ai_chant_name', targetTitle);
+                    const idx = chantPresetsList.findIndex(p => p.title === targetTitle);
+                    const sel = document.getElementById('chantPresetSelect');
+                    if (idx >= 0 && sel) {
+                        sel.value = String(idx);
+                        _origApplyChantPreset();
+                    }
+                }
+            }
+        } catch (err) {}
     };
     </script>
     <style>
@@ -3569,6 +3611,12 @@ function openAddTodoForAlmanacDate() {
     const d = String(currentAlmanacDisplayDate.getDate()).padStart(2, '0');
     openAddTodoModal(y + "-" + m + "-" + d);
 }
+function openTodoEditByUpcomingIdx(upIdx) {
+    if (upIdx < 0 || !upcomingTodosList[upIdx]) return;
+    closeModal('almanacModal');
+    openTodoEditModal(upIdx, 'all');
+}
+
 function openTodoEditModal(idx, sourceType) {
     const list = sourceType === 'past' ? pastTodosList : (sourceType === 'all' ? upcomingTodosList : currentTodosList);
     const item = list[idx];
@@ -3588,6 +3636,113 @@ function openTodoEditModal(idx, sourceType) {
     document.getElementById('todoEditModal').style.display = 'flex';
 }
 
+function saveTodoRecord() {
+    const idx = parseInt(document.getElementById('editTodoIndex').value, 10);
+    const rowNum = document.getElementById('editTodoRowNum').value;
+    const gcalId = document.getElementById('editTodoGcalId').value;
+    const sourceType = document.getElementById('editTodoSource').value;
+    const dateVal = document.getElementById('editTodoDateInput').value;
+    const timeVal = document.getElementById('editTodoTimeInput').value || '08:00';
+    const titleVal = document.getElementById('editTodoTitleInput').value.trim();
+    const syncCal = document.getElementById('editTodoSyncCalCheck').checked;
+    const notifyVal = document.getElementById('editTodoNotifySelect').value;
+
+    if (!dateVal || !titleVal) {
+        alert("請填寫日期與提醒內容喔！");
+        return;
+    }
+
+    const pushEnabled = notifyVal !== 'none';
+    const notifyTiming = notifyVal === 'prev_19' ? '前一天19:00' : '當天準時';
+
+    const saveBtn = document.getElementById('btnSaveTodo');
+    saveBtn.innerText = "⏳ 正在同步...";
+    saveBtn.disabled = true;
+
+    const payload = {
+        mode: (idx >= 0) ? 'updateTodo' : 'addTodo',
+        rowNum: rowNum,
+        gcalEventId: gcalId,
+        date: dateVal,
+        time: timeVal,
+        title: titleVal,
+        syncCalendar: syncCal,
+        pushEnabled: pushEnabled,
+        notifyTiming: notifyTiming
+    };
+
+    const updatedObj = {
+        rowNum: rowNum,
+        date: dateVal,
+        time: timeVal,
+        title: titleVal,
+        done: false,
+        pushEnabled: pushEnabled,
+        notifyTiming: notifyTiming,
+        hasGcal: syncCal,
+        gcalEventId: gcalId,
+        isExternalGcal: !rowNum && Boolean(gcalId)
+    };
+
+    if (idx >= 0) {
+        if (sourceType === 'past' && pastTodosList[idx]) pastTodosList[idx] = updatedObj;
+        else if (sourceType === 'all' && upcomingTodosList[idx]) upcomingTodosList[idx] = updatedObj;
+        else if (currentTodosList[idx]) currentTodosList[idx] = updatedObj;
+    } else {
+        const todayStr = getTodayDateString();
+        if (dateVal === todayStr) currentTodosList.push(updatedObj);
+        else if (dateVal > todayStr) upcomingTodosList.push(updatedObj);
+        else pastTodosList.push(updatedObj);
+    }
+    renderTodoList(currentTodosList, upcomingTodosList, pastTodosList);
+
+    fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    }).then(() => {
+        saveBtn.innerText = "💾 儲存並同步";
+        saveBtn.disabled = false;
+        closeModal('todoEditModal');
+        setTimeout(() => fetchAndRenderTodos(), 1800);
+    }).catch(() => {
+        saveBtn.innerText = "💾 儲存並同步";
+        saveBtn.disabled = false;
+        closeModal('todoEditModal');
+    });
+}
+
+function deleteTodoRecord() {
+    const idx = parseInt(document.getElementById('editTodoIndex').value, 10);
+    const rowNum = document.getElementById('editTodoRowNum').value;
+    const gcalId = document.getElementById('editTodoGcalId').value;
+    const sourceType = document.getElementById('editTodoSource').value;
+
+    if (!confirm("確定要刪除這筆行程嗎？（若已同步日曆也會一併移除）")) return;
+
+    if (idx >= 0) {
+        if (sourceType === 'past') pastTodosList.splice(idx, 1);
+        else if (sourceType === 'all') upcomingTodosList.splice(idx, 1);
+        else currentTodosList.splice(idx, 1);
+        renderTodoList(currentTodosList, upcomingTodosList, pastTodosList);
+    }
+
+    closeModal('todoEditModal');
+
+    fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            mode: 'deleteTodo',
+            rowNum: rowNum,
+            gcalEventId: gcalId
+        })
+    }).then(() => {
+        setTimeout(() => fetchAndRenderTodos(), 1500);
+    });
+}
 async function fetchAndRenderTodos() {
     try {
         const response = await fetch(GAS_WEB_APP_URL + "?action=getUpcomingTodos");
@@ -4195,7 +4350,6 @@ async function sendToGas(dataOrList) {
         document.getElementById('chantBgImageInput').value = "";
         document.getElementById('chantBgImageStatus').innerText = "已清除圖片（將恢復淡金黃底色）";
     }
-
     async function handleChantBgImageSelect(event) {
         let file = event.target.files[0];
         if (!file) return;
@@ -4219,13 +4373,21 @@ async function sendToGas(dataOrList) {
             const img = new Image();
             img.onload = function() {
                 const canvas = document.createElement('canvas');
-                const maxW = 640;
+                const maxW = 460;
                 const scale = img.width > maxW ? (maxW / img.width) : 1;
-                canvas.width = img.width * scale;
-                canvas.height = img.height * scale;
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                pendingChantBgBase64 = canvas.toDataURL('image/jpeg', 0.72);
-                document.getElementById('chantBgImageStatus').innerText = "✅ 佛像圖片已載入就緒";
+
+                let quality = 0.68;
+                let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                while (dataUrl.length > 45000 && quality > 0.25) {
+                    quality -= 0.1;
+                    dataUrl = canvas.toDataURL('image/jpeg', quality);
+                }
+
+                pendingChantBgBase64 = dataUrl;
+                document.getElementById('chantBgImageStatus').innerText = "✅ 佛像圖片已載入並最佳化（支援雲端同步）";
                 btn.innerText = "💾 儲存並加入常用選單";
                 btn.disabled = false;
             };
@@ -4233,7 +4395,6 @@ async function sendToGas(dataOrList) {
         };
         reader.readAsDataURL(file);
     }
-
     function saveChantPresetFromModal() {
         const oldTitle = document.getElementById('editChantOldTitle').value.trim();
         const title = document.getElementById('modalChantTitleInput').value.trim();
@@ -4263,30 +4424,6 @@ async function sendToGas(dataOrList) {
         });
         closeModal('chantPresetEditModal');
         alert(`✅ 已儲存「${title}」並加入常用經咒選單！`);
-    }
-
-    async function loadChantPresets() {
-        const cached = localStorage.getItem('ai_chant_presets_v1');
-        if (cached) {
-            try {
-                const parsed = JSON.parse(cached);
-                if (Array.isArray(parsed) && parsed.length > 0) chantPresetsList = parsed;
-            } catch (e) {}
-        }
-        renderChantPresetSelect();
-        try {
-            const response = await fetch(`${GAS_WEB_APP_URL}?action=getChantPresets`);
-            const resJson = await response.json();
-            if (resJson && resJson.status === 'success' && Array.isArray(resJson.data) && resJson.data.length > 0) {
-                const merged = [...resJson.data];
-                DEFAULT_CHANT_PRESETS.forEach(def => {
-                    if (!merged.some(m => m.title === def.title)) merged.push(def);
-                });
-                chantPresetsList = merged;
-                localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
-                renderChantPresetSelect();
-            }
-        } catch (err) {}
     }
 
     function loadSavedChantPrefs() {
