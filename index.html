@@ -4432,6 +4432,11 @@ async function sendToGas(dataOrList) {
         if (navigator.vibrate) navigator.vibrate(30);
         updateChantDisplay();
     }
+    function resetChantCountOnly() {
+        chantCount = 0;
+        const countEl = document.getElementById('chantCountDisplay');
+        if (countEl) countEl.innerText = '0';
+    }
         function resetChantTimerOnly() {
         clearInterval(chantTimerInterval);
         isChantTiming = false;
