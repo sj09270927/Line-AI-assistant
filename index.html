@@ -33,138 +33,7 @@
             };
             document.head.appendChild(s);
         })();
-    // ✨ 統計分頁快取秒開機制（點進立刻顯示，背景靜默更新）
-    const _origLoadStatsData = loadStatsData;
-    loadStatsData = async function() {
-        const cachedStats = localStorage.getItem('ai_expense_records_v1');
-        if (cachedStats) {
-            try {
-                allExpenseRecords = JSON.parse(cachedStats);
-                renderStatsForSelectedMonth();
-            } catch (e) {}
-        }
-        try {
-            const response = await fetch(GAS_WEB_APP_URL + "?action=getStats");
-            const result = await response.json();
-            if (result.status === 'success' && result.data) {
-                allExpenseRecords = Array.isArray(result.data.records) ? result.data.records : new Array();
-                localStorage.setItem('ai_expense_records_v1', JSON.stringify(allExpenseRecords));
-                renderStatsForSelectedMonth();
-            }
-        } catch (err) {}
-    };
 
-    // ✨ 修復遍數歸零與時間歸零
-    function resetChantCountOnly() {
-        chantCount = 0;
-        const countEl = document.getElementById('chantCountDisplay');
-        if (countEl) countEl.innerText = '0';
-    }
-    function resetChantTimerOnly() {
-        clearInterval(chantTimerInterval);
-        isChantTiming = false;
-        chantSeconds = 0;
-        const toggleBtn = document.getElementById('chantTimerToggleBtn');
-        if (toggleBtn) toggleBtn.innerText = "▶️ 開始";
-        const beadsBtn = document.getElementById('chantBeadsBtn');
-        if (beadsBtn) beadsBtn.classList.remove('chanting-dim');
-        const timerEl = document.getElementById('chantTimerDisplay');
-        if (timerEl) timerEl.innerText = '00:00';
-    }
-    // ✨ 永久記憶每部經咒的佛像背景圖（雲端試算表為準＋本機快取加速，手機桌機完全同步）
-    function getLocalChantBgMap() {
-        try { return JSON.parse(localStorage.getItem('ai_chant_bg_map_v1') || '{}'); } catch (e) { return {}; }
-    }
-    function setLocalChantBgForTitle(title, bgDataUrl) {
-        if (!title) return;
-        const map = getLocalChantBgMap();
-        if (bgDataUrl) map[title] = bgDataUrl;
-        else delete map[title];
-        try { localStorage.setItem('ai_chant_bg_map_v1', JSON.stringify(map)); } catch (e) {}
-    }
-
-    // 1. 儲存設定時，同步寫入本機快取
-    const _origSaveChantPresetFromModal = saveChantPresetFromModal;
-    saveChantPresetFromModal = function() {
-        const title = document.getElementById('modalChantTitleInput').value.trim();
-        if (title) setLocalChantBgForTitle(title, pendingChantBgBase64);
-        _origSaveChantPresetFromModal();
-    };
-
-    // 2. 選取經咒時，套用對應佛像背景並通知雲端記住最後選擇
-    const _origApplyChantPreset = applyChantPreset;
-    applyChantPreset = function() {
-        _origApplyChantPreset();
-        const title = document.getElementById('chantNameInput').value.trim();
-        const bgMap = getLocalChantBgMap();
-        const preset = chantPresetsList.find(p => p.title === title);
-        const finalBg = (preset && preset.bgImage) ? preset.bgImage : (bgMap[title] || "");
-        applyChantBackground(finalBg);
-        localStorage.setItem('ai_chant_bg', finalBg);
-        if (title && typeof GAS_WEB_APP_URL !== 'undefined') {
-            fetch(GAS_WEB_APP_URL, {
-                method: 'POST', mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ mode: 'setLastChant', title: title })
-            }).catch(() => {});
-        }
-    };
-
-    // 3. 雲端讀取常用經咒清單後，自動以雲端圖片更新本機快取，並自動選中雲端記憶的最後經咒
-    loadChantPresets = async function() {
-        const cached = localStorage.getItem('ai_chant_presets_v1');
-        if (cached) {
-            try {
-                const parsed = JSON.parse(cached);
-                if (Array.isArray(parsed) && parsed.length > 0) chantPresetsList = parsed;
-            } catch (e) {}
-        }
-        renderChantPresetSelect();
-        const initialSaved = localStorage.getItem('ai_chant_name');
-        if (initialSaved) {
-            const initIdx = chantPresetsList.findIndex(p => p.title === initialSaved);
-            const sel = document.getElementById('chantPresetSelect');
-            if (initIdx >= 0 && sel) {
-                sel.value = String(initialSaved);
-                sel.value = String(initIdx);
-                _origApplyChantPreset();
-            }
-        }
-
-        try {
-            const response = await fetch(`${GAS_WEB_APP_URL}?action=getChantPresets`);
-            const resJson = await response.json();
-            if (resJson && resJson.status === 'success' && Array.isArray(resJson.data) && resJson.data.length > 0) {
-                const merged = [...resJson.data];
-                DEFAULT_CHANT_PRESETS.forEach(def => {
-                    if (!merged.some(m => m.title === def.title)) merged.push(def);
-                });
-                const bgMap = getLocalChantBgMap();
-                merged.forEach(p => {
-                    if (p.bgImage) {
-                        setLocalChantBgForTitle(p.title, p.bgImage);
-                    } else if (bgMap[p.title]) {
-                        p.bgImage = bgMap[p.title];
-                    }
-                });
-                chantPresetsList = merged;
-                localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
-                renderChantPresetSelect();
-
-                const cloudLastTitle = (resJson.lastChantTitle || '').trim();
-                const targetTitle = cloudLastTitle || localStorage.getItem('ai_chant_name') || (chantPresetsList[0] ? chantPresetsList[0].title : '');
-                if (targetTitle) {
-                    localStorage.setItem('ai_chant_name', targetTitle);
-                    const idx = chantPresetsList.findIndex(p => p.title === targetTitle);
-                    const sel = document.getElementById('chantPresetSelect');
-                    if (idx >= 0 && sel) {
-                        sel.value = String(idx);
-                        _origApplyChantPreset();
-                    }
-                }
-            }
-        } catch (err) {}
-    };
     </script>
     <style>
         :root {
@@ -5787,6 +5656,121 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => { if (typeof loadStatsData === 'function') loadStatsData(); }, 1200);
     });
+    // ✨ 統計分頁快取秒開機制
+    const _origLoadStatsData = loadStatsData;
+    loadStatsData = async function() {
+        const cachedStats = localStorage.getItem('ai_expense_records_v1');
+        if (cachedStats) {
+            try {
+                allExpenseRecords = JSON.parse(cachedStats);
+                renderStatsForSelectedMonth();
+            } catch (e) {}
+        }
+        try {
+            const response = await fetch(GAS_WEB_APP_URL + "?action=getStats");
+            const result = await response.json();
+            if (result.status === 'success' && result.data) {
+                allExpenseRecords = Array.isArray(result.data.records) ? result.data.records : new Array();
+                localStorage.setItem('ai_expense_records_v1', JSON.stringify(allExpenseRecords));
+                renderStatsForSelectedMonth();
+            }
+        } catch (err) {}
+    };
+
+    // ✨ 永久記憶每部經咒的佛像背景圖（雲端試算表為準＋本機快取加速，手機桌機完全同步）
+    function getLocalChantBgMap() {
+        try { return JSON.parse(localStorage.getItem('ai_chant_bg_map_v1') || '{}'); } catch (e) { return {}; }
+    }
+    function setLocalChantBgForTitle(title, bgDataUrl) {
+        if (!title) return;
+        const map = getLocalChantBgMap();
+        if (bgDataUrl) map[title] = bgDataUrl;
+        else delete map[title];
+        try { localStorage.setItem('ai_chant_bg_map_v1', JSON.stringify(map)); } catch (e) {}
+    }
+
+    const _origSaveChantPresetFromModal = saveChantPresetFromModal;
+    saveChantPresetFromModal = function() {
+        const title = document.getElementById('modalChantTitleInput').value.trim();
+        if (title) setLocalChantBgForTitle(title, pendingChantBgBase64);
+        _origSaveChantPresetFromModal();
+    };
+
+    const _origApplyChantPreset = applyChantPreset;
+    applyChantPreset = function() {
+        _origApplyChantPreset();
+        const title = document.getElementById('chantNameInput').value.trim();
+        const bgMap = getLocalChantBgMap();
+        const preset = chantPresetsList.find(p => p.title === title);
+        const finalBg = (preset && preset.bgImage) ? preset.bgImage : (bgMap[title] || "");
+        applyChantBackground(finalBg);
+        localStorage.setItem('ai_chant_bg', finalBg);
+        if (title && typeof GAS_WEB_APP_URL !== 'undefined') {
+            fetch(GAS_WEB_APP_URL, {
+                method: 'POST', mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: 'setLastChant', title: title })
+            }).catch(() => {});
+        }
+    };
+
+    async function loadChantPresets() {
+        const cached = localStorage.getItem('ai_chant_presets_v1');
+        if (cached) {
+            try {
+                const parsed = JSON.parse(cached);
+                if (Array.isArray(parsed) && parsed.length > 0) chantPresetsList = parsed;
+            } catch (e) {}
+        }
+        renderChantPresetSelect();
+        const initialSaved = localStorage.getItem('ai_chant_name');
+        if (initialSaved) {
+            const initIdx = chantPresetsList.findIndex(p => p.title === initialSaved);
+            const sel = document.getElementById('chantPresetSelect');
+            if (initIdx >= 0 && sel) {
+                sel.value = String(initIdx);
+                _origApplyChantPreset();
+            }
+        }
+
+        try {
+            const response = await fetch(`${GAS_WEB_APP_URL}?action=getChantPresets`);
+            const resJson = await response.json();
+            if (resJson && resJson.status === 'success' && Array.isArray(resJson.data) && resJson.data.length > 0) {
+                const merged = [...resJson.data];
+                DEFAULT_CHANT_PRESETS.forEach(def => {
+                    if (!merged.some(m => m.title === def.title)) merged.push(def);
+                });
+                const bgMap = getLocalChantBgMap();
+                merged.forEach(p => {
+                    if (p.bgImage) {
+                        setLocalChantBgForTitle(p.title, p.bgImage);
+                    } else if (bgMap[p.title]) {
+                        p.bgImage = bgMap[p.title];
+                    }
+                });
+                chantPresetsList = merged;
+                localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
+                renderChantPresetSelect();
+
+                const cloudLastTitle = (resJson.lastChantTitle || '').trim();
+                const targetTitle = cloudLastTitle || localStorage.getItem('ai_chant_name') || (chantPresetsList[0] ? chantPresetsList[0].title : '');
+                if (targetTitle) {
+                    localStorage.setItem('ai_chant_name', targetTitle);
+                    const idx = chantPresetsList.findIndex(p => p.title === targetTitle);
+                    const sel = document.getElementById('chantPresetSelect');
+                    if (idx >= 0 && sel) {
+                        sel.value = String(idx);
+                        _origApplyChantPreset();
+                    }
+                }
+            }
+        } catch (err) {}
+    }
+
+    // ✨ 網頁載入後立即執行一次常用經咒同步，並先載入本機快取讓雙曆與待辦秒開
+    loadCachedTodos();
+    loadChantPresets();
 
 </script>
 
