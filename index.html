@@ -1779,11 +1779,34 @@ main.card {
 .chant-media-btn:active {
     transform: scale(0.95);
 }
-
-
-
-
-
+/* ✨ 唸佛珠金色擴散光暈波紋（比照首頁麥克風） */
+.chant-beads-wrap {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.chant-ripple {
+    position: absolute;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.35) 30%, rgba(251, 191, 36, 0.6) 100%);
+    border: 2px solid rgba(245, 158, 11, 0.75);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+    pointer-events: none;
+    animation: idle-wave 2.7s infinite cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.chant-ripple.delay-1 { animation-delay: 0.9s; }
+.chant-ripple.delay-2 { animation-delay: 1.8s; }
+.chant-beads-btn {
+    position: relative;
+    z-index: 2;
+    margin: 0 !important;
+}
     </style>
 </head>
 <body>
@@ -2143,20 +2166,24 @@ main.card {
         </div>
     </div>
     <!-- ✨ 分頁 7：唸佛計數與經咒學習 -->
-    <div id="page-chant" class="page-section" style="display: none;">
-        <div class="card chant-card" id="chantMainCard" style="background-size: cover; background-position: center; position: relative; overflow: hidden; min-height: calc(100vh - 108px); display: flex; flex-direction: column; justify-content: space-between;">
+    <div id="page-chant" class="page-section" style="display: none; padding-bottom: 0;">
+        <div class="card chant-card" id="chantMainCard" style="background-size: cover; background-position: center top; position: relative; overflow: hidden; min-height: calc(100vh - 86px); padding: 12px 12px 10px 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px;">
             <div id="chantBgOverlay" style="position: absolute; inset: 0; background: rgba(255, 251, 235, 0.86); pointer-events: none; transition: background 0.3s;"></div>
-            
-            <div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px;">
+
+            <!-- 上方留白區：完整展現菩薩聖像面容 -->
+            <div style="flex: 1; min-height: 150px; pointer-events: none;"></div>
+
+            <!-- 下移後的控制面板與佛珠 -->
+            <div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 7px;">
                 <!-- 1. 常用經咒選單 ＋ 設定鈕 -->
-                <div class="chant-glass-panel" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(6px); border: 1.5px solid #f59e0b; border-radius: 16px; padding: 8px 12px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                        <label style="font-size: 0.88rem; font-weight: 800; color: #92400e;">📖 常用經咒選單</label>
-                        <button type="button" onclick="openChantPresetModal()" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; border: none; padding: 4px 11px; border-radius: 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer;">
+                <div class="chant-glass-panel" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(6px); border: 1.5px solid #f59e0b; border-radius: 15px; padding: 7px 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <label style="font-size: 0.86rem; font-weight: 800; color: #92400e;">📖 常用經咒選單</label>
+                        <button type="button" onclick="openChantPresetModal()" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; border: none; padding: 3px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;">
                             ⚙️ 設定
                         </button>
                     </div>
-                    <select id="chantPresetSelect" class="chant-input chant-glass-panel" style="margin-top: 0; padding: 8px 10px; font-weight: 800; font-size: 0.94rem; cursor: pointer;" onchange="applyChantPreset()">
+                    <select id="chantPresetSelect" class="chant-input chant-glass-panel" style="margin-top: 0; padding: 6px 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer;" onchange="applyChantPreset()">
                         <option value="">-- 請選擇常用經咒 --</option>
                     </select>
                     <input type="hidden" id="chantNameInput" value="南無阿彌陀佛">
@@ -2164,66 +2191,61 @@ main.card {
                     <textarea id="chantDedicationInput" style="display: none;">願以此功德，莊嚴佛淨土，上報四重恩，下濟三塗苦。若有見聞者，悉發菩提心，盡此一報身，同生極樂國。</textarea>
                 </div>
 
-                <!-- 2. 透明無底色影音控制列（純文字變色，絕不遮擋佛像面容） -->
-                <div class="chant-glass-panel" style="background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(253, 230, 138, 0.8); border-radius: 14px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px;">
+                <!-- 2. 透明無底色影音控制列 -->
+                <div class="chant-glass-panel" style="background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(253, 230, 138, 0.8); border-radius: 14px; padding: 5px 8px; display: flex; flex-direction: column; gap: 3px;">
                     <div style="display: flex; gap: 6px;">
                         <button type="button" id="btnChantPlay" onclick="startChantYtListen()" class="chant-media-btn" style="color: #0284c7;">▶️ 播放</button>
                         <button type="button" id="btnChantPause" onclick="pauseChantAudio()" class="chant-media-btn" style="color: #d97706;">⏸️ 暫停</button>
                         <button type="button" id="btnChantStop" onclick="stopChantAudio()" class="chant-media-btn" style="color: #475569;">⏹️ 停止</button>
                     </div>
-                    <div id="chantYtStatus" style="font-size: 0.78rem; color: #92400e; font-weight: 800; text-align: center; display: none;"></div>
+                    <div id="chantYtStatus" style="font-size: 0.76rem; color: #92400e; font-weight: 800; text-align: center; display: none;"></div>
                 </div>
 
                 <!-- 3. 計時器 ＋ 遍數顯示 ＋ 歸零控制 -->
-                <div style="display: flex; gap: 10px;">
-                    <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.9); padding: 8px;">
-                        <div style="font-size: 0.8rem; color: #92400e; font-weight: 800;">⏱️ 累計時間</div>
-                        <div id="chantTimerDisplay" style="font-size: 1.45rem; font-weight: 900; color: #78350f; margin: 2px 0;">00:00</div>
-                        <div style="display: flex; gap: 6px; justify-content: center; margin-top: 3px;">
-                            <button type="button" id="chantTimerToggleBtn" onclick="toggleChantTimer()" style="background: rgba(255,251,235,0.85); border: 1px solid #f59e0b; color: #b45309; padding: 3px 9px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;">▶️ 開始</button>
-                            <button type="button" onclick="resetChantTimerOnly()" style="background: rgba(241,245,249,0.85); border: 1px solid #cbd5e1; color: #475569; padding: 3px 9px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;">歸零</button>
+                <div style="display: flex; gap: 8px;">
+                    <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.9); padding: 6px;">
+                        <div style="font-size: 0.78rem; color: #92400e; font-weight: 800;">⏱️ 累計時間</div>
+                        <div id="chantTimerDisplay" style="font-size: 1.38rem; font-weight: 900; color: #78350f; margin: 1px 0;">00:00</div>
+                        <div style="display: flex; gap: 5px; justify-content: center; margin-top: 2px;">
+                            <button type="button" id="chantTimerToggleBtn" onclick="toggleChantTimer()" style="background: rgba(255,251,235,0.85); border: 1px solid #f59e0b; color: #b45309; padding: 2px 8px; border-radius: 9px; font-size: 0.76rem; font-weight: 800; cursor: pointer;">▶️ 開始</button>
+                            <button type="button" onclick="resetChantTimerOnly()" style="background: rgba(241,245,249,0.85); border: 1px solid #cbd5e1; color: #475569; padding: 2px 8px; border-radius: 9px; font-size: 0.76rem; font-weight: 800; cursor: pointer;">歸零</button>
                         </div>
                     </div>
-                    <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.9); padding: 8px;">
-                        <div style="font-size: 0.8rem; color: #92400e; font-weight: 800;">🔢 本次遍數</div>
-                        <div style="font-size: 1.45rem; font-weight: 900; color: #b45309; margin: 2px 0;"><span id="chantCountDisplay">0</span> 遍</div>
-                        <div style="margin-top: 3px;">
-                            <button type="button" onclick="resetChantCountOnly()" style="background: rgba(241,245,249,0.85); border: 1px solid #cbd5e1; color: #475569; padding: 3px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;">🔄 遍數歸零</button>
+                    <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.9); padding: 6px;">
+                        <div style="font-size: 0.78rem; color: #92400e; font-weight: 800;">🔢 本次遍數</div>
+                        <div style="font-size: 1.38rem; font-weight: 900; color: #b45309; margin: 1px 0;"><span id="chantCountDisplay">0</span> 遍</div>
+                        <div style="margin-top: 2px;">
+                            <button type="button" onclick="resetChantCountOnly()" style="background: rgba(241,245,249,0.85); border: 1px solid #cbd5e1; color: #475569; padding: 2px 10px; border-radius: 9px; font-size: 0.76rem; font-weight: 800; cursor: pointer;">🔄 遍數歸零</button>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- 4. 中央精巧撥珠計數按鈕 -->
-            <div style="position: relative; z-index: 2; margin: 2px 0;">
-                <button type="button" id="chantBeadsBtn" class="chant-beads-btn" onclick="incrementChantCount()">
-                    <span>🙏 +1</span>
-                    <span>自動計時</span>
-                </button>
-            </div>
-
-            <!-- 5. 底部精巧並排按鈕列 -->
-            <div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 7px;">
-                <div style="display: flex; gap: 8px;">
-                    <button type="button" id="saveChantBtn" class="action-btn" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); padding: 9px 6px; font-size: 0.88rem; flex: 1;" onclick="saveChantRecord()">
-                        ☁️ 儲存持誦紀錄
-                    </button>
-                    <button type="button" id="pushDailyChantBtn" class="action-btn" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); padding: 9px 6px; font-size: 0.88rem; flex: 1;" onclick="sendDailyChantLineNotify()">
-                        📲 當日紀錄推播
+                <!-- 4. 中央精巧撥珠按鈕（附金色光暈擴散波紋） -->
+                <div class="chant-beads-wrap">
+                    <div class="chant-ripple"></div>
+                    <div class="chant-ripple delay-1"></div>
+                    <div class="chant-ripple delay-2"></div>
+                    <button type="button" id="chantBeadsBtn" class="chant-beads-btn" onclick="incrementChantCount()">
+                        <span>🙏 +1</span>
+                        <span>自動計時</span>
                     </button>
                 </div>
-                <div style="display: flex; gap: 8px;">
-                    <button type="button" class="chant-glass-btn" onclick="openChantStatsModal('today')" style="flex: 1; background: rgba(255,255,255,0.92); border: 1.5px solid #f59e0b; color: #92400e; padding: 8px 6px; border-radius: 14px; font-size: 0.86rem; font-weight: 800; cursor: pointer;">
+
+                <!-- 5. 底部 3 顆精巧按鈕並排同一行（緊貼底部導覽列上方） -->
+                <div style="display: flex; gap: 6px; margin-top: 2px;">
+                    <button type="button" id="saveChantBtn" class="action-btn" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); padding: 9px 4px; font-size: 0.82rem; flex: 1; border-radius: 12px;" onclick="saveChantRecord()">
+                        ☁️ 儲存本次持誦
+                    </button>
+                    <button type="button" class="chant-glass-btn" onclick="openChantStatsModal('today')" style="flex: 1; background: rgba(255,255,255,0.92); border: 1.5px solid #f59e0b; color: #92400e; padding: 9px 4px; border-radius: 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">
                         📊 今日持誦紀錄
                     </button>
-                    <button type="button" class="chant-glass-btn" onclick="openChantStatsModal('history')" style="flex: 1; background: rgba(255,255,255,0.92); border: 1.5px solid #d97706; color: #78350f; padding: 8px 6px; border-radius: 14px; font-size: 0.86rem; font-weight: 800; cursor: pointer;">
+                    <button type="button" class="chant-glass-btn" onclick="openChantStatsModal('history')" style="flex: 1; background: rgba(255,255,255,0.92); border: 1.5px solid #d97706; color: #78350f; padding: 9px 4px; border-radius: 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">
                         📜 歷史持誦紀錄
                     </button>
                 </div>
             </div>
         </div>
     </div>
-
     <nav class="bottom-nav">
         <a class="nav-item active" id="nav-home" onclick="switchTab('home', this)"><i class="fa-solid fa-house"></i><span>首頁</span></a>
         <a class="nav-item" id="nav-todo" onclick="switchTab('todo', this)"><i class="fa-regular fa-square-check"></i><span>待辦</span></a>
@@ -4499,6 +4521,8 @@ async function sendToGas(dataOrList) {
     async function openChantStatsModal(modeType) {
         const titleEl = document.getElementById('chantStatsPopupTitle');
         const bodyEl = document.getElementById('chantStatsPopupBody');
+        const pushLbl = document.getElementById('chantPopupPushLabel');
+        if (pushLbl) pushLbl.style.display = (modeType === 'today') ? 'flex' : 'none';
         titleEl.innerText = modeType === 'today' ? "📊 今日持誦紀錄" : "📜 歷史持誦紀錄";
         bodyEl.innerHTML = '<p style="text-align:center; color:#b45309; padding:14px 0;">⏳ 正在同步雲端功德統計...</p>';
         document.getElementById('chantStatsPopupModal').style.display = 'flex';
@@ -5552,6 +5576,29 @@ window.addEventListener('DOMContentLoaded', () => {
     fetchCategories();
     fetchVoiceTips();
 });
+    // ✨ 點擊「隨喜讚歎」時，若有勾選「📲 推播 LINE」即自動發送當日持誦摘要
+    function confirmChantStatsModal() {
+        const pushChk = document.getElementById('chantPopupPushCheck');
+        if (pushChk && pushChk.checked) {
+            pushChk.checked = false;
+            fetch(GAS_WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: 'sendDailyChantSummary' })
+            });
+            closeModal('chantStatsPopupModal');
+            alert("✅ 隨喜讚歎！已將今日持誦紀錄推播至您的 LINE 囉！");
+            return;
+        }
+        closeModal('chantStatsPopupModal');
+    }
+
+    // ✨ 網頁一開啟即在背景偷偷預載記帳統計，減少等待空檔
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => { if (typeof loadStatsData === 'function') loadStatsData(); }, 1200);
+    });
+
 </script>
 
 <!-- ✨ 全螢幕高清願景板與 369 沉浸練習視窗 -->
@@ -5815,17 +5862,23 @@ window.addEventListener('DOMContentLoaded', () => {
     </div>
 </div>
 
-<!-- 彈出視窗 11：今日持誦紀錄 ＆ 歷史持誦紀錄大字統計視窗 -->
+<!-- 彈出視窗 11：今日持誦紀錄 ＆ 歷史持誦紀錄大字統計視窗（含 LINE 推播勾選方框） -->
 <div class="modal-backdrop" id="chantStatsPopupModal" onclick="closeModal('chantStatsPopupModal')">
     <div class="modal-card" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 2px solid #f59e0b; max-height: 84vh;" onclick="event.stopPropagation()">
         <div class="modal-title" style="color: #92400e;">
             <span id="chantStatsPopupTitle">📊 今日持誦紀錄</span>
             <button class="modal-close" onclick="closeModal('chantStatsPopupModal')">✕</button>
         </div>
-        <div id="chantStatsPopupBody" style="display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; padding-right: 4px;">
+        <div id="chantStatsPopupBody" style="display: flex; flex-direction: column; gap: 10px; max-height: 58vh; overflow-y: auto; padding-right: 4px;">
             <p style="text-align: center; color: #b45309;">正在同步功德統計...</p>
         </div>
-        <button type="button" class="action-btn" style="background: #d97706;" onclick="closeModal('chantStatsPopupModal')">隨喜讚歎 🙏</button>
+        <div style="display: flex; align-items: center; gap: 8px; margin-top: 2px;">
+            <label id="chantPopupPushLabel" style="display: flex; align-items: center; gap: 5px; background: #ffffff; border: 1.5px solid #f59e0b; padding: 9px 10px; border-radius: 13px; font-size: 0.84rem; font-weight: 800; color: #92400e; cursor: pointer; white-space: nowrap;">
+                <input type="checkbox" id="chantPopupPushCheck" style="width: 17px; height: 17px; accent-color: #d97706;">
+                <span>📲 推播 LINE</span>
+            </label>
+            <button type="button" class="action-btn" style="background: #d97706; flex: 1; padding: 10px;" onclick="confirmChantStatsModal()">隨喜讚歎 🙏</button>
+        </div>
     </div>
 </div>
 
