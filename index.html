@@ -71,6 +71,58 @@
         const timerEl = document.getElementById('chantTimerDisplay');
         if (timerEl) timerEl.innerText = '00:00';
     }
+    // ✨ 永久記憶每部經咒的佛像背景圖（本機獨立儲存＋自動適度壓縮同步雲端）
+    function getLocalChantBgMap() {
+        try { return JSON.parse(localStorage.getItem('ai_chant_bg_map_v1') || '{}'); } catch (e) { return {}; }
+    }
+    function setLocalChantBgForTitle(title, bgDataUrl) {
+        if (!title) return;
+        const map = getLocalChantBgMap();
+        if (bgDataUrl) map[title] = bgDataUrl;
+        else delete map[title];
+        try { localStorage.setItem('ai_chant_bg_map_v1', JSON.stringify(map)); } catch (e) {}
+    }
+
+    // 1. 儲存設定時，同步寫入本機獨立圖庫（確保超過試算表字數上限也不遺失）
+    const _origSaveChantPresetFromModal = saveChantPresetFromModal;
+    saveChantPresetFromModal = function() {
+        const title = document.getElementById('modalChantTitleInput').value.trim();
+        if (title) setLocalChantBgForTitle(title, pendingChantBgBase64);
+        _origSaveChantPresetFromModal();
+    };
+
+    // 2. 選取或載入經咒時，自動從雲端或本機圖庫帶出對應佛像背景
+    const _origApplyChantPreset = applyChantPreset;
+    applyChantPreset = function() {
+        _origApplyChantPreset();
+        const title = document.getElementById('chantNameInput').value.trim();
+        const bgMap = getLocalChantBgMap();
+        const preset = chantPresetsList.find(p => p.title === title);
+        const finalBg = (preset && preset.bgImage) ? preset.bgImage : (bgMap[title] || "");
+        if (finalBg) {
+            applyChantBackground(finalBg);
+            localStorage.setItem('ai_chant_bg', finalBg);
+        }
+    };
+
+    // 3. 雲端讀取常用經咒清單後，自動合併本機已存的佛像背景，並自動選中上次持誦的經咒
+    const _origLoadChantPresets = loadChantPresets;
+    loadChantPresets = async function() {
+        await _origLoadChantPresets();
+        const bgMap = getLocalChantBgMap();
+        chantPresetsList.forEach(p => {
+            if (!p.bgImage && bgMap[p.title]) p.bgImage = bgMap[p.title];
+        });
+        const savedName = localStorage.getItem('ai_chant_name');
+        if (savedName) {
+            const idx = chantPresetsList.findIndex(p => p.title === savedName);
+            const sel = document.getElementById('chantPresetSelect');
+            if (idx >= 0 && sel) {
+                sel.value = String(idx);
+                applyChantPreset();
+            }
+        }
+    };
     </script>
     <style>
         :root {
@@ -4167,12 +4219,12 @@ async function sendToGas(dataOrList) {
             const img = new Image();
             img.onload = function() {
                 const canvas = document.createElement('canvas');
-                const maxW = 900;
+                const maxW = 640;
                 const scale = img.width > maxW ? (maxW / img.width) : 1;
                 canvas.width = img.width * scale;
                 canvas.height = img.height * scale;
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                pendingChantBgBase64 = canvas.toDataURL('image/jpeg', 0.8);
+                pendingChantBgBase64 = canvas.toDataURL('image/jpeg', 0.72);
                 document.getElementById('chantBgImageStatus').innerText = "✅ 佛像圖片已載入就緒";
                 btn.innerText = "💾 儲存並加入常用選單";
                 btn.disabled = false;
