@@ -1918,33 +1918,37 @@ main.card {
             </div>
         </div>
     </div>
-
-        <!-- ✨ 分頁 3：每日感恩紀錄 -->
+     <!-- ✨ 分頁 3：每日感恩紀錄 -->
     <div id="page-gratitude" class="page-section" style="display: none;">
-        <div class="card" style="background: rgba(255, 253, 245, 0.94);">
-            <div class="card-header">
-                <div class="card-title" style="color: #b45309;">
-                    <i class="fa-solid fa-heart" style="color: #f59e0b; font-size: 1.2rem;"></i>
-                    <span>今日感恩日記</span>
+        <div class="card" id="gratitudeMainCard" style="background-color: rgba(255, 253, 245, 0.94); background-size: cover; background-position: center; position: relative; overflow: hidden; min-height: calc(100vh - 108px);">
+            <div id="gratitudeBgOverlay" style="position: absolute; inset: 0; background: rgba(255, 253, 245, 0.88); pointer-events: none; transition: background 0.3s;"></div>
+            <div style="position: relative; z-index: 2;">
+                <div class="card-header">
+                    <div class="card-title" style="color: #b45309;">
+                        <i class="fa-solid fa-heart" style="color: #f59e0b; font-size: 1.2rem;"></i>
+                        <span>今日感恩日記</span>
+                    </div>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        <button type="button" onclick="openGratitudeBgModal()" style="background: #fffbeb; color: #b45309; border: 1.5px solid #f59e0b; padding: 4px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer;">
+                            🖼️ 背景
+                        </button>
+                        <button type="button" onclick="openAddGratitudeModal()" style="background: #f59e0b; color: white; border: none; padding: 5px 11px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
+                            ➕ 新增
+                        </button>
+                        <button class="refresh-btn" onclick="fetchSoulData()" title="同步感恩紀錄">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
                 </div>
-                <div style="display: flex; gap: 6px; align-items: center;">
-                    <button type="button" onclick="openAddGratitudeModal()" style="background: #f59e0b; color: white; border: none; padding: 5px 11px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
-                        ➕ 新增
-                    </button>
-                    <button class="refresh-btn" onclick="fetchSoulData()" title="同步感恩紀錄">
-                        <i class="fa-solid fa-rotate-right"></i>
-                    </button>
+                <p style="font-size: 0.85rem; color: #92400e; margin-bottom: 12px; line-height: 1.45; background: rgba(255,255,255,0.75); padding: 6px 10px; border-radius: 10px;">
+                    💡 點擊任一則感恩卡片，即可<strong>修改錯字或刪除</strong>；也可直接按右上角「➕ 新增」手動輸入喔！
+                </p>
+                <div id="gratitude-list-container" style="display: flex; flex-direction: column; gap: 12px;">
+                    <p style="color: #94a3b8; font-size: 0.9rem; text-align: center; padding: 16px 0;">正在讀取今日感恩微光...</p>
                 </div>
-            </div>
-            <p style="font-size: 0.85rem; color: #92400e; margin-bottom: 12px; line-height: 1.45;">
-                💡 點擊任一則感恩卡片，即可**修改錯字或刪除**；也可直接按右上角「➕ 新增」手動輸入喔！
-            </p>
-            <div id="gratitude-list-container" style="display: flex; flex-direction: column; gap: 12px;">
-                <p style="color: #94a3b8; font-size: 0.9rem; text-align: center; padding: 16px 0;">正在讀取今日感恩微光...</p>
             </div>
         </div>
     </div>
-
     <!-- ✨ 分頁 4：願想顯化與 369 語音練習 -->
     <div id="page-wish" class="page-section" style="display: none;">
         <div class="vision-board-full" id="visionBoardContainer">
@@ -4601,10 +4605,11 @@ async function sendToGas(dataOrList) {
 
         let html = '';
         filtered.forEach(item => {
-            if (modeType === 'today') {
+        if (modeType === 'today') {
+                const todaySec = item.todaySeconds !== undefined ? item.todaySeconds : 0;
                 html += `<div style="background:#ffffff; border:1.5px solid #fcd34d; border-radius:14px; padding:12px 14px; font-size:1rem; line-height:1.6; color:#451a03;">
                     <div style="font-weight:900; font-size:1.1rem; color:#92400e;">📿 ${escapeHtml(item.title)}</div>
-                    <div style="font-weight:700;">今日 <strong style="color:#d97706;">${Number(item.today)}</strong> 遍　累計 <strong style="color:#78350f;">${Number(item.all)}</strong> 遍　累計 <strong style="color:#b45309;">${formatChantDuration(item.allSeconds)}</strong></div>
+                    <div style="font-weight:700;">今日 <strong style="color:#d97706;">${Number(item.today)}</strong> 遍　今日累計 <strong style="color:#b45309;">${formatChantDuration(todaySec)}</strong></div>
                 </div>`;
             } else {
                 const startFmt = (item.startDate || '').replace(/-/g, '/').replace(/^(\d{4})\//, '$1年/');
@@ -5719,6 +5724,123 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+     // ==================== ✨ 感恩分頁背景圖片設定與雲端同步 ====================
+    let pendingGratitudeBgBase64 = "";
+
+    function applyGratitudeBackground(bgImage) {
+        const card = document.getElementById('gratitudeMainCard');
+        const overlay = document.getElementById('gratitudeBgOverlay');
+        if (!card || !overlay) return;
+        if (bgImage) {
+            card.style.backgroundImage = `url('${bgImage}')`;
+            overlay.style.background = "rgba(255, 253, 245, 0.42)";
+        } else {
+            card.style.backgroundImage = "none";
+            overlay.style.background = "rgba(255, 253, 245, 0.88)";
+        }
+    }
+
+    function openGratitudeBgModal() {
+        const curBg = currentSoulData.gratitudeImage || localStorage.getItem('ai_gratitude_bg_v1') || "";
+        pendingGratitudeBgBase64 = curBg;
+        document.getElementById('gratitudeBgFileInput').value = "";
+        document.getElementById('gratitudeBgStatusText').innerText = curBg ? "✅ 目前已設定專屬背景圖" : "目前：預設淡暖黃底色";
+        document.getElementById('gratitudeBgModal').style.display = 'flex';
+    }
+
+    function clearGratitudeBgImage() {
+        pendingGratitudeBgBase64 = "";
+        document.getElementById('gratitudeBgFileInput').value = "";
+        document.getElementById('gratitudeBgStatusText').innerText = "已清除圖片（按下儲存後將同步清除）";
+    }
+
+    async function handleGratitudeBgSelect(event) {
+        let file = event.target.files[0];
+        if (!file) return;
+        const btn = document.getElementById('btnSaveGratitudeBg');
+        const isHeic = /\.heic$|\.heif$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif';
+        if (isHeic && typeof heic2any === 'function') {
+            btn.innerText = "⏳ 轉換照片格式中...";
+            btn.disabled = true;
+            try {
+                const converted = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.85 });
+                file = Array.isArray(converted) ? converted[0] : converted;
+            } catch (e) {
+                alert("⚠️ HEIC 轉換失敗，請改用截圖上傳！");
+                btn.innerText = "💾 儲存並同步雲端";
+                btn.disabled = false;
+                return;
+            }
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const maxW = 460;
+                const scale = img.width > maxW ? (maxW / img.width) : 1;
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                let quality = 0.68;
+                let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                while (dataUrl.length > 45000 && quality > 0.25) {
+                    quality -= 0.1;
+                    dataUrl = canvas.toDataURL('image/jpeg', quality);
+                }
+                pendingGratitudeBgBase64 = dataUrl;
+                document.getElementById('gratitudeBgStatusText').innerText = "✅ 新背景圖片已載入（支援雲端同步）";
+                btn.innerText = "💾 儲存並同步雲端";
+                btn.disabled = false;
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function saveGratitudeBgSettings() {
+        const btn = document.getElementById('btnSaveGratitudeBg');
+        btn.innerText = "⏳ 正在同步雲端...";
+        btn.disabled = true;
+
+        currentSoulData.gratitudeImage = pendingGratitudeBgBase64;
+        localStorage.setItem('ai_gratitude_bg_v1', pendingGratitudeBgBase64);
+        localStorage.setItem('ai_assistant_soul_v1', JSON.stringify(currentSoulData));
+        applyGratitudeBackground(pendingGratitudeBgBase64);
+
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mode: 'saveGratitudeBg',
+                gratitudeImage: pendingGratitudeBgBase64
+            })
+        }).then(() => {
+            btn.innerText = "💾 儲存並同步雲端";
+            btn.disabled = false;
+            closeModal('gratitudeBgModal');
+            alert(pendingGratitudeBgBase64 ? "✅ 感恩背景圖片已儲存並同步至雲端！" : "✅ 已清除感恩背景圖片並同步至雲端！");
+        }).catch(() => {
+            btn.innerText = "💾 儲存並同步雲端";
+            btn.disabled = false;
+            closeModal('gratitudeBgModal');
+        });
+    }
+
+    // 擴充 renderSoulUI，載入時自動套用雲端或本機的感恩背景圖
+    const _origRenderSoulUI = renderSoulUI;
+    renderSoulUI = function() {
+        _origRenderSoulUI();
+        const cloudBg = currentSoulData.gratitudeImage !== undefined
+            ? currentSoulData.gratitudeImage
+            : (localStorage.getItem('ai_gratitude_bg_v1') || "");
+        localStorage.setItem('ai_gratitude_bg_v1', cloudBg);
+        applyGratitudeBackground(cloudBg);
+    };
+
+// ==================== ✨ 修正：唸佛常用經咒同步（完全以雲端為準，清除底圖也會雙向同步） ====================
     async function loadChantPresets() {
         const cached = localStorage.getItem('ai_chant_presets_v1');
         if (cached) {
@@ -5746,13 +5868,9 @@ window.addEventListener('DOMContentLoaded', () => {
                 DEFAULT_CHANT_PRESETS.forEach(def => {
                     if (!merged.some(m => m.title === def.title)) merged.push(def);
                 });
-                const bgMap = getLocalChantBgMap();
+                // 關鍵修正：無條件以雲端回傳的 p.bgImage 為準（若雲端已清除為空字串，本機快取也同步清除）
                 merged.forEach(p => {
-                    if (p.bgImage) {
-                        setLocalChantBgForTitle(p.title, p.bgImage);
-                    } else if (bgMap[p.title]) {
-                        p.bgImage = bgMap[p.title];
-                    }
+                    setLocalChantBgForTitle(p.title, p.bgImage || "");
                 });
                 chantPresetsList = merged;
                 localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
@@ -5772,8 +5890,7 @@ window.addEventListener('DOMContentLoaded', () => {
             }
         } catch (err) {}
     }
-
-    // ✨ 網頁載入後立即執行一次常用經咒同步，並先載入本機快取讓雙曆與待辦秒開
+ // ✨ 網頁載入後立即執行一次常用經咒同步，並先載入本機快取讓雙曆與待辦秒開
     loadCachedTodos();
     loadChantPresets();
 
@@ -5828,7 +5945,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <audio id="driveAudioPlayer" loop preload="none"></audio>
 </div>
 <!-- 彈出視窗 4：新增/編輯記帳分類 -->
-<div class="modal-backdrop" id="categoryEditModal" onclick="closeModal('categoryEditModal')">
+<div class="modal-backdrop" id="categoryEditModal" style="z-index: 1100;" onclick="closeModal('categoryEditModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
         <div class="modal-title">
             <span id="catModalTitle">🏷️ 新增記帳分類</span>
@@ -6073,6 +6190,28 @@ window.addEventListener('DOMContentLoaded', () => {
             <input type="text" id="memoGroupTitleInput" class="chant-input" style="margin-top: 0; border-color: #93c5fd; color: #1e3a8a;" placeholder="請輸入標題名稱...">
         </div>
         <button type="button" class="action-btn" onclick="saveMemoGroupTitle()">💾 儲存標題</button>
+    </div>
+</div>
+<!-- 彈出視窗 13：感恩分頁背景圖片設定（支援清除與手機/桌機同步） -->
+<div class="modal-backdrop" id="gratitudeBgModal" onclick="closeModal('gratitudeBgModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-title">
+            <span>🖼️ 設定感恩日記背景圖片</span>
+            <button class="modal-close" onclick="closeModal('gratitudeBgModal')">✕</button>
+        </div>
+        <p style="font-size: 0.84rem; color: #92400e; line-height: 1.5;">
+            選取溫馨的照片作為感恩分頁背景（支援手機與桌機雲端同步），或點擊清除恢復預設淡暖黃底色。
+        </p>
+        <div>
+            <input type="file" id="gratitudeBgFileInput" accept="image/*,.heic,.heif" style="font-size: 0.88rem; width: 100%;" onchange="handleGratitudeBgSelect(event)">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                <span id="gratitudeBgStatusText" style="font-size: 0.8rem; color: #b45309; font-weight: 700;">目前：預設淡暖黃底色</span>
+                <button type="button" onclick="clearGratitudeBgImage()" style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">🗑️ 清除背景圖</button>
+            </div>
+        </div>
+        <button type="button" id="btnSaveGratitudeBg" class="action-btn" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);" onclick="saveGratitudeBgSettings()">
+            💾 儲存並同步雲端
+        </button>
     </div>
 </div>
 </body>
