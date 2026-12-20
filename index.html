@@ -2024,19 +2024,22 @@ main.card {
     </div> 
     <!-- 分頁 5：記帳統計（支援手動記一筆、點明細編輯刪除、同步雙人日曆與分類管理） -->
     <div id="page-stats" class="page-section" style="display: none;">
-        <!-- 頂部年月選擇列 ＋ 快捷功能按鈕 -->
-        <div class="card" style="padding: 12px 14px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-                <button type="button" onclick="stepStatsMonth(-1)" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; width: 30px; height: 30px; border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0;">◀</button>
-                <div onclick="toggleStatsMonthPicker()" style="font-size: 1.08rem; font-weight: 900; color: #1e3a8a; cursor: pointer; display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 12px; background: #eff6ff;">
-                    <span id="statsSelectedYmLabel">載入中...</span>
-                    <i class="fa-solid fa-calendar-days" style="color: #2563eb; font-size: 0.9rem;"></i>
+                   <!-- 頂部年月選擇列（左側單行不擠壓 ＋ 右側雙按鈕上下堆疊） -->
+        <div class="card" style="padding: 10px 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 6px; flex: 1; justify-content: center;">
+                    <button type="button" onclick="stepStatsMonth(-1)" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; width: 32px; height: 32px; border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0;">◀</button>
+                    <div onclick="toggleStatsMonthPicker()" style="font-size: 1.08rem; font-weight: 900; color: #1e3a8a; cursor: pointer; display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 12px; background: #eff6ff; white-space: nowrap;">
+                        <span id="statsSelectedYmLabel">載入中...</span>
+                        <i class="fa-solid fa-calendar-days" style="color: #2563eb; font-size: 0.9rem;"></i>
+                    </div>
+                    <button type="button" onclick="stepStatsMonth(1)" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; width: 32px; height: 32px; border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0;">▶</button>
                 </div>
-                <button type="button" onclick="stepStatsMonth(1)" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; width: 30px; height: 30px; border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0;">▶</button>
-                <button type="button" onclick="openExpenseEditModal(-1)" style="background: #2563eb; color: #ffffff; border: none; padding: 5px 10px; border-radius: 11px; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap;">➕ 記一筆</button>
-                <button type="button" onclick="openCategoryManagerModal()" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 5px 8px; border-radius: 11px; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap;">🏷️ 分類</button>
+                <div style="display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;">
+                    <button type="button" onclick="openExpenseEditModal(-1)" style="background: #2563eb; color: #ffffff; border: none; padding: 5px 11px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">➕ 記一筆</button>
+                    <button type="button" onclick="openCategoryManagerModal()" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 4px 11px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">🏷️ 分類</button>
+                </div>
             </div>
-
             <!-- 展開式年月網格面板 -->
             <div id="statsMonthPickerPanel" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed #bfdbfe;">
                 <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 10px;">
@@ -5925,9 +5928,10 @@ window.addEventListener('DOMContentLoaded', () => {
         document.getElementById('expenseEditModal').style.display = 'flex';
     }
 
-    function saveExpenseRecord() {
+      async function saveExpenseRecord() {
         const globalIdx = parseInt(document.getElementById('editExpenseGlobalIdx').value, 10);
-        const rowNum = document.getElementById('editExpenseRowNum').value;
+        const origItem = (globalIdx >= 0 && allExpenseRecords[globalIdx]) ? { ...allExpenseRecords[globalIdx] } : null;
+        let rowNum = document.getElementById('editExpenseRowNum').value;
         const dateVal = document.getElementById('editExpenseDateInput').value || getTodayDateString();
         const contentVal = document.getElementById('editExpenseContentInput').value.trim();
         const amountVal = Number(document.getElementById('editExpenseAmountInput').value);
@@ -5943,17 +5947,7 @@ window.addEventListener('DOMContentLoaded', () => {
         saveBtn.innerText = "⏳ 同步中...";
         saveBtn.disabled = true;
 
-        const isEdit = (globalIdx >= 0 && allExpenseRecords[globalIdx]);
-        const payload = {
-            mode: isEdit ? 'updateExpense' : 'addExpense',
-            rowNum: rowNum,
-            date: dateVal,
-            content: contentVal,
-            amount: amountVal,
-            category: catVal,
-            syncCalendar: syncCal
-        };
-
+        const isEdit = Boolean(origItem);
         const displayCat = catVal || '其他';
         if (isEdit) {
             allExpenseRecords[globalIdx] = {
@@ -5978,47 +5972,102 @@ window.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('ai_expense_records_v1', JSON.stringify(allExpenseRecords));
         renderStatsForSelectedMonth();
 
-        fetch(GAS_WEB_APP_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        }).then(() => {
-            saveBtn.innerText = "💾 儲存並同步";
-            saveBtn.disabled = false;
-            closeModal('expenseEditModal');
-            setTimeout(() => loadStatsData(), 3500);
-        }).catch(() => {
-            saveBtn.innerText = "💾 儲存並同步";
-            saveBtn.disabled = false;
-            closeModal('expenseEditModal');
-        });
+        if (isEdit && !rowNum) {
+            try {
+                const res = await fetch(`${GAS_WEB_APP_URL}?action=getStats&_t=${Date.now()}`);
+                const json = await res.json();
+                if (json.status === 'success' && json.data && Array.isArray(json.data.records)) {
+                    const matched = json.data.records.find(r =>
+                        r.date === origItem.date &&
+                        r.content === origItem.content &&
+                        Number(r.amount) === Number(origItem.amount)
+                    );
+                    if (matched && matched.rowNum) rowNum = matched.rowNum;
+                }
+            } catch (e) {}
+        }
+
+        const payload = {
+            mode: isEdit ? 'updateExpense' : 'addExpense',
+            rowNum: rowNum,
+            date: dateVal,
+            content: contentVal,
+            amount: amountVal,
+            category: catVal,
+            syncCalendar: syncCal
+        };
+
+        try {
+            await fetch(GAS_WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+        } catch (e) {}
+
+        saveBtn.innerText = "💾 儲存並同步";
+        saveBtn.disabled = false;
+        closeModal('expenseEditModal');
+        setTimeout(() => forceRefreshStatsFromCloud(), 3000);
     }
 
-    function deleteExpenseRecord() {
+    async function forceRefreshStatsFromCloud() {
+        try {
+            const response = await fetch(`${GAS_WEB_APP_URL}?action=getStats&_t=${Date.now()}`);
+            const result = await response.json();
+            if (result.status === 'success' && result.data) {
+                allExpenseRecords = Array.isArray(result.data.records) ? result.data.records : new Array();
+                localStorage.setItem('ai_expense_records_v1', JSON.stringify(allExpenseRecords));
+                renderStatsForSelectedMonth();
+            }
+        } catch (err) {}
+    }
+
+    async function deleteExpenseRecord() {
         const globalIdx = parseInt(document.getElementById('editExpenseGlobalIdx').value, 10);
-        const rowNum = document.getElementById('editExpenseRowNum').value;
+        const targetItem = (globalIdx >= 0 && allExpenseRecords[globalIdx]) ? allExpenseRecords[globalIdx] : null;
+        let rowNum = document.getElementById('editExpenseRowNum').value;
+
         if (!confirm("確定要刪除這筆消費紀錄嗎？（若已同步日曆也會一併移除）")) return;
 
-        if (globalIdx >= 0 && allExpenseRecords[globalIdx]) {
+        if (targetItem) {
             allExpenseRecords.splice(globalIdx, 1);
             localStorage.setItem('ai_expense_records_v1', JSON.stringify(allExpenseRecords));
             renderStatsForSelectedMonth();
         }
         closeModal('expenseEditModal');
 
+        if (!rowNum && targetItem) {
+            try {
+                const res = await fetch(`${GAS_WEB_APP_URL}?action=getStats&_t=${Date.now()}`);
+                const json = await res.json();
+                if (json.status === 'success' && json.data && Array.isArray(json.data.records)) {
+                    const matched = json.data.records.find(r =>
+                        r.date === targetItem.date &&
+                        r.content === targetItem.content &&
+                        Number(r.amount) === Number(targetItem.amount)
+                    );
+                    if (matched && matched.rowNum) rowNum = matched.rowNum;
+                }
+            } catch (e) {}
+        }
+
         if (rowNum) {
-            fetch(GAS_WEB_APP_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    mode: 'deleteExpense',
-                    rowNum: rowNum
-                })
-            }).then(() => {
-                setTimeout(() => loadStatsData(), 3500);
-            });
+            try {
+                await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mode: 'deleteExpense',
+                        rowNum: rowNum
+                    })
+                });
+            } catch (e) {}
+            setTimeout(() => forceRefreshStatsFromCloud(), 3000);
+        } else {
+            setTimeout(() => forceRefreshStatsFromCloud(), 1500);
         }
     }
 
