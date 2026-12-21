@@ -2129,9 +2129,14 @@ main.card {
                     <i class="fa-solid fa-chevron-right" style="color: #64748b;"></i>
                 </div>
 
-                <button class="action-btn" style="margin-top: 2px;" onclick="forceSyncAll()">
+            <button class="action-btn" style="margin-top: 2px;" onclick="forceSyncAll()">
                     <i class="fa-solid fa-cloud-arrow-down"></i> 立即同步雲端試算表資料
                 </button>
+
+                <button type="button" class="action-btn" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); margin-top: 2px;" onclick="hardResetAppCache()">
+                    <i class="fa-solid fa-broom"></i> 清除舊快取並強制更新 App
+                </button>
+
             </div>
         </div>
     </div>
@@ -2358,7 +2363,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxx4B_UMAei51AYqAU8JtK_pKQa7vqKTScQzou8yLgCukzx6ZJGyADpYL6cq-gTuFBYOw/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz7PIeusqCQKeVCu9qSSctJMrqYHb6bVSSScZCskKEcqDIYnVuUeo0TIuAIRfsrVMsxQg/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -2452,12 +2457,36 @@ main.card {
         switchTab(tabName, navEl);
     }
 
-    function forceSyncAll() {
+        function forceSyncAll() {
         fetchAndRenderTodos();
         fetchSoulData();
         loadStatsData();
+        fetchCategories();
         alert("✅ 已向雲端試算表發送同步請求！");
     }
+
+    async function hardResetAppCache() {
+        if (!confirm("確定要清除手機舊快取並強制更新至最新版嗎？\n（您的所有雲端試算表與日曆資料都會完整保留）")) return;
+
+        // 保留本機避沖生肖設定，清除其餘資料快取
+        const savedZodiacs = localStorage.getItem('ai_avoid_zodiacs_v1');
+        localStorage.clear();
+        if (savedZodiacs) localStorage.setItem('ai_avoid_zodiacs_v1', savedZodiacs);
+
+        // 清除 PWA Service Worker 與瀏覽器離線快取
+        if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.unregister()));
+        }
+
+        // 加上時間戳強制向 GitHub 抓取最新網頁
+        window.location.href = window.location.pathname + '?v=' + Date.now();
+    }
+
     function openModal(modalId) {
         const el = document.getElementById(modalId);
         if (el) el.style.display = 'flex';
@@ -6104,10 +6133,10 @@ window.addEventListener('DOMContentLoaded', () => {
         } catch (err) {}
     }
 
-    async function deleteExpenseRecord() {
+        async function deleteExpenseRecord() {
         const globalIdx = parseInt(document.getElementById('editExpenseGlobalIdx').value, 10);
         const targetItem = (globalIdx >= 0 && allExpenseRecords[globalIdx]) ? { ...allExpenseRecords[globalIdx] } : null;
-        let rowNum = document.getElementById('editExpenseRowNum').value;
+        const rowNum = document.getElementById('editExpenseRowNum').value;
 
         if (!confirm("確定要刪除這筆消費紀錄嗎？（若已同步日曆也會一併移除）")) return;
 
@@ -6119,34 +6148,25 @@ window.addEventListener('DOMContentLoaded', () => {
         }
         closeModal('expenseEditModal');
 
-        (async () => {
-            try {
-                if (!rowNum && targetItem) {
-                    const res = await fetch(`${GAS_WEB_APP_URL}?action=getStats&_t=${Date.now()}`);
-                    const json = await res.json();
-                    if (json.status === 'success' && json.data && Array.isArray(json.data.records)) {
-                        const matched = json.data.records.find(r =>
-                            r.date === targetItem.date &&
-                            r.content === targetItem.content &&
-                            Number(r.amount) === Number(targetItem.amount)
-                        );
-                        if (matched && matched.rowNum) rowNum = matched.rowNum;
-                    }
-                }
-                if (rowNum) {
-                    await fetch(GAS_WEB_APP_URL, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ mode: 'deleteExpense', rowNum: rowNum })
-                    });
-                }
-            } catch (e) {}
-            setTimeout(() => {
-                isExpenseSyncing = false;
-                forceRefreshStatsFromCloud();
-            }, 3500);
-        })();
+        try {
+            await fetch(GAS_WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mode: 'deleteExpense',
+                    rowNum: rowNum,
+                    origDate: targetItem ? targetItem.date : '',
+                    origContent: targetItem ? targetItem.content : '',
+                    origAmount: targetItem ? targetItem.amount : 0
+                })
+            });
+        } catch (e) {}
+
+        setTimeout(() => {
+            isExpenseSyncing = false;
+            forceRefreshStatsFromCloud();
+        }, 4000);
     }
 
 </script>
@@ -6512,5 +6532,6 @@ window.addEventListener('DOMContentLoaded', () => {
         </div>
     </div>
 </div>
+
 </body>
 </html>
