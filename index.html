@@ -5961,6 +5961,21 @@ window.addEventListener('DOMContentLoaded', () => {
         sel.innerHTML = html;
     }
 
+    function autoPreviewExpenseCategory() {
+        const contentVal = document.getElementById('editExpenseContentInput').value.trim();
+        const sel = document.getElementById('editExpenseCategorySelect');
+        if (!sel || !contentVal) return;
+        for (let i = 0; i < userCategories.length; i++) {
+            const cat = userCategories[i];
+            if (cat.name === '其他' || !cat.keywords) continue;
+            const kwList = cat.keywords.split(/[,，、\s]+/).map(k => k.trim().toLowerCase()).filter(Boolean);
+            if (kwList.some(k => contentVal.toLowerCase().includes(k))) {
+                sel.value = cat.name;
+                return;
+            }
+        }
+    }
+
     function openExpenseEditModal(globalIdx) {
         const isEdit = (globalIdx >= 0 && allExpenseRecords[globalIdx]);
         const item = isEdit ? allExpenseRecords[globalIdx] : null;
@@ -5999,9 +6014,21 @@ window.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+   function localAutoCategorize(itemName) {
+            const name = String(itemName || '').toLowerCase();
+            for (let i = 0; i < userCategories.length; i++) {
+                const cat = userCategories[i];
+                if (cat.name === '其他' || !cat.keywords) continue;
+                const kwList = cat.keywords.split(/[,，、\s]+/).map(k => k.trim().toLowerCase()).filter(Boolean);
+                if (kwList.some(k => name.includes(k))) return cat.name;
+            }
+            return '其他';
+        }
+
         isExpenseSyncing = true;
         const isEdit = Boolean(origItem);
-        const displayCat = catVal || '其他';
+        const displayCat = catVal || localAutoCategorize(contentVal);
+
 
         if (isEdit) {
             allExpenseRecords[globalIdx] = {
@@ -6457,7 +6484,7 @@ window.addEventListener('DOMContentLoaded', () => {
         </div>
         <div>
             <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 4px;">2. 消費品項與備註：</label>
-            <input type="text" id="editExpenseContentInput" class="chant-input" style="margin-top: 0; border-color: #93c5fd; color: #1e3a8a; font-size: 0.98rem;" placeholder="例如：電費、保健品、油漆修繕">
+            <input type="text" id="editExpenseContentInput" oninput="autoPreviewExpenseCategory()" class="chant-input" style="margin-top: 0; border-color: #93c5fd; color: #1e3a8a; font-size: 0.98rem;" placeholder="例如：電費、保健品、油漆修繕">
         </div>
         <div>
             <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 4px;">3. 金額（元）：</label>
