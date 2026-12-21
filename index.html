@@ -2462,11 +2462,34 @@ main.card {
         const el = document.getElementById(modalId);
         if (el) el.style.display = 'flex';
     }
-
-    function openCategoryManagerModal() {
+       function openCategoryManagerModal() {
+        const mgr = document.getElementById('categoryManagerModal');
+        if (mgr) mgr.style.zIndex = '1050';
         renderSettingsCategories();
         openModal('categoryManagerModal');
     }
+        function openCategoryManagerFromExpense() {
+        const mgr = document.getElementById('categoryManagerModal');
+        const editCat = document.getElementById('categoryEditModal');
+        if (mgr) mgr.style.zIndex = '1150';
+        if (editCat) editCat.style.zIndex = '1200';
+        renderSettingsCategories();
+        openModal('categoryManagerModal');
+        fetchCategories().then(() => {
+            const expSel = document.getElementById('editExpenseCategorySelect');
+            if (expSel) populateExpenseCategoryDropdown(expSel.value);
+        });
+    }
+
+    const _origSyncCategoriesToCloud = syncCategoriesToCloud;
+    syncCategoriesToCloud = function() {
+        _origSyncCategoriesToCloud();
+        const expSel = document.getElementById('editExpenseCategorySelect');
+        if (expSel) {
+            const prevVal = expSel.value;
+            populateExpenseCategoryDropdown(prevVal);
+        }
+    };
 
     function closeModal(modalId) {
         const el = document.getElementById(modalId);
@@ -5952,6 +5975,12 @@ window.addEventListener('DOMContentLoaded', () => {
         document.getElementById('editExpenseSyncCalCheck').checked = isEdit ? Boolean(item.hasGcal) : false;
         document.getElementById('btnDeleteExpense').style.display = isEdit ? "block" : "none";
         document.getElementById('expenseEditModal').style.display = 'flex';
+ 
+        fetchCategories().then(() => {
+            const expSel = document.getElementById('editExpenseCategorySelect');
+            if (expSel) populateExpenseCategoryDropdown(expSel.value || (isEdit ? item.category : ""));
+        });
+
     }
     let isExpenseSyncing = false;
 
@@ -6434,10 +6463,16 @@ window.addEventListener('DOMContentLoaded', () => {
             <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 4px;">3. 金額（元）：</label>
             <input type="number" id="editExpenseAmountInput" class="chant-input" style="margin-top: 0; border-color: #93c5fd; color: #1e3a8a; font-size: 1.05rem; font-weight: 800;" placeholder="請輸入純數字金額">
         </div>
-        <div>
-            <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 4px;">4. 支出分類：</label>
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a;">4. 支出分類：</label>
+                <button type="button" onclick="openCategoryManagerFromExpense()" style="background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; padding: 2px 9px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer;">
+                    🏷️ 新增／管理分類
+                </button>
+            </div>
             <select id="editExpenseCategorySelect" class="chant-input" style="margin-top: 0; border-color: #93c5fd; color: #1e3a8a; font-size: 0.95rem; font-weight: 700; cursor: pointer;"></select>
         </div>
+
         <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 13px; padding: 10px 12px;">
             <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 800; color: #0369a1; cursor: pointer;">
                 <input type="checkbox" id="editExpenseSyncCalCheck" style="width: 17px; height: 17px; accent-color: #2563eb;">
