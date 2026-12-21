@@ -2358,7 +2358,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyiHZpnMrelJasU6fvrhBPdzy7bFUwoJba728mvYN5PQ4d-dWEmGpEbRW34oQDiW5ooBA/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxx4B_UMAei51AYqAU8JtK_pKQa7vqKTScQzou8yLgCukzx6ZJGyADpYL6cq-gTuFBYOw/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -5063,25 +5063,30 @@ async function sendToGas(dataOrList) {
             ? luckyHoursArr.map(h => `<span class="zw-pill-jishi">${escapeHtml(h)}</span>`).join('')
             : '<span style="color:#64748b;">無特別吉時</span>';
 
-        const agendaEl = document.getElementById('almanacDayAgendaList');
-           if (agendaEl) {
-               const yStr = currentAlmanacDisplayDate.getFullYear();
-               const mStr = String(currentAlmanacDisplayDate.getMonth() + 1).padStart(2, '0');
-               const dStr = String(currentAlmanacDisplayDate.getDate()).padStart(2, '0');
-               const targetIso = yStr + "-" + mStr + "-" + dStr;
-               const upList = upcomingTodosList || new Array();
-               const dayEvents = upList.filter(t => t.date === targetIso);
-           if (dayEvents.length === 0) {
-              agendaEl.innerHTML = '<span style="font-size: 0.84rem; color: #64748b;">這天目前尚無排定行程（可點右上角「➕ 排入這天」）</span>';
-     } else {
-        agendaEl.innerHTML = dayEvents.map(ev => {
-            const icons = (ev.hasGcal ? '📅' : '') + (ev.pushEnabled === false ? '🔕' : '🔔');
-            return '<div class="almanac-agenda-item" onclick="openTodoEditByUpcomingIdx(' + upList.indexOf(ev) + ')">' +
-                '<div><strong>' + escapeHtml(ev.time) + '</strong> ' + escapeHtml(ev.title) + ' ' + icons + '</div>' +
-                '<span style="color:#2563eb; font-size:0.8rem; font-weight:700;">編輯 ↗</span></div>';
-        }).join('');
-    }
-}
+                const agendaEl = document.getElementById('almanacDayAgendaList');
+        if (agendaEl) {
+            const yStr = currentAlmanacDisplayDate.getFullYear();
+            const mStr = String(currentAlmanacDisplayDate.getMonth() + 1).padStart(2, '0');
+            const dStr = String(currentAlmanacDisplayDate.getDate()).padStart(2, '0');
+            const targetIso = yStr + "-" + mStr + "-" + dStr;
+
+            const mergedEvents = [
+                ...(currentTodosList || []).map((t, idx) => ({ ...t, _src: 'today', _idx: idx })),
+                ...(upcomingTodosList || []).map((t, idx) => ({ ...t, _src: 'all', _idx: idx }))
+            ];
+            const dayEvents = mergedEvents.filter(t => t.date === targetIso);
+
+            if (dayEvents.length === 0) {
+                agendaEl.innerHTML = '<span style="font-size: 0.84rem; color: #64748b;">這天目前尚無排定行程（可點右上角「➕ 排入這天」）</span>';
+            } else {
+                agendaEl.innerHTML = dayEvents.map(ev => {
+                    const icons = (ev.hasGcal ? '📅' : '') + (ev.pushEnabled === false ? '🔕' : '🔔');
+                    return `<div class="almanac-agenda-item" onclick="closeModal('almanacModal'); openTodoEditModal(${ev._idx}, '${ev._src}');">` +
+                        `<div><strong>${escapeHtml(ev.time)}</strong> ${escapeHtml(ev.title)} ${icons}</div>` +
+                        `<span style="color:#2563eb; font-size:0.8rem; font-weight:700;">編輯 ↗</span></div>`;
+                }).join('');
+            }
+        }
     }
 
     function openAlmanacModal(customDate) {
@@ -5948,8 +5953,9 @@ window.addEventListener('DOMContentLoaded', () => {
         document.getElementById('btnDeleteExpense').style.display = isEdit ? "block" : "none";
         document.getElementById('expenseEditModal').style.display = 'flex';
     }
+    let isExpenseSyncing = false;
 
-      async function saveExpenseRecord() {
+    async function saveExpenseRecord() {
         const globalIdx = parseInt(document.getElementById('editExpenseGlobalIdx').value, 10);
         const origItem = (globalIdx >= 0 && allExpenseRecords[globalIdx]) ? { ...allExpenseRecords[globalIdx] } : null;
         let rowNum = document.getElementById('editExpenseRowNum').value;
@@ -5964,12 +5970,10 @@ window.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const saveBtn = document.getElementById('btnSaveExpense');
-        saveBtn.innerText = "⏳ 同步中...";
-        saveBtn.disabled = true;
-
+        isExpenseSyncing = true;
         const isEdit = Boolean(origItem);
         const displayCat = catVal || '其他';
+
         if (isEdit) {
             allExpenseRecords[globalIdx] = {
                 ...allExpenseRecords[globalIdx],
@@ -5992,51 +5996,50 @@ window.addEventListener('DOMContentLoaded', () => {
         }
         localStorage.setItem('ai_expense_records_v1', JSON.stringify(allExpenseRecords));
         renderStatsForSelectedMonth();
-
-        if (isEdit && !rowNum) {
-            try {
-                const res = await fetch(`${GAS_WEB_APP_URL}?action=getStats&_t=${Date.now()}`);
-                const json = await res.json();
-                if (json.status === 'success' && json.data && Array.isArray(json.data.records)) {
-                    const matched = json.data.records.find(r =>
-                        r.date === origItem.date &&
-                        r.content === origItem.content &&
-                        Number(r.amount) === Number(origItem.amount)
-                    );
-                    if (matched && matched.rowNum) rowNum = matched.rowNum;
-                }
-            } catch (e) {}
-        }
-
-        const payload = {
-            mode: isEdit ? 'updateExpense' : 'addExpense',
-            rowNum: rowNum,
-            date: dateVal,
-            content: contentVal,
-            amount: amountVal,
-            category: catVal,
-            syncCalendar: syncCal
-        };
-
-        try {
-            await fetch(GAS_WEB_APP_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-        } catch (e) {}
-
-        saveBtn.innerText = "💾 儲存並同步";
-        saveBtn.disabled = false;
         closeModal('expenseEditModal');
-        setTimeout(() => forceRefreshStatsFromCloud(), 3000);
+
+        (async () => {
+            try {
+                if (isEdit && !rowNum) {
+                    const res = await fetch(`${GAS_WEB_APP_URL}?action=getStats&_t=${Date.now()}`);
+                    const json = await res.json();
+                    if (json.status === 'success' && json.data && Array.isArray(json.data.records)) {
+                        const matched = json.data.records.find(r =>
+                            r.date === origItem.date &&
+                            r.content === origItem.content &&
+                            Number(r.amount) === Number(origItem.amount)
+                        );
+                        if (matched && matched.rowNum) rowNum = matched.rowNum;
+                    }
+                }
+                await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mode: isEdit ? 'updateExpense' : 'addExpense',
+                        rowNum: rowNum,
+                        date: dateVal,
+                        content: contentVal,
+                        amount: amountVal,
+                        category: catVal,
+                        syncCalendar: syncCal
+                    })
+                });
+            } catch (e) {}
+            setTimeout(() => {
+                isExpenseSyncing = false;
+                forceRefreshStatsFromCloud();
+            }, 3500);
+        })();
     }
 
     async function forceRefreshStatsFromCloud() {
+        if (isExpenseSyncing) return;
         try {
             const response = await fetch(`${GAS_WEB_APP_URL}?action=getStats&_t=${Date.now()}`);
             const result = await response.json();
+            if (isExpenseSyncing) return;
             if (result.status === 'success' && result.data) {
                 allExpenseRecords = Array.isArray(result.data.records) ? result.data.records : new Array();
                 localStorage.setItem('ai_expense_records_v1', JSON.stringify(allExpenseRecords));
@@ -6047,11 +6050,12 @@ window.addEventListener('DOMContentLoaded', () => {
 
     async function deleteExpenseRecord() {
         const globalIdx = parseInt(document.getElementById('editExpenseGlobalIdx').value, 10);
-        const targetItem = (globalIdx >= 0 && allExpenseRecords[globalIdx]) ? allExpenseRecords[globalIdx] : null;
+        const targetItem = (globalIdx >= 0 && allExpenseRecords[globalIdx]) ? { ...allExpenseRecords[globalIdx] } : null;
         let rowNum = document.getElementById('editExpenseRowNum').value;
 
         if (!confirm("確定要刪除這筆消費紀錄嗎？（若已同步日曆也會一併移除）")) return;
 
+        isExpenseSyncing = true;
         if (targetItem) {
             allExpenseRecords.splice(globalIdx, 1);
             localStorage.setItem('ai_expense_records_v1', JSON.stringify(allExpenseRecords));
@@ -6059,37 +6063,34 @@ window.addEventListener('DOMContentLoaded', () => {
         }
         closeModal('expenseEditModal');
 
-        if (!rowNum && targetItem) {
+        (async () => {
             try {
-                const res = await fetch(`${GAS_WEB_APP_URL}?action=getStats&_t=${Date.now()}`);
-                const json = await res.json();
-                if (json.status === 'success' && json.data && Array.isArray(json.data.records)) {
-                    const matched = json.data.records.find(r =>
-                        r.date === targetItem.date &&
-                        r.content === targetItem.content &&
-                        Number(r.amount) === Number(targetItem.amount)
-                    );
-                    if (matched && matched.rowNum) rowNum = matched.rowNum;
+                if (!rowNum && targetItem) {
+                    const res = await fetch(`${GAS_WEB_APP_URL}?action=getStats&_t=${Date.now()}`);
+                    const json = await res.json();
+                    if (json.status === 'success' && json.data && Array.isArray(json.data.records)) {
+                        const matched = json.data.records.find(r =>
+                            r.date === targetItem.date &&
+                            r.content === targetItem.content &&
+                            Number(r.amount) === Number(targetItem.amount)
+                        );
+                        if (matched && matched.rowNum) rowNum = matched.rowNum;
+                    }
+                }
+                if (rowNum) {
+                    await fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ mode: 'deleteExpense', rowNum: rowNum })
+                    });
                 }
             } catch (e) {}
-        }
-
-        if (rowNum) {
-            try {
-                await fetch(GAS_WEB_APP_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        mode: 'deleteExpense',
-                        rowNum: rowNum
-                    })
-                });
-            } catch (e) {}
-            setTimeout(() => forceRefreshStatsFromCloud(), 3000);
-        } else {
-            setTimeout(() => forceRefreshStatsFromCloud(), 1500);
-        }
+            setTimeout(() => {
+                isExpenseSyncing = false;
+                forceRefreshStatsFromCloud();
+            }, 3500);
+        })();
     }
 
 </script>
