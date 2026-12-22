@@ -221,10 +221,11 @@
             line-height: 1.38;
             word-break: break-word;
         }
-        .todo-text.completed {
-            color: #93c5fd;
-            text-decoration: line-through;
+         .todo-text.completed {
+            color: #475569;
+            text-decoration: none;
         }
+
         .todo-time {
             font-size: 0.86rem;
             color: #2563eb;
@@ -5752,7 +5753,7 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
             const now = new Date();
             let targetYear = now.getFullYear();
 
-            const explicitYearMatch = text.match(/(19\d{2}|20\d{2}|2100)\s*年/);
+            const explicitYearMatch = text.match(/(19\d{2}|20\d{2}|2100)\s*年?/);
             const rocYearMatch = text.match(/民國\s*(\d{2,3})\s*年/);
             if (explicitYearMatch) {
                 targetYear = parseInt(explicitYearMatch[1], 10);
@@ -5773,30 +5774,20 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
             let foundSolar = null;
             let eventLabel = "";
 
-            if (matchedJieQi) {
+        if (matchedJieQi) {
                 eventLabel = `${targetYear}年節氣「${matchedJieQi}」`;
-                const midYearLunar = Lunar.fromDate(new Date(targetYear, 5, 15));
-                const jqTable = midYearLunar.getJieQiTable();
-                for (const key in jqTable) {
-                    if (toTraditionalAlmanac(key) === matchedJieQi) {
-                        const s = jqTable[key];
-                        if (s && s.getYear() === targetYear) {
-                            foundSolar = s;
-                            break;
-                        }
-                    }
-                }
-                if (!foundSolar) {
-                    const earlyYearLunar = Lunar.fromDate(new Date(targetYear - 1, 5, 15));
-                    const earlyTable = earlyYearLunar.getJieQiTable();
-                    for (const key in earlyTable) {
-                        if (toTraditionalAlmanac(key) === matchedJieQi && earlyTable[key].getYear() === targetYear) {
-                            foundSolar = earlyTable[key];
-                            break;
-                        }
+                const startOfYear = new Date(targetYear, 0, 1);
+                const endOfYear = new Date(targetYear, 11, 31);
+                for (let d = new Date(startOfYear); d <= endOfYear; d.setDate(d.getDate() + 1)) {
+                    const s = Solar.fromDate(d);
+                    const jq = toTraditionalAlmanac(s.getLunar().getJieQi());
+                    if (jq === matchedJieQi) {
+                        foundSolar = s;
+                        break;
                     }
                 }
             } else if (matchedFestival) {
+
                 eventLabel = `${targetYear}年${matchedFestival.name}`;
                 if (matchedFestival.isEve) {
                     const cnySolar = Lunar.fromYmd(targetYear, 1, 1).getSolar();
@@ -6800,6 +6791,5 @@ window.addEventListener('DOMContentLoaded', () => {
         </div>
     </div>
 </div>
-
 </body>
 </html>
