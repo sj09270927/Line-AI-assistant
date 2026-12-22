@@ -2382,7 +2382,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz7PIeusqCQKeVCu9qSSctJMrqYHb6bVSSScZCskKEcqDIYnVuUeo0TIuAIRfsrVMsxQg/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwTzuos6uaFW3Yrj1vV8Gt56Ewxc3CF-sGBHK17M5QF7GZ1b7cjPmOWSEv5OAZk448RHQ/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -4035,18 +4035,27 @@ function localFallbackParse(text) {
         const hasRelDate = /今天|今日|明天|明日|後天|早上|上午|中午|下午|晚上|晚間/.test(seg) || Boolean(mdMatch);
         const hasRem = /提醒|叫我|通知|記得|別忘|不要忘|預約|開會|看診|領藥|吃藥|掛號|檢查|抽血|驗尿|心電圖/.test(seg) || hasExplicitScheduleCmd;
         const hasGrat = /感恩|感謝|感動|謝謝|開心|幸福/.test(seg);
-
+     
         const isPureExpense = !hasExplicitScheduleCmd && hasExpense && amountMatch && (!hasRem || /元|塊/.test(seg));
 
-        if (isPureExpense) {
+          if (isPureExpense) {
             const amount = amountMatch[1];
-            const content = seg
+            const billMonthMatch = seg.match(/((?:\d{1,2}|[一二三四五六七八九十]{1,2})月份?)/);
+            // ⬇️ 直接保留原樣（例如 "12月"），不再自動補「份」字
+            const billMonthPrefix = billMonthMatch ? billMonthMatch[1] : '';
+
+            let cleanItem = seg
                 .replace(amountMatch[0], "")
-                .replace(/元|塊錢|塊|今日|今天|花了|買了|花|買/g, "")
-                .trim() || "日常花費";
+                .replace(/元|塊錢|塊|今日|今天|花了|買了|花|買/g, "");
+            if (billMonthMatch) {
+                cleanItem = cleanItem.replace(billMonthMatch[0], "");
+            }
+            cleanItem = cleanItem.trim() || "日常花費";
+
+            const content = billMonthPrefix + cleanItem;
             items.push({ mode: 'expense', content, amount, rawText: text });
-        } else if (hasRem || timeMatch || hasRelDate) {
-            const now = new Date();
+         } else if (hasRem || timeMatch || hasRelDate) {
+              const now = new Date();
             let dateStr = getTodayDateString();
 
             if (mdMatch) {
@@ -4134,15 +4143,29 @@ async function parseCommand(rawText) {
     let items = [];
     try {
         const res = await fetch(`${GAS_WEB_APP_URL}?action=parseVoice&text=${encodeURIComponent(text)}`);
-        const resJson = await res.json();
-        if (resJson && resJson.status === 'success' && Array.isArray(resJson.items) && resJson.items.length > 0) {
-        const forceSyncCal = /日曆|日程|記錄|掛號|檢查/.test(text);
-            items = resJson.items.map(it => ({
-                ...it,
-                ...(it.mode === 'reminder' && forceSyncCal ? { syncCalendar: true } : {}),
-                rawText: text
-            }));
+        const resJson = await res.json();   
+          if (resJson && resJson.status === 'success' && Array.isArray(resJson.items) && resJson.items.length > 0) {
+            const forceSyncCal = /日曆|日程|記錄|掛號|檢查/.test(text);
+            // 檢查原句中是否帶有「幾月(份) + 費/帳單/稅/租/保險」等週期性帳單字眼
+            const billMonthMatch = text.match(/((?:\d{1,2}|[一二三四五六七八九十]{1,2})月份?)(?=\s*[^\d\s]*(?:費|帳單|稅|房租|管理費|保險))/);
+            // ⬇️ 直接保留原樣，不再自動補「份」字
+            const billMonthPrefix = billMonthMatch ? billMonthMatch[1] : '';
+
+            items = resJson.items.map(it => {
+                let updatedContent = it.content;
+                // 如果是記帳項目，且原句有提到帳單月份，但 AI 回傳的品項漏掉了月份，就自動補在最前面
+                if (it.mode === 'expense' && billMonthPrefix && !updatedContent.includes('月')) {
+                    updatedContent = billMonthPrefix + updatedContent;
+                }
+                return {
+                    ...it,
+                    content: updatedContent,
+                    ...(it.mode === 'reminder' && forceSyncCal ? { syncCalendar: true } : {}),
+                    rawText: text
+                };
+            });
         }
+
     } catch (err) {
         console.log("Gemini 語意解析改用本地備援:", err);
     }
@@ -6791,5 +6814,6 @@ window.addEventListener('DOMContentLoaded', () => {
         </div>
     </div>
 </div>
+
 </body>
 </html>
