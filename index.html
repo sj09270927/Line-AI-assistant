@@ -1781,6 +1781,52 @@ main.card {
     z-index: 2;
     margin: 0 !important;
 }
+/* ✨ 統計分頁左側滑出漢堡選單樣式 */
+.stats-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 1080;
+    display: none;
+}
+.stats-drawer-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 245px;
+    background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+    box-shadow: 4px 0 24px rgba(30, 58, 138, 0.18);
+    z-index: 1090;
+    padding: 22px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+}
+.stats-drawer-panel.open {
+    transform: translateX(0);
+}
+.drawer-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    color: #1e3a8a;
+    font-size: 0.96rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(59, 130, 246, 0.08);
+}
+.drawer-menu-item:active {
+    transform: scale(0.97);
+    background: #dbeafe;
+}
     </style>
 </head>
 <body>
@@ -2035,26 +2081,31 @@ main.card {
     </div> 
     <!-- 分頁 5：記帳統計（支援手動記一筆、點明細編輯刪除、同步雙人日曆與分類管理） -->
     <div id="page-stats" class="page-section" style="display: none;">
-   <!-- 頂部年月選擇列（左側放大鏡搜尋 ＋ 中間年月切換 ＋ 右側雙按鈕） -->
+         <!-- 頂部年月選擇列（左側三條線選單 ＋ 居中年月切換 ＋ 右側記一筆） -->
         <div class="card" style="padding: 10px 14px;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-             <button type="button" id="toggleExpenseSearchBtn" onclick="toggleExpenseSearchBar()" title="關鍵字搜尋支出" style="background: #eff6ff; border: 1.5px solid #93c5fd; color: #2563eb; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.92rem; cursor: pointer; flex-shrink: 0;">
-                    <i class="fa-solid fa-magnifying-glass"></i>
+                <!-- 左上角三條線選單按鈕 -->
+                <button type="button" onclick="openStatsDrawer()" title="開啟統計功能選單" style="background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; cursor: pointer; flex-shrink: 0;">
+                    <i class="fa-solid fa-bars"></i>
                 </button>
-                <div style="display: flex; align-items: center; gap: 5px; flex: 1; justify-content: center;">
+
+                <!-- 居中年月曆切換器 -->
+                <div style="display: flex; align-items: center; gap: 6px; flex: 1; justify-content: center;">
                     <button type="button" onclick="stepStatsMonth(-1)" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; width: 30px; height: 30px; border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0;">◀</button>
-                    <div onclick="toggleStatsMonthPicker()" style="font-size: 1.02rem; font-weight: 900; color: #1e3a8a; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 12px; background: #eff6ff; white-space: nowrap;">
+                    <div onclick="toggleStatsMonthPicker()" style="font-size: 1.05rem; font-weight: 900; color: #1e3a8a; cursor: pointer; display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 12px; background: #eff6ff; white-space: nowrap;">
                         <span id="statsSelectedYmLabel">載入中...</span>
-                        <i class="fa-solid fa-calendar-days" style="color: #2563eb; font-size: 0.88rem;"></i>
+                        <i class="fa-solid fa-calendar-days" style="color: #2563eb; font-size: 0.9rem;"></i>
                     </div>
                     <button type="button" onclick="stepStatsMonth(1)" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; width: 30px; height: 30px; border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0;">▶</button>
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;">
-                    <button type="button" onclick="openExpenseEditModal(-1)" style="background: #2563eb; color: #ffffff; border: none; padding: 5px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">➕ 記一筆</button>
-                    <button type="button" onclick="openCategoryManagerModal()" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 4px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">🏷️ 分類</button>
-                </div>
+
+                <!-- 右上角保留記一筆按鈕 -->
+                <button type="button" onclick="openExpenseEditModal(-1)" style="background: #2563eb; color: #ffffff; border: none; padding: 8px 11px; border-radius: 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;">
+                    ➕ 記一筆
+                </button>
             </div>
-            <!-- 展開式關鍵字搜尋列 -->
+
+            <!-- 展開式關鍵字搜尋列（從側邊選單點擊放大鏡後展開） -->
             <div id="expenseSearchBarWrap" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed #bfdbfe;">
                 <div style="display: flex; gap: 6px; align-items: center;">
                     <input type="text" id="expenseKeywordInput" placeholder="🔍 輸入品項關鍵字（如：雞肉飯、掛號、電費）..." oninput="renderStatsForSelectedMonth()" style="flex: 1; border: 1.5px solid #93c5fd; border-radius: 12px; padding: 7px 11px; font-size: 0.88rem; background: #ffffff; color: #1e3a8a;">
@@ -2074,8 +2125,7 @@ main.card {
                 </div>
                 <div id="statsMonthGrid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;"></div>
             </div>
-      </div>
-
+        </div>
         <!-- 月支出與年支出總計 -->
         <div class="stats-summary-grid">
             <div class="stat-box">
@@ -2151,13 +2201,7 @@ main.card {
                         <span id="selectedZodiacSummary" style="font-size: 0.78rem; background: #fde68a; color: #92400e; padding: 2px 8px; border-radius: 10px; font-weight: 700;">目前避開：龍、豬</span>
                     </div>
                     <i class="fa-solid fa-chevron-right" style="color: #f59e0b;"></i>
-                </div>
-
-                <div onclick="openCategoryManagerModal()" style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px 14px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
-                    <span style="font-weight: 800; color: #1e3a8a;">🏷️ 記帳分類管理（自訂關鍵字）</span>
-                    <i class="fa-solid fa-chevron-right" style="color: #64748b;"></i>
-                </div>
-
+                </div>         
             <button class="action-btn" style="margin-top: 2px;" onclick="forceSyncAll()">
                     <i class="fa-solid fa-cloud-arrow-down"></i> 立即同步雲端試算表資料
                 </button>
@@ -2165,7 +2209,6 @@ main.card {
                 <button type="button" class="action-btn" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); margin-top: 2px;" onclick="hardResetAppCache()">
                     <i class="fa-solid fa-broom"></i> 清除舊快取並強制更新 App
                 </button>
-
             </div>
         </div>
     </div>
@@ -2392,7 +2435,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby9YuN-n1gRBKwUxUxsn_bP7tN9-CjfI4zGNVvGR5Bgv8HoiZKiD3IXHsYLo3lX2j_fbA/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwDCfrVXaRf_DHoTqvVxUlJIIw3qJLa3AwcNFnMuSlIMEjawtrgRWgdqCgw7yewvU4sNg/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -6515,6 +6558,222 @@ window.addEventListener('DOMContentLoaded', () => {
             forceRefreshStatsFromCloud();
         }, 4000);
     }
+// ==================== 📊 統計側邊選單、發票對帳與報表匯出 ====================
+function openStatsDrawer() {
+    document.getElementById('statsDrawerBackdrop').style.display = 'block';
+    setTimeout(() => document.getElementById('statsDrawerPanel').classList.add('open'), 10);
+}
+
+function closeStatsDrawer() {
+    document.getElementById('statsDrawerPanel').classList.remove('open');
+    setTimeout(() => document.getElementById('statsDrawerBackdrop').style.display = 'none', 240);
+}
+
+function handleDrawerAction(action) {
+    closeStatsDrawer();
+    if (action === 'search') {
+        const wrap = document.getElementById('expenseSearchBarWrap');
+        const inp = document.getElementById('expenseKeywordInput');
+        if (wrap) {
+            wrap.style.display = 'block';
+            setTimeout(() => inp && inp.focus(), 100);
+        }
+    } else if (action === 'category') {
+        openCategoryManagerModal();
+    } else if (action === 'invoice') {
+        loadInvoicePrefs();
+        openModal('invoiceSyncModal');
+    } else if (action === 'export') {
+        exportExpenseReport();
+    }
+}
+
+// 1. 支出報表匯出（直接下載當月 Excel/CSV 報表 ＋ 詢問是否開啟雲端試算表）
+function exportExpenseReport() {
+    const ymPrefix = `${statsSelectedYear}-${String(statsSelectedMonth).padStart(2, '0')}`;
+    const monthRecords = allExpenseRecords.filter(r => r.date && r.date.startsWith(ymPrefix));
+
+    if (monthRecords.length === 0) {
+        alert(`${statsSelectedYear}年${statsSelectedMonth}月目前沒有支出紀錄可匯出喔！`);
+        return;
+    }
+
+    // 產生 UTF-8 BOM CSV（Excel 與手機開啟不會亂碼）
+    let csvContent = "\uFEFF日期,支出項目,分類,金額,同步日曆\n";
+    monthRecords.forEach(r => {
+        const safeContent = `"${String(r.content || '').replace(/"/g, '""')}"`;
+        csvContent += `${r.date},${safeContent},${r.category || '其他'},${r.amount},${r.hasGcal ? '是' : '否'}\n`;
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `支出報表_${ymPrefix}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+
+// 2. 財政部發票讀取與智能比對
+let fetchedInvoicesCache = [];
+
+function loadInvoicePrefs() {
+    const chk = document.getElementById('invAutoSyncCheck');
+    if (chk) chk.checked = localStorage.getItem('ai_mof_auto') === 'true';
+}
+
+function saveInvoicePrefs() {
+    const isAuto = document.getElementById('invAutoSyncCheck').checked;
+    localStorage.setItem('ai_mof_auto', isAuto ? 'true' : 'false');
+
+    fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'saveInvoiceConfig', autoSync: isAuto })
+    });
+}
+
+async function fetchMofInvoices() {
+    saveInvoicePrefs();
+
+    const btn = document.getElementById('btnFetchInvoices');
+    const listEl = document.getElementById('invoiceMatchListContainer');
+    btn.innerText = "⏳ 讀取 Gmail 信件中...";
+    btn.disabled = true;
+    listEl.innerHTML = '<p style="text-align:center; color:#2563eb; padding:16px 0;">⏳ 正在掃描 Gmail 財政部明細信並比對現有記帳...</p>';
+
+    const ymPrefix = `${statsSelectedYear}-${String(statsSelectedMonth).padStart(2, '0')}`;
+    try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=fetchInvoices&ym=${ymPrefix}`);
+        const json = await res.json();
+        btn.innerText = "🔄 讀取選定月份發票信";
+        btn.disabled = false;
+
+        if (json.status === 'success' && Array.isArray(json.invoices)) {
+            fetchedInvoicesCache = json.invoices;
+            renderInvoiceMatchList();
+        } else {
+            listEl.innerHTML = `<p style="text-align:center; color:#dc2626; font-size:0.86rem; padding:12px 0;">⚠️ ${escapeHtml(json.message || '尚無符合該月份的財政部通知信')}</p>`;
+        }
+    } catch (e) {
+        btn.innerText = "🔄 讀取選定月份發票信";
+        btn.disabled = false;
+        listEl.innerHTML = '<p style="text-align:center; color:#dc2626; font-size:0.86rem; padding:12px 0;">❌ 連線失敗，請稍後再試</p>';
+    }
+}
+
+function renderInvoiceMatchList() {
+    const listEl = document.getElementById('invoiceMatchListContainer');
+    if (fetchedInvoicesCache.length === 0) {
+        listEl.innerHTML = '<p style="text-align:center; color:#64748b; padding:14px 0;">本月尚無歸戶發票資料</p>';
+        return;
+    }
+
+    let html = '';
+    fetchedInvoicesCache.forEach((inv, idx) => {
+        // 自動比對：金額相同，且日期差距 <= 3 天
+        const invTime = new Date(inv.date + 'T00:00:00').getTime();
+        const matchedIdx = allExpenseRecords.findIndex(rec => {
+            if (Number(rec.amount) !== Number(inv.amount)) return false;
+            const recTime = new Date(rec.date + 'T00:00:00').getTime();
+            return Math.abs(invTime - recTime) <= 3 * 86400000;
+        });
+
+        const isMatched = matchedIdx >= 0;
+        const matchedRec = isMatched ? allExpenseRecords[matchedIdx] : null;
+
+        // 建立當月現有紀錄下拉選單（供手動改配）
+        let selectOptions = `<option value="-1">-- 選擇現有支出手動匹配 --</option>`;
+        allExpenseRecords.forEach((r, rIdx) => {
+            if (r.date && r.date.startsWith(inv.date.slice(0, 7))) {
+                const sel = (rIdx === matchedIdx) ? 'selected' : '';
+                selectOptions += `<option value="${rIdx}" ${sel}>${r.date.slice(5)} ${escapeHtml(r.content)} ($${r.amount})</option>`;
+            }
+        });
+
+        html += `
+        <div style="background:${isMatched ? '#f0fdf4' : '#fffbeb'}; border:1.5px solid ${isMatched ? '#86efac' : '#fde68a'}; border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:0.82rem; font-weight:800; color:#475569;">${inv.date} ・ ${escapeHtml(inv.invNum || '雲端發票')}</span>
+                <strong style="font-size:1.05rem; color:#1d4ed8;">$${Number(inv.amount).toLocaleString()}</strong>
+            </div>
+            <div style="font-size:0.9rem; font-weight:700; color:#1e293b;">🏪 ${escapeHtml(inv.sellerName || '店家')}（${escapeHtml(inv.itemsSummary || '消費明細')}）</div>
+            
+            <div style="display:flex; gap:6px; align-items:center; margin-top:2px;">
+                <select id="invMatchSel_${idx}" style="flex:1; border:1px solid #cbd5e1; border-radius:8px; padding:5px 6px; font-size:0.8rem; background:#ffffff;">
+                    ${selectOptions}
+                </select>
+                <button type="button" onclick="confirmInvoiceAction(${idx})" style="background:${isMatched ? '#16a34a' : '#2563eb'}; color:#ffffff; border:none; padding:6px 10px; border-radius:8px; font-size:0.8rem; font-weight:800; cursor:pointer; white-space:nowrap;">
+                    ${isMatched ? '✅ 更新匹配' : '➕ 新增/匹配'}
+                </button>
+            </div>
+        </div>`;
+    });
+    listEl.innerHTML = html;
+}
+
+function confirmInvoiceAction(invIdx) {
+    const inv = fetchedInvoicesCache[invIdx];
+    const selVal = parseInt(document.getElementById(`invMatchSel_${invIdx}`).value, 10);
+
+    if (selVal >= 0 && allExpenseRecords[selVal]) {
+        // 合併至現有記帳（補上發票號碼與品項明細，不重複扣款）
+        const target = allExpenseRecords[selVal];
+        const mergedContent = `${target.content} [發票:${inv.invNum}]`;
+        allExpenseRecords[selVal].content = mergedContent;
+        localStorage.setItem('ai_expense_records_v1', JSON.stringify(allExpenseRecords));
+        renderStatsForSelectedMonth();
+
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mode: 'updateExpense',
+                rowNum: target.rowNum,
+                date: target.date,
+                content: mergedContent,
+                amount: target.amount,
+                category: target.category,
+                syncCalendar: target.hasGcal
+            })
+        });
+        alert(`✅ 已將發票 ${inv.invNum} 匹配至「${target.content}」！`);
+    } else {
+        // 轉為一筆全新支出
+        const newContent = `${inv.sellerName || '發票消費'} - ${inv.itemsSummary || inv.invNum}`;
+        allExpenseRecords.unshift({
+            rowNum: "",
+            date: inv.date,
+            content: newContent,
+            amount: Number(inv.amount),
+            category: '',
+            hasGcal: false,
+            source: 'sheet'
+        });
+        localStorage.setItem('ai_expense_records_v1', JSON.stringify(allExpenseRecords));
+        renderStatsForSelectedMonth();
+
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mode: 'addExpense',
+                date: inv.date,
+                content: newContent,
+                amount: Number(inv.amount),
+                category: '',
+                syncCalendar: false
+            })
+        });
+        alert(`✅ 已將發票新增為支出：「${newContent} ($${inv.amount})」`);
+    }
+    renderInvoiceMatchList();
+}
 
 </script>
 
@@ -6879,6 +7138,60 @@ window.addEventListener('DOMContentLoaded', () => {
         </div>
     </div>
 </div>
+<!-- 左側滑出長條選單（統計分頁專屬） -->
+<div class="stats-drawer-backdrop" id="statsDrawerBackdrop" onclick="closeStatsDrawer()"></div>
+<div class="stats-drawer-panel" id="statsDrawerPanel">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1.5px solid #dbeafe;">
+        <span style="font-size: 1.08rem; font-weight: 900; color: #1e3a8a;">📊 記帳工具選單</span>
+        <button type="button" onclick="closeStatsDrawer()" style="background: #eff6ff; border: none; width: 30px; height: 30px; border-radius: 50%; color: #2563eb; font-weight: 900; cursor: pointer;">✕</button>
+    </div>
 
+    <div class="drawer-menu-item" onclick="handleDrawerAction('search')">
+        <i class="fa-solid fa-magnifying-glass" style="color: #2563eb; width: 20px;"></i>
+        <span>關鍵字搜尋</span>
+    </div>
+    <div class="drawer-menu-item" onclick="handleDrawerAction('category')">
+        <i class="fa-solid fa-tags" style="color: #8b5cf6; width: 20px;"></i>
+        <span>分類管理</span>
+    </div>
+    <div class="drawer-menu-item" onclick="handleDrawerAction('invoice')">
+        <i class="fa-solid fa-receipt" style="color: #f59e0b; width: 20px;"></i>
+        <span>發票記帳與對帳</span>
+    </div>
+    <div class="drawer-menu-item" onclick="handleDrawerAction('export')">
+        <i class="fa-solid fa-file-excel" style="color: #10b981; width: 20px;"></i>
+        <span>支出報表（匯出）</span>
+    </div>
+</div>
+        <!-- 彈出視窗 15：財政部電子發票歸戶讀取與對帳 -->
+<div class="modal-backdrop" id="invoiceSyncModal" style="z-index: 1120;" onclick="closeModal('invoiceSyncModal')">
+    <div class="modal-card" style="max-height: 86vh;" onclick="event.stopPropagation()">
+        <div class="modal-title">
+            <span>🧾 財政部發票歸戶對帳</span>
+            <button class="modal-close" onclick="closeModal('invoiceSyncModal')">✕</button>
+        </div>
+
+        <!-- Gmail 發票通知信讀取與對帳設定 -->
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <label style="font-size: 0.84rem; font-weight: 800; color: #1e3a8a; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <input type="checkbox" id="invAutoSyncCheck" onchange="saveInvoicePrefs()" style="width: 17px; height: 17px; accent-color: #2563eb;">
+                    <span>每月自動比對並補記</span>
+                </label>
+                <button type="button" id="btnFetchInvoices" onclick="fetchMofInvoices()" style="background: #f59e0b; color: #ffffff; border: none; padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 800; cursor: pointer;">
+                    🔄 讀取選定月份發票信
+                </button>
+            </div>
+            <div style="font-size: 0.76rem; color: #64748b; line-height: 1.45;">
+                💡 財政部於<strong>次月初</strong>寄出上月明細信至 Gmail。系統會自動比對「<strong>同金額＋前後3天</strong>」的現有紀錄，避免重複記帳。
+            </div>
+        </div>
+
+        <!-- 發票對帳列表 -->
+        <div id="invoiceMatchListContainer" style="display: flex; flex-direction: column; gap: 9px; max-height: 46vh; overflow-y: auto; padding-right: 4px;">
+            <p style="text-align: center; color: #94a3b8; font-size: 0.88rem; padding: 16px 0;">點擊「讀取選定月份發票信」即可從 Gmail 載入對帳明細</p>
+        </div>
+    </div>
+</div>
 </body>
 </html>
