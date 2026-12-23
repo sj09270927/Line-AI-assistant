@@ -2110,12 +2110,12 @@ main.card {
                 <div style="display: flex; gap: 6px; align-items: center;">
                     <input type="text" id="expenseKeywordInput" placeholder="🔍 輸入品項關鍵字（如：雞肉飯、掛號、電費）..." oninput="renderStatsForSelectedMonth()" style="flex: 1; border: 1.5px solid #93c5fd; border-radius: 12px; padding: 7px 11px; font-size: 0.88rem; background: #ffffff; color: #1e3a8a;">
                     <button type="button" onclick="clearExpenseFilters()" style="background: #e2e8f0; border: none; color: #475569; padding: 7px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap;">清除</button>
+                    <button type="button" onclick="closeExpenseSearchBar()" title="關閉搜尋列" style="background: #fee2e2; border: none; color: #dc2626; width: 32px; height: 32px; border-radius: 12px; font-size: 0.9rem; font-weight: 900; cursor: pointer; flex-shrink: 0;">✕</button>
                 </div>
                 <div style="font-size: 0.74rem; color: #2563eb; margin-top: 4px;">
                     💡 提示：輸入關鍵字時會自動搜尋<strong>所有歷史月份</strong>符合的支出明細
                 </div>
             </div>
-
             <!-- 展開式年月網格面板 -->
             <div id="statsMonthPickerPanel" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed #bfdbfe;">
                 <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 10px;">
@@ -6568,7 +6568,11 @@ function closeStatsDrawer() {
     document.getElementById('statsDrawerPanel').classList.remove('open');
     setTimeout(() => document.getElementById('statsDrawerBackdrop').style.display = 'none', 240);
 }
-
+function closeExpenseSearchBar() {
+    clearExpenseFilters();
+    const wrap = document.getElementById('expenseSearchBarWrap');
+    if (wrap) wrap.style.display = 'none';
+}
 function handleDrawerAction(action) {
     closeStatsDrawer();
     if (action === 'search') {
