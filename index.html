@@ -2382,7 +2382,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwTzuos6uaFW3Yrj1vV8Gt56Ewxc3CF-sGBHK17M5QF7GZ1b7cjPmOWSEv5OAZk448RHQ/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwJdCaCu2PcXj48ZRIG8uO96WTCJemZaetqcEZW9ULdc-tczV2NQG1CV-jt5N62cZFccA/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -4019,7 +4019,7 @@ result += digits.slice(n, n + 1).shift() + unit;
 }
 return result;
 }
-// 本地複合指令備援拆解器（支援無逗號連講、記帳與提醒分離、掛號寫入日曆與自動跨年）
+// 本地複合指令備援拆解器（支援雙日期預約、無逗號連講、記帳與提醒分離、掛號寫入日曆與自動跨年）
 function localFallbackParse(text) {
     const items = [];
     const normalizedText = text.replace(/(\d+\s*(?:元|塊|塊錢))(?!\s*[，,])/g, '$1，');
@@ -4028,6 +4028,7 @@ function localFallbackParse(text) {
 
     segments.forEach(seg => {
         const hasExplicitScheduleCmd = /寫入日曆|記入日曆|加入日曆|排入日曆|寫入日程|記入日程|加入日程|排入日程|請記錄|幫我記錄/.test(seg);
+        const wantOnTimeNotify = /準時推播|當天推播|準時提醒/.test(seg);
         const hasExpense = /花|買|元|塊|付|費|錢|午餐|早餐|晚餐|飲料|咖啡|便當/.test(seg);
         const amountMatch = seg.match(/(\d+)\s*(?:元|塊|塊錢)?/);
         const timeMatch = seg.match(/(\d+)[點時](\d+|半)?/);
@@ -4038,10 +4039,9 @@ function localFallbackParse(text) {
      
         const isPureExpense = !hasExplicitScheduleCmd && hasExpense && amountMatch && (!hasRem || /元|塊/.test(seg));
 
-          if (isPureExpense) {
+        if (isPureExpense) {
             const amount = amountMatch[1];
             const billMonthMatch = seg.match(/((?:\d{1,2}|[一二三四五六七八九十]{1,2})月份?)/);
-            // ⬇️ 直接保留原樣（例如 "12月"），不再自動補「份」字
             const billMonthPrefix = billMonthMatch ? billMonthMatch[1] : '';
 
             let cleanItem = seg
@@ -4054,9 +4054,44 @@ function localFallbackParse(text) {
 
             const content = billMonthPrefix + cleanItem;
             items.push({ mode: 'expense', content, amount, rawText: text });
-         } else if (hasRem || timeMatch || hasRelDate) {
-              const now = new Date();
+        } else if (hasRem || timeMatch || hasRelDate) {
+            const now = new Date();
             let dateStr = getTodayDateString();
+
+            // 檢查是否為「A日期 + 時間 + 預約 + B日期 + 事項」雙日期預約句型
+            const dualBookingMatch = seg.match(/(\d{1,2})月(\d{1,2})[號日]?\s*(?:早上|上午|中午|下午|晚上|晚間)?\s*(\d{1,2})[點時](\d+|半)?分?整?\s*(?:請提醒我|提醒我)?\s*(預約.+)$/);
+
+            if (dualBookingMatch) {
+                const m = parseInt(dualBookingMatch[1], 10);
+                const d = parseInt(dualBookingMatch[2], 10);
+                let y = now.getFullYear();
+                const targetCheck = new Date(y, m - 1, d);
+                const todayCheck = new Date(y, now.getMonth(), now.getDate());
+                if (targetCheck < todayCheck) y += 1;
+                dateStr = y + "-" + String(m).padStart(2, '0') + "-" + String(d).padStart(2, '0');
+
+                let h = parseInt(dualBookingMatch[3], 10);
+                const minPart = dualBookingMatch[4] ? (dualBookingMatch[4] === "半" ? "30" : dualBookingMatch[4].padStart(2, '0')) : "00";
+                const beforeReserve = seg.split('預約')[0];
+                if (/下午|晚上|晚間/.test(beforeReserve) && h < 12) h += 12;
+                const timeStr = String(h).padStart(2, '0') + ":" + minPart;
+
+                const cleanTitle = dualBookingMatch[5]
+                    .replace(/請寫入日曆|寫入日曆|請記入日曆|記入日曆|請加入日曆|加入日曆|請排入日曆|排入日曆|請寫入日程|寫入日程|請記入日程|記入日程|請加入日程|加入日程|請排入日程|排入日程|及準時推播|準時推播|當天推播|準時提醒/g, "")
+                    .replace(/[，,、\s]+$/g, "")
+                    .trim();
+
+                items.push({
+                    mode: 'reminder',
+                    content: cleanTitle,
+                    date: dateStr,
+                    time: timeStr,
+                    syncCalendar: true,
+                    ...(wantOnTimeNotify ? { notifyTiming: '當天準時' } : {}),
+                    rawText: text
+                });
+                return;
+            }
 
             if (mdMatch) {
                 const m = parseInt(mdMatch[1], 10);
@@ -4093,7 +4128,7 @@ function localFallbackParse(text) {
             const isMedicalEvent = /掛號|看診|門診|檢查|抽血|驗尿|X光|心電圖|超音波|斷層|內視鏡|胃鏡|大腸鏡|第\d+診|第\d+號/.test(seg);
 
             let cleanTitle = seg
-                .replace(/請寫入日曆|寫入日曆|請記入日曆|記入日曆|請加入日曆|加入日曆|請排入日曆|排入日曆|請寫入日程|寫入日程|請記入日程|記入日程|請加入日程|加入日程|請排入日程|排入日程|請幫我記錄|幫我記錄|請記錄/g, "")
+                .replace(/請寫入日曆|寫入日曆|請記入日曆|記入日曆|請加入日曆|加入日曆|請排入日曆|排入日曆|請寫入日程|寫入日程|請記入日程|記入日程|請加入日程|加入日程|請排入日程|排入日程|請幫我記錄|幫我記錄|請記錄|及準時推播|準時推播|當天推播|準時提醒/g, "")
                 .replace(/請提醒我|請提醒|提醒我|提醒|今天|今日|明天|明日|後天|記得|幫我記|通知我/g, "")
                 .replace(/(\d+)[點時](\d+|半)?分?整?/g, "");
             if (mdMatch) {
@@ -4109,7 +4144,15 @@ function localFallbackParse(text) {
             }
             cleanTitle = cleanTitle.replace(/^[，,、\s]+|[，,、\s]+$/g, "").trim() || seg;
 
-            items.push({ mode: 'reminder', content: cleanTitle, date: dateStr, time: timeStr, syncCalendar: true, rawText: text });
+            items.push({
+                mode: 'reminder',
+                content: cleanTitle,
+                date: dateStr,
+                time: timeStr,
+                syncCalendar: true,
+                ...(wantOnTimeNotify ? { notifyTiming: '當天準時' } : {}),
+                rawText: text
+            });
         } else if (hasGrat) {
             items.push({ mode: 'gratitude', content: seg, rawText: text });
         } else if (items.length > 0 && items[items.length - 1].mode === 'reminder') {
@@ -4119,7 +4162,6 @@ function localFallbackParse(text) {
     return items;
 }
 
-
 async function parseCommand(rawText) {
     const text = normalizeVoiceText(rawText);
     if (text !== rawText) {
@@ -4128,32 +4170,28 @@ async function parseCommand(rawText) {
     statusText.innerText = "AI 正在分析語意...";
     resultText.classList.remove('almanac-scroll');
 
+    // 1. 優先判斷農民曆與節日查詢（包含聖誕節、元旦、兒童節、端午、中秋、元宵等所有中西節日）
+    const hasAlmanacKeyword = /農民曆|農曆|黃曆|陰曆|適合|不適合|吉日|吉時|好日子|禁忌|忌諱|節氣|沖煞|幾月幾號|幾月幾日|何月何日|哪一天|哪天|初幾|聖誕|耶誕|聖誕夜|平安夜|元旦|跨年|二二八|228|婦女節|兒童節|勞動節|母親節|父親節|教師節|國慶|雙十|光復節|行憲紀念日|萬聖節|感恩節|情人節|千秋|得道|成道|出家|佛誕|浴佛|媽祖|觀音|觀世音|土地公|福德正神|關公|關聖帝君|地藏|彌勒|阿彌陀佛|藥師佛|釋迦|文殊|普賢|準提|玄天上帝|帝爺公|保生大帝|大道公|三太子|哪吒|城隍|月老|財神|文昌|玉皇|天公|王母|瑤池金母|註生娘娘|除夕|春節|過年|元宵|端午|中秋|重陽|七夕|中元|臘八|尾牙|立春|雨水|驚蟄|春分|清明|穀雨|立夏|小滿|芒種|夏至|小暑|大暑|立秋|處暑|白露|秋分|寒露|霜降|立冬|小雪|大雪|冬至|小寒|大寒/.test(text);
 
-    // 1. 優先判斷農民曆查詢
-    const hasAlmanacKeyword = /農民曆|農曆|黃曆|陰曆|適合|不適合|吉日|吉時|好日子|禁忌|忌諱|節氣|沖煞|幾月幾號|幾月幾日|何月何日|初幾|聖誕|千秋|得道|成道|出家|佛誕|浴佛|媽祖|觀音|觀世音|土地公|福德正神|關公|關聖帝君|地藏|彌勒|阿彌陀佛|藥師佛|釋迦|文殊|普賢|準提|玄天上帝|帝爺公|保生大帝|大道公|三太子|哪吒|城隍|月老|財神|文昌|玉皇|天公|王母|瑤池金母|註生娘娘|除夕|春節|過年|元宵|端午|中秋|重陽|七夕|中元|臘八|尾牙|立春|雨水|驚蟄|春分|清明|穀雨|立夏|小滿|芒種|夏至|小暑|大暑|立秋|處暑|白露|秋分|寒露|霜降|立冬|小雪|大雪|冬至|小寒|大寒/.test(text);
-
-    const isLogExpenseOrNote = /花|買|元|塊|提醒|叫我|通知|記帳|日記/.test(text);
+    const isLogExpenseOrNote = /花|買|元|塊|提醒|叫我|通知|記帳|日記|寫入日曆|排入日程/.test(text);
     if (hasAlmanacKeyword && !isLogExpenseOrNote) {
         handleAlmanacQuery(text);
         return;
     }
 
-    // 2. 優先呼叫後端 Gemini 2.5 Flash 智慧拆解，若雲端未回傳則自動啟用本地複合解析備援
+    // 2. 優先呼叫後端 Gemini 智慧拆解，若雲端未回傳則自動啟用本地複合解析備援
     statusText.innerText = "🧠 Gemini AI 正在理解您的指令...";
     let items = [];
     try {
         const res = await fetch(`${GAS_WEB_APP_URL}?action=parseVoice&text=${encodeURIComponent(text)}`);
         const resJson = await res.json();   
-          if (resJson && resJson.status === 'success' && Array.isArray(resJson.items) && resJson.items.length > 0) {
-            const forceSyncCal = /日曆|日程|記錄|掛號|檢查/.test(text);
-            // 檢查原句中是否帶有「幾月(份) + 費/帳單/稅/租/保險」等週期性帳單字眼
+        if (resJson && resJson.status === 'success' && Array.isArray(resJson.items) && resJson.items.length > 0) {
+            const forceSyncCal = /日曆|日程|記錄|掛號|檢查|預約/.test(text);
             const billMonthMatch = text.match(/((?:\d{1,2}|[一二三四五六七八九十]{1,2})月份?)(?=\s*[^\d\s]*(?:費|帳單|稅|房租|管理費|保險))/);
-            // ⬇️ 直接保留原樣，不再自動補「份」字
             const billMonthPrefix = billMonthMatch ? billMonthMatch[1] : '';
 
             items = resJson.items.map(it => {
                 let updatedContent = it.content;
-                // 如果是記帳項目，且原句有提到帳單月份，但 AI 回傳的品項漏掉了月份，就自動補在最前面
                 if (it.mode === 'expense' && billMonthPrefix && !updatedContent.includes('月')) {
                     updatedContent = billMonthPrefix + updatedContent;
                 }
@@ -4165,7 +4203,6 @@ async function parseCommand(rawText) {
                 };
             });
         }
-
     } catch (err) {
         console.log("Gemini 語意解析改用本地備援:", err);
     }
@@ -4200,10 +4237,10 @@ async function parseCommand(rawText) {
                 let mSpoken = mNum === 0 ? "整" : (mNum === 30 ? "半" : mNum + "分");
                 const spokenTime = period + h12 + "點" + mSpoken;
                 return `提醒「${yearPrefix}${monthNum}月${dayNum}日 ${spokenTime} ${item.content}」`;
-
             }
         });
-                let conflictWarning = "";
+
+        let conflictWarning = "";
         items.forEach(item => {
             if (item.mode === 'reminder' && item.date) {
                 const tParts = (item.time || '08:00').split(':');
@@ -4239,7 +4276,6 @@ async function parseCommand(rawText) {
     speak("抱歉，我沒有聽懂，請加上時間、金額或感恩心情再說一次。");
     voiceHint.innerText = "請點擊麥克風重新開始";
 }
-
 
 function handleConfirmation(text) {
 resultText.innerText = "您的確認回答：" + text;
@@ -5049,7 +5085,6 @@ async function sendToGas(dataOrList) {
         userVoiceTips = userVoiceTips.filter(it => (it.label || '').trim() !== target);
         syncVoiceTipsToCloud();
     }
-
     function openMemoGroupDetailModal(groupIdx) {
         activeMemoGroupTitle = getUniqueMemoGroupNames()[groupIdx] || "";
         const titleSpan = document.querySelector('#voiceTipsModal .modal-title span');
@@ -5058,7 +5093,6 @@ async function sendToGas(dataOrList) {
         renderVoiceTipsList();
         openModal('voiceTipsModal');
     }
-
     function renderVoiceTipsList() {
         const container = document.getElementById('voiceTipsScrollList');
         if (!container) return;
@@ -5336,7 +5370,6 @@ async function sendToGas(dataOrList) {
                 monthKeys.push({ y, m });
             }
         });
-
         const firstLuckyKey = luckyDates[0].key;
         let calHtml = '';
 
@@ -5396,7 +5429,6 @@ async function sendToGas(dataOrList) {
             speak(speechMsg);
         }
     }
-
     // 依指定年、月掃描該月吉日（支援快捷鍵與左右滑動切換前／次月）
     function scanQuickLuckyMonth(label, terms, targetYear, targetMonth, skipSpeak) {
         if (typeof Solar === 'undefined') return;
@@ -5475,7 +5507,6 @@ function stepAlmanacView(step) {
         renderAlmanacDayDetails(nextDay);
     }
 }
-
 // 綁定農民曆卡片左右滑動手勢（往左滑＝次日/次月，往右滑＝前日/上月）
 window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
     const modalEl = document.getElementById('almanacModal');
@@ -5501,8 +5532,6 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
         }
     }, { passive: true });
 });
-
-
     function speakTodayAlmanac() {
         if (typeof Solar === 'undefined') {
             statusText.innerText = "⚠️ 農民曆資料載入中，請稍候再試";
@@ -5527,7 +5556,6 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
 
         speak(replyMsg);
     }
-
     // ✨ 快速按鈕觸發入口
     function runQuickCommand(cmdText) {
         resultText.innerText = "👆 快速查詢：" + cmdText;
@@ -5581,7 +5609,6 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
         renderZodiacSelectorUI();
         initLunarWidget(); // 即時更新首頁雙曆小方卡狀態
     }
-
     function getClashedAvoidZodiac(lunar) {
         if (!avoidZodiacList || avoidZodiacList.length === 0) return null;
         const chongDesc = toTraditionalAlmanac(lunar.getDayChongDesc() || '');
@@ -5590,7 +5617,6 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
         }
         return null;
     }
-
     function isAvoidZodiacClash(lunar) {
         return getClashedAvoidZodiac(lunar) !== null;
     }
@@ -5697,8 +5723,7 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
         }
         return null;
     }
-
-      // ✨ 農民曆智慧總控台（分流：1.指定單一或多個農曆/國曆月份找吉日 / 2.最近X個月找吉日 / 3.指定某天適合嗎 / 4.今日農民曆）
+     // ✨ 農民曆智慧總控台（分流：1.指定單一或多個農曆/國曆月份找吉日 / 2.最近X個月找吉日 / 3.指定某天適合嗎 / 4.今日農民曆）
     function handleAlmanacQuery(text) {
         if (typeof Solar === 'undefined') {
             statusText.innerText = "⚠️ 農民曆資料載入中，請稍候再試";
@@ -5767,12 +5792,28 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
             { pattern: /清水祖師|祖師公/, name: '清水祖師聖誕（農曆正月初六）', m: 1, d: 6 },
             { pattern: /灶神|司命真君|送神/, name: '司命灶君聖誕（農曆八月初三）', m: 8, d: 3 }
         ];
-        const matchedFestival = lunarFestivalMap.find(f => f.pattern.test(text));
+                const matchedFestival = lunarFestivalMap.find(f => f.pattern.test(text));
+        // === 國曆固定節日對照表（聖誕節、元旦、兒童節、國慶日等） ===
+        const solarFestivalMap = [
+            { pattern: /元旦|跨年|開國紀念日/, name: '元旦（國曆1月1日）', m: 1, d: 1 },
+            { pattern: /西洋情人節|情人節/, name: '西洋情人節（國曆2月14日）', m: 2, d: 14 },
+            { pattern: /二二八|228|和平紀念日/, name: '和平紀念日（國曆2月28日）', m: 2, d: 28 },
+            { pattern: /婦女節/, name: '婦女節（國曆3月8日）', m: 3, d: 8 },
+            { pattern: /兒童節/, name: '兒童節（國曆4月4日）', m: 4, d: 4 },
+            { pattern: /勞動節|五一/, name: '勞動節（國曆5月1日）', m: 5, d: 1 },
+            { pattern: /父親節|八八節/, name: '父親節（國曆8月8日）', m: 8, d: 8 },
+            { pattern: /教師節|孔子誕辰/, name: '教師節（國曆9月28日）', m: 9, d: 28 },
+            { pattern: /國慶|雙十/, name: '國慶日（國曆10月10日）', m: 10, d: 10 },
+            { pattern: /萬聖節/, name: '萬聖節（國曆10月31日）', m: 10, d: 31 },
+            { pattern: /平安夜|聖誕夜/, name: '平安夜（國曆12月24日）', m: 12, d: 24 },
+            { pattern: /聖誕|耶誕/, name: '聖誕節／耶誕節（國曆12月25日）', m: 12, d: 25 }
+        ];
+        const matchedSolarFestival = solarFestivalMap.find(f => f.pattern.test(text));
 
         // 匹配任意「農曆 X 月 X 日/初X」（例如：明年農曆三月十五、農曆八月初三）
         const customLunarMatch = text.match(/(?:農曆|陰曆)\s*(正|十一|十二|冬|臘|1[0-2]|[1-9]|一|二|三|四|五|六|七|八|九|十)月\s*(初[一二三四五六七八九十]|十[一二三四五六七八九]?|廿[一二三四五六七八九]?|二十[一二三四五六七八九]?|三十|30|[12]?\d)[號日]?/);
 
-        if (!actionInfo && (matchedJieQi || matchedFestival || customLunarMatch)) {
+        if (!actionInfo && (matchedJieQi || matchedFestival || matchedSolarFestival || customLunarMatch)) {
             const now = new Date();
             let targetYear = now.getFullYear();
 
@@ -5797,7 +5838,7 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
             let foundSolar = null;
             let eventLabel = "";
 
-        if (matchedJieQi) {
+            if (matchedJieQi) {
                 eventLabel = `${targetYear}年節氣「${matchedJieQi}」`;
                 const startOfYear = new Date(targetYear, 0, 1);
                 const endOfYear = new Date(targetYear, 11, 31);
@@ -5809,8 +5850,10 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
                         break;
                     }
                 }
+            } else if (matchedSolarFestival) {
+                eventLabel = `${targetYear}年${matchedSolarFestival.name}`;
+                foundSolar = Solar.fromYmd(targetYear, matchedSolarFestival.m, matchedSolarFestival.d);
             } else if (matchedFestival) {
-
                 eventLabel = `${targetYear}年${matchedFestival.name}`;
                 if (matchedFestival.isEve) {
                     const cnySolar = Lunar.fromYmd(targetYear, 1, 1).getSolar();
@@ -5847,7 +5890,6 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
                 return;
             }
         }
-     
         // 支援抓取「農曆11月及12月」、「農曆11、12月」或單一「農曆12月」
         let targetLunarMonths = [];
         let lunarMonthTokens = [];
@@ -5871,10 +5913,8 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
                 });
             }
         }
-
         const solarMonthOnlyMatch = !text.match(/\d+\s*[號日]/) && targetLunarMonths.length === 0 && text.match(/(?:國曆|陽曆)?\s*(1[0-2]|[1-9])\s*月份?/);
         const isRangeSearch = /最近|未來|內|吉日|好日子|哪幾天|什麼時候適合|日子|月份/.test(text) || targetLunarMonths.length > 0 || solarMonthOnlyMatch;
-
          // 情況 1：查詢「農曆 X 月份」或「最近 X 個月內」適合 XX 的吉日 → 自動彈出月曆視窗
         if ((isRangeSearch || targetLunarMonths.length > 0 || solarMonthOnlyMatch) && actionInfo) {
             const now = new Date();
@@ -5897,8 +5937,7 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
                     luckyDates.push({ date: d, solar, lunar, key });
                 }
             };
-
-                        if (targetLunarMonths.length > 0) {
+                if (targetLunarMonths.length > 0) {
                 rangeLabel = `農曆 ${lunarMonthTokens.join('、')}`;
                 const askNextYear = /明年|下一年/.test(text);
                 const todayLunarYear = Solar.fromDate(now).getLunar().getYear();
@@ -5998,7 +6037,6 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
 // 情況 3：預設查詢「今日農民曆」
 speakTodayAlmanac();
 }
-
 window.addEventListener('DOMContentLoaded', () => {
     loadAvoidZodiacPrefs();
     initLunarWidget();
@@ -6106,7 +6144,6 @@ window.addEventListener('DOMContentLoaded', () => {
             overlay.style.background = "rgba(255, 253, 245, 0.88)";
         }
     }
-
     function openGratitudeBgModal() {
         const curBg = currentSoulData.gratitudeImage || localStorage.getItem('ai_gratitude_bg_v1') || "";
         pendingGratitudeBgBase64 = curBg;
@@ -6120,7 +6157,6 @@ window.addEventListener('DOMContentLoaded', () => {
         document.getElementById('gratitudeBgFileInput').value = "";
         document.getElementById('gratitudeBgStatusText').innerText = "已清除圖片（按下儲存後將同步清除）";
     }
-
     async function handleGratitudeBgSelect(event) {
         let file = event.target.files[0];
         if (!file) return;
@@ -6195,7 +6231,6 @@ window.addEventListener('DOMContentLoaded', () => {
             closeModal('gratitudeBgModal');
         });
     }
-
     // 擴充 renderSoulUI，載入時自動套用雲端或本機的感恩背景圖
     const _origRenderSoulUI = renderSoulUI;
     renderSoulUI = function() {
@@ -6226,7 +6261,6 @@ window.addEventListener('DOMContentLoaded', () => {
                 _origApplyChantPreset();
             }
         }
-
         try {
             const response = await fetch(`${GAS_WEB_APP_URL}?action=getChantPresets`);
             const resJson = await response.json();
@@ -6271,7 +6305,6 @@ window.addEventListener('DOMContentLoaded', () => {
         });
         sel.innerHTML = html;
     }
-
     function autoPreviewExpenseCategory() {
         const contentVal = document.getElementById('editExpenseContentInput').value.trim();
         const sel = document.getElementById('editExpenseCategorySelect');
@@ -6306,7 +6339,6 @@ window.addEventListener('DOMContentLoaded', () => {
             const expSel = document.getElementById('editExpenseCategorySelect');
             if (expSel) populateExpenseCategoryDropdown(expSel.value || (isEdit ? item.category : ""));
         });
-
     }
     let isExpenseSyncing = false;
 
@@ -6324,7 +6356,6 @@ window.addEventListener('DOMContentLoaded', () => {
             alert("請填寫品項名稱與正確金額（大於 0）喔！");
             return;
         }
-
    function localAutoCategorize(itemName) {
             const name = String(itemName || '').toLowerCase();
             for (let i = 0; i < userCategories.length; i++) {
@@ -6335,12 +6366,9 @@ window.addEventListener('DOMContentLoaded', () => {
             }
             return '其他';
         }
-
         isExpenseSyncing = true;
         const isEdit = Boolean(origItem);
         const displayCat = catVal || localAutoCategorize(contentVal);
-
-
         if (isEdit) {
             allExpenseRecords[globalIdx] = {
                 ...allExpenseRecords[globalIdx],
@@ -6450,7 +6478,6 @@ window.addEventListener('DOMContentLoaded', () => {
             forceRefreshStatsFromCloud();
         }, 4000);
     }
-
 </script>
 
 <!-- ✨ 全螢幕高清願景板與 369 沉浸練習視窗 -->
@@ -6532,7 +6559,6 @@ window.addEventListener('DOMContentLoaded', () => {
                 <button class="modal-close" onclick="closeModal('almanacModal')">✕</button>
             </div>
         </div>
-
         <!-- 1️⃣ 最上方：三大快捷吉日查詢按鈕 -->
         <div>
             <div class="quick-cmd-bar">
@@ -6565,7 +6591,6 @@ window.addEventListener('DOMContentLoaded', () => {
                 <div id="almanacLunarFull" style="color: #92400e; font-size: 1.08rem;">農曆：載入中...</div>
                 <div id="almanacJieQiBox" style="font-size: 0.9rem; color: #2563eb; font-weight: 700;"></div>
             </div>
-
             <!-- 分界線兩側配置向左／向右切換箭頭 -->
             <div style="display: flex; align-items: center; gap: 10px; margin: -2px 0;">
                 <button type="button" onclick="stepAlmanacView(1)" title="次日／次月" style="background: #fde68a; border: 1.5px solid #f59e0b; color: #92400e; width: 34px; height: 28px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 900; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.18);">
@@ -6625,7 +6650,6 @@ window.addEventListener('DOMContentLoaded', () => {
                 ➕ 新增提示
             </button>
         </div>
-
         <!-- 內嵌新增 / 修改表單（預設隱藏，點擊新增或編輯時展開） -->
         <div id="voiceTipEditorBox" style="display: none; background: #f8fafc; border: 1.5px solid #93c5fd; border-radius: 14px; padding: 12px; flex-direction: column; gap: 8px;">
             <input type="hidden" id="editVoiceTipIndex" value="-1">
@@ -6642,11 +6666,9 @@ window.addEventListener('DOMContentLoaded', () => {
         <div id="voiceTipsScrollList" style="max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 4px;">
             <p style="text-align: center; color: #64748b; font-size: 0.9rem; padding: 12px 0;">正在同步雲端提示文字...</p>
         </div>
-
         <button type="button" class="action-btn" onclick="closeModal('voiceTipsModal')">完成關閉 👍</button>
     </div>
 </div>
-
 <!-- 彈出視窗 8：農民曆避沖生肖設定 -->
 <div class="modal-backdrop" id="zodiacModal" onclick="closeModal('zodiacModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
@@ -6661,7 +6683,6 @@ window.addEventListener('DOMContentLoaded', () => {
         <button type="button" class="action-btn" style="background: #d97706;" onclick="closeModal('zodiacModal')">完成設定 ✨</button>
     </div>
 </div>
-
 <!-- 彈出視窗 9：記帳分類管理清單 -->
 <div class="modal-backdrop" id="categoryManagerModal" onclick="closeModal('categoryManagerModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
@@ -6713,7 +6734,6 @@ window.addEventListener('DOMContentLoaded', () => {
         </button>
     </div>
 </div>
-
 <!-- 彈出視窗 11：今日持誦紀錄 ＆ 歷史持誦紀錄大字統計視窗（含 LINE 推播勾選方框） -->
 <div class="modal-backdrop" id="chantStatsPopupModal" onclick="closeModal('chantStatsPopupModal')">
     <div class="modal-card" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 2px solid #f59e0b; max-height: 84vh;" onclick="event.stopPropagation()">
@@ -6814,6 +6834,5 @@ window.addEventListener('DOMContentLoaded', () => {
         </div>
     </div>
 </div>
-
 </body>
 </html>
