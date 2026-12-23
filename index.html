@@ -2,7 +2,17 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+     <script>
+        (function() {
+            const ver = Math.floor(Date.now() / 60000);
+            const params = new URLSearchParams(location.search);
+            if (params.get('v') !== String(ver)) {
+                params.set('v', ver);
+                location.replace(location.pathname + '?' + params.toString());
+            }
+        })();
+    </script>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>AI 語音智慧助手</title>
     <!-- 📱 PWA 全螢幕應用程式設定（隱藏手機瀏覽器網址列） -->
     <link rel="manifest" href="./manifest.json">
@@ -2484,15 +2494,13 @@ main.card {
         alert("✅ 已向雲端試算表發送同步請求！");
     }
 
-    async function hardResetAppCache() {
+   async function hardResetAppCache() {
         if (!confirm("確定要清除手機舊快取並強制更新至最新版嗎？\n（您的所有雲端試算表與日曆資料都會完整保留）")) return;
 
-        // 保留本機避沖生肖設定，清除其餘資料快取
         const savedZodiacs = localStorage.getItem('ai_avoid_zodiacs_v1');
         localStorage.clear();
         if (savedZodiacs) localStorage.setItem('ai_avoid_zodiacs_v1', savedZodiacs);
 
-        // 清除 PWA Service Worker 與瀏覽器離線快取
         if ('caches' in window) {
             const keys = await caches.keys();
             await Promise.all(keys.map(k => caches.delete(k)));
@@ -2502,8 +2510,11 @@ main.card {
             await Promise.all(regs.map(r => r.unregister()));
         }
 
-        // 加上時間戳強制向 GitHub 抓取最新網頁
-        window.location.href = window.location.pathname + '?v=' + Date.now();
+        // 先用無快取模式向伺服器預抓一次最新 HTML，再強制跳轉刷新
+        try {
+            await fetch(window.location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' });
+        } catch (e) {}
+        window.location.replace(window.location.pathname + '?v=' + Date.now());
     }
 
     function openModal(modalId) {
@@ -6868,5 +6879,6 @@ window.addEventListener('DOMContentLoaded', () => {
         </div>
     </div>
 </div>
+
 </body>
 </html>
