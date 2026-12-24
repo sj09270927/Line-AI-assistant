@@ -2439,7 +2439,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby7mwHH_Y-75XOHPdF2-dZf-DkOaTEUywpMqXQsWPDQdKv0JDPuv06_80vjquM0VDWEMA/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxZwUmiW8xGbEvnhpS7Rm3zMSPefD9z1aD_e0JvriStv57xfIU6nM8vRzenQgsHdCVO3g/exec";   
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -6837,14 +6837,18 @@ function confirmInvoiceAction(invIdx) {
 // ==================== 🤖 首頁左側抽屜設定、色盤自訂、分時段背景、影音循環與 Reset ====================
 const DEFAULT_HOME_CONFIG = {
     greetings: {
-        morning:   { title: '早安！', emoji: '🌞', size: '1.55rem', sub: '又是美好幸運的一天開始喔！💖<br>請點擊麥克風後開始說話...' },
-        afternoon: { title: '午安！', emoji: '☀️', size: '1.55rem', sub: '下午也要保持活力喔！<br>有什麼需要我幫忙的嗎？' },
-        evening:   { title: '晚安！', emoji: '🌙', size: '1.55rem', sub: '辛苦一天了！<br>明天有什麼行程要記錄嗎？' },
-        night:     { title: '夜深了！', emoji: '✨', size: '1.55rem', sub: '還沒睡嗎？記得早點休息喔！<br>有什麼想法想先記下來嗎？' }
+        morning:   { title: '早安！', emoji: '🌞', size: '1.55rem', titleColor: '#1d4ed8', sub: '又是美好幸運的一天開始喔！💖<br>請點擊麥克風後開始說話...', subSize: '0.82rem', subColor: '#2563eb' },
+        afternoon: { title: '午安！', emoji: '☀️', size: '1.55rem', titleColor: '#1d4ed8', sub: '下午也要保持活力喔！<br>有什麼需要我幫忙的嗎？', subSize: '0.82rem', subColor: '#2563eb' },
+        evening:   { title: '晚安！', emoji: '🌙', size: '1.55rem', titleColor: '#1d4ed8', sub: '辛苦一天了！<br>明天有什麼行程要記錄嗎？', subSize: '0.82rem', subColor: '#2563eb' },
+        night:     { title: '夜深了！', emoji: '✨', size: '1.55rem', titleColor: '#1d4ed8', sub: '還沒睡嗎？記得早點休息喔！<br>有什麼想法想先記下來嗎？', subSize: '0.82rem', subColor: '#2563eb' }
     },
     colors: {
         cardGrat: '#ffe4e6', cardWish: '#dcfce7', cardTodo: '#e0f2fe', cardRem: '#fef9c3',
-        pillGrat: '#e11d48', badgeGrat:'#fda4af', pillWish: '#16a34a', badgeWish:'#86efac', pillTodo: '#2563eb'
+        pillGrat: '#e11d48', pillGratText: '#ffffff',
+        badgeGrat:'#fda4af', badgeGratText:'#881337',
+        pillWish: '#16a34a', pillWishText: '#ffffff',
+        badgeWish:'#86efac', badgeWishText:'#14532d',
+        pillTodo: '#2563eb', pillTodoText: '#ffffff'
     },
     backgrounds: {
         morning:   { type: 'gradient', c1: '#e0f2fe', c2: '#f0fdf4', c3: '#bae6fd' },
@@ -6866,70 +6870,100 @@ function getCurrentTimeSlotKey() {
     return 'night';
 }
 
+function mergeWithDefaultHomeConfig(parsed) {
+    const mergedGreetings = {};
+    ['morning', 'afternoon', 'evening', 'night'].forEach(k => {
+        mergedGreetings[k] = { ...DEFAULT_HOME_CONFIG.greetings[k], ...((parsed.greetings && parsed.greetings[k]) || {}) };
+    });
+    return {
+        greetings: mergedGreetings,
+        colors: { ...DEFAULT_HOME_CONFIG.colors, ...(parsed.colors || {}) },
+        backgrounds: { ...DEFAULT_HOME_CONFIG.backgrounds, ...(parsed.backgrounds || {}) },
+        mediaUrl: parsed.mediaUrl || ''
+    };
+}
+
 async function loadHomeCustomConfig() {
-    // 1. 先秒讀本機快取避免畫面閃爍
     const saved = localStorage.getItem('ai_home_custom_cfg_v1');
     if (saved) {
-        try {
-            const parsed = JSON.parse(saved);
-            homeCustomConfig = {
-                greetings: { ...DEFAULT_HOME_CONFIG.greetings, ...(parsed.greetings || {}) },
-                colors: { ...DEFAULT_HOME_CONFIG.colors, ...(parsed.colors || {}) },
-                backgrounds: { ...DEFAULT_HOME_CONFIG.backgrounds, ...(parsed.backgrounds || {}) },
-                mediaUrl: parsed.mediaUrl || ''
-            };
-        } catch (e) {}
+        try { homeCustomConfig = mergeWithDefaultHomeConfig(JSON.parse(saved)); } catch (e) {}
     }
     applyAllHomeCustomizations();
 
-    // 2. 再向雲端 GAS 同步最新設定（手機與桌機雙向互通）
     try {
-        const res = await fetch(`${GAS_WEB_APP_URL}?action=getHomeConfig`);
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=getHomeConfig&_t=${Date.now()}`);
         const json = await res.json();
         if (json && json.status === 'success') {
             if (json.data) {
-                const cloudParsed = JSON.parse(json.data);
-                homeCustomConfig = {
-                    greetings: { ...DEFAULT_HOME_CONFIG.greetings, ...(cloudParsed.greetings || {}) },
-                    colors: { ...DEFAULT_HOME_CONFIG.colors, ...(cloudParsed.colors || {}) },
-                    backgrounds: { ...DEFAULT_HOME_CONFIG.backgrounds, ...(cloudParsed.backgrounds || {}) },
-                    mediaUrl: cloudParsed.mediaUrl || ''
-                };
+                homeCustomConfig = mergeWithDefaultHomeConfig(JSON.parse(json.data));
                 localStorage.setItem('ai_home_custom_cfg_v1', JSON.stringify(homeCustomConfig));
             } else {
-                // 若雲端已按 Reset 清空，同步還原為系統預設值
                 localStorage.removeItem('ai_home_custom_cfg_v1');
                 homeCustomConfig = JSON.parse(JSON.stringify(DEFAULT_HOME_CONFIG));
-                document.body.style.background = '';
-                ['.soul-preview-card.gratitude-theme', '.soul-preview-card.wish-theme', 'main.card', '.reminder-card', '.pill-gratitude', '.pill-highlight.pill-wish', '.pill-todo']
-                    .forEach(sel => { const el = document.querySelector(sel); if (el) el.style.removeProperty('background'); });
-                ['home-gratitude-badge', 'home-wish-badge']
-                    .forEach(id => { const el = document.getElementById(id); if (el) el.style.removeProperty('background'); });
+                clearInlineHomeStyles();
             }
             applyAllHomeCustomizations();
         }
     } catch (err) {}
 }
 
+function clearInlineHomeStyles() {
+    document.body.style.background = '';
+    if (greetingTitle) greetingTitle.style.removeProperty('color');
+    if (subTitle) subTitle.style.removeProperty('color');
+    ['.soul-preview-card.gratitude-theme', '.soul-preview-card.wish-theme', 'main.card', '.reminder-card']
+        .forEach(sel => { const el = document.querySelector(sel); if (el) el.style.removeProperty('background'); });
+    ['.pill-gratitude', '.pill-highlight.pill-wish', '.pill-todo']
+        .forEach(sel => { const el = document.querySelector(sel); if (el) { el.style.removeProperty('background'); el.style.removeProperty('color'); } });
+    ['home-gratitude-badge', 'home-wish-badge']
+        .forEach(id => { const el = document.getElementById(id); if (el) { el.style.removeProperty('background'); el.style.removeProperty('color'); } });
+}
+
 let homeConfigSyncTimer = null;
-function saveHomeCustomConfig(isReset = false) {
+function saveHomeCustomConfig(isReset = false, immediate = false) {
     const jsonStr = isReset ? '' : JSON.stringify(homeCustomConfig);
     if (isReset) localStorage.removeItem('ai_home_custom_cfg_v1');
     else localStorage.setItem('ai_home_custom_cfg_v1', jsonStr);
 
-    // 防抖動延遲 600ms 寫入雲端，避免拉動色盤時連續發送過多請求
-    clearTimeout(homeConfigSyncTimer);
-    homeConfigSyncTimer = setTimeout(() => {
+    const statusEl = document.getElementById('homeCloudSyncStatus');
+    if (statusEl) {
+        statusEl.style.display = 'block';
+        statusEl.style.color = '#d97706';
+        statusEl.style.background = '#fffbeb';
+        statusEl.style.borderColor = '#fde68a';
+        statusEl.innerText = '⏳ 正在自動同步至雲端...';
+    }
+
+    const postSync = () => {
         fetch(GAS_WEB_APP_URL, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 mode: 'saveHomeConfig',
-                configJson: jsonStr
+                configJson: jsonStr,
+                mediaUrl: isReset ? '' : (homeCustomConfig.mediaUrl || '')
             })
-        }).catch(() => {});
-    }, 600);
+        }).then(() => {
+            if (statusEl) {
+                statusEl.style.color = '#16a34a';
+                statusEl.style.background = '#f0fdf4';
+                statusEl.style.borderColor = '#bbf7d0';
+                statusEl.innerText = '☁️ 已自動同步至雲端';
+            }
+        }).catch(() => {
+            if (statusEl) {
+                statusEl.style.color = '#dc2626';
+                statusEl.style.background = '#fef2f2';
+                statusEl.style.borderColor = '#fecaca';
+                statusEl.innerText = '⚠️ 雲端同步異常，請檢查網路';
+            }
+        });
+    };
+
+    clearTimeout(homeConfigSyncTimer);
+    if (immediate) postSync();
+    else homeConfigSyncTimer = setTimeout(postSync, 500);
 }
 
 function applyAllHomeCustomizations() {
@@ -6938,10 +6972,12 @@ function applyAllHomeCustomizations() {
     if (greetingTitle) {
         greetingTitle.innerHTML = `${escapeHtml(g.title)}${escapeHtml(g.emoji)}`;
         greetingTitle.style.fontSize = g.size || '1.55rem';
+        greetingTitle.style.setProperty('color', g.titleColor || '#1d4ed8', 'important');
     }
-      if (subTitle && g.sub !== undefined) {
+    if (subTitle && g.sub !== undefined) {
         subTitle.innerHTML = g.sub;
         subTitle.style.setProperty('font-size', g.subSize || '0.82rem', 'important');
+        subTitle.style.setProperty('color', g.subColor || '#2563eb', 'important');
     }
 
     const c = homeCustomConfig.colors;
@@ -6959,11 +6995,11 @@ function applyAllHomeCustomizations() {
     const pWish = document.querySelector('.pill-highlight.pill-wish');
     const bWish = document.getElementById('home-wish-badge');
     const pTodo = document.querySelector('.pill-todo');
-    if (pGrat) pGrat.style.setProperty('background', c.pillGrat, 'important');
-    if (bGrat) bGrat.style.setProperty('background', c.badgeGrat, 'important');
-    if (pWish) pWish.style.setProperty('background', c.pillWish, 'important');
-    if (bWish) bWish.style.setProperty('background', c.badgeWish, 'important');
-    if (pTodo) pTodo.style.setProperty('background', c.pillTodo, 'important');
+    if (pGrat) { pGrat.style.setProperty('background', c.pillGrat, 'important'); pGrat.style.setProperty('color', c.pillGratText || '#ffffff', 'important'); }
+    if (bGrat) { bGrat.style.setProperty('background', c.badgeGrat, 'important'); bGrat.style.setProperty('color', c.badgeGratText || '#881337', 'important'); }
+    if (pWish) { pWish.style.setProperty('background', c.pillWish, 'important'); pWish.style.setProperty('color', c.pillWishText || '#ffffff', 'important'); }
+    if (bWish) { bWish.style.setProperty('background', c.badgeWish, 'important'); bWish.style.setProperty('color', c.badgeWishText || '#14532d', 'important'); }
+    if (pTodo) { pTodo.style.setProperty('background', c.pillTodo, 'important'); pTodo.style.setProperty('color', c.pillTodoText || '#ffffff', 'important'); }
 
     const bg = homeCustomConfig.backgrounds[slot] || DEFAULT_HOME_CONFIG.backgrounds[slot];
     document.body.style.background = (bg.type === 'solid')
@@ -6978,6 +7014,7 @@ updateGreetingByTime = function() {
     applyAllHomeCustomizations();
 };
 function openHomeDrawer() {
+    const st = document.getElementById('homeCloudSyncStatus'); if (st) st.style.display = 'none';
     const slot = getCurrentTimeSlotKey();
     document.getElementById('cfgGreetPeriod').value = slot;
     document.getElementById('cfgBgPeriod').value = slot;
@@ -6985,15 +7022,20 @@ function openHomeDrawer() {
     loadBgConfigToForm();
 
     const c = homeCustomConfig.colors;
-    document.getElementById('clrCardGrat').value = c.cardGrat;
-    document.getElementById('clrCardWish').value = c.cardWish;
-    document.getElementById('clrCardTodo').value = c.cardTodo;
-    document.getElementById('clrCardRem').value  = c.cardRem;
-    document.getElementById('clrPillGrat').value = c.pillGrat;
-    document.getElementById('clrBadgeGrat').value= c.badgeGrat;
-    document.getElementById('clrPillWish').value = c.pillWish;
-    document.getElementById('clrBadgeWish').value= c.badgeWish;
-    document.getElementById('clrPillTodo').value = c.pillTodo;
+    document.getElementById('clrCardGrat').value   = c.cardGrat;
+    document.getElementById('clrCardWish').value   = c.cardWish;
+    document.getElementById('clrCardTodo').value   = c.cardTodo;
+    document.getElementById('clrCardRem').value    = c.cardRem;
+    document.getElementById('clrPillGrat').value   = c.pillGrat;
+    document.getElementById('txtPillGrat').value   = c.pillGratText || '#ffffff';
+    document.getElementById('clrBadgeGrat').value  = c.badgeGrat;
+    document.getElementById('txtBadgeGrat').value  = c.badgeGratText || '#881337';
+    document.getElementById('clrPillWish').value   = c.pillWish;
+    document.getElementById('txtPillWish').value   = c.pillWishText || '#ffffff';
+    document.getElementById('clrBadgeWish').value  = c.badgeWish;
+    document.getElementById('txtBadgeWish').value  = c.badgeWishText || '#14532d';
+    document.getElementById('clrPillTodo').value   = c.pillTodo;
+    document.getElementById('txtPillTodo').value   = c.pillTodoText || '#ffffff';
     document.getElementById('cfgHomeMediaUrl').value = homeCustomConfig.mediaUrl || '';
 
     document.getElementById('homeDrawerBackdrop').style.display = 'block';
@@ -7017,37 +7059,46 @@ function updateGreetSubCounter() {
 function loadGreetingConfigToForm() {
     const p = document.getElementById('cfgGreetPeriod').value;
     const g = homeCustomConfig.greetings[p];
-    document.getElementById('cfgGreetTitle').value   = g.title;
-    document.getElementById('cfgGreetEmoji').value   = g.emoji;
-    document.getElementById('cfgGreetSize').value    = g.size || '1.55rem';
-    document.getElementById('cfgGreetSub').value     = (g.sub || '').replace(/<br\s*\/?>/gi, '\n');
-    document.getElementById('cfgGreetSubSize').value = g.subSize || '0.82rem';
+    document.getElementById('cfgGreetTitle').value      = g.title;
+    document.getElementById('cfgGreetEmoji').value      = g.emoji;
+    document.getElementById('cfgGreetSize').value       = g.size || '1.55rem';
+    document.getElementById('cfgGreetTitleColor').value = g.titleColor || '#1d4ed8';
+    document.getElementById('cfgGreetSub').value        = (g.sub || '').replace(/<br\s*\/?>/gi, '\n');
+    document.getElementById('cfgGreetSubSize').value    = g.subSize || '0.82rem';
+    document.getElementById('cfgGreetSubColor').value   = g.subColor || '#2563eb';
     updateGreetSubCounter();
 }
 
 function saveGreetingConfigFromForm() {
     const p = document.getElementById('cfgGreetPeriod').value;
-    homeCustomConfig.greetings[p].title   = document.getElementById('cfgGreetTitle').value.trim() || '你好！';
-    homeCustomConfig.greetings[p].emoji   = document.getElementById('cfgGreetEmoji').value.trim();
-    homeCustomConfig.greetings[p].size    = document.getElementById('cfgGreetSize').value;
+    homeCustomConfig.greetings[p].title      = document.getElementById('cfgGreetTitle').value.trim() || '你好！';
+    homeCustomConfig.greetings[p].emoji      = document.getElementById('cfgGreetEmoji').value.trim();
+    homeCustomConfig.greetings[p].size       = document.getElementById('cfgGreetSize').value;
+    homeCustomConfig.greetings[p].titleColor = document.getElementById('cfgGreetTitleColor').value;
     const rawSub = document.getElementById('cfgGreetSub').value.trim();
-    homeCustomConfig.greetings[p].sub     = escapeHtml(rawSub).replace(/\n/g, '<br>');
-    homeCustomConfig.greetings[p].subSize = document.getElementById('cfgGreetSubSize').value;
-    saveHomeCustomConfig();
+    homeCustomConfig.greetings[p].sub        = escapeHtml(rawSub).replace(/\n/g, '<br>');
+    homeCustomConfig.greetings[p].subSize    = document.getElementById('cfgGreetSubSize').value;
+    homeCustomConfig.greetings[p].subColor   = document.getElementById('cfgGreetSubColor').value;
+    saveHomeCustomConfig(false, true);
     applyAllHomeCustomizations();
 }
 
 function applyCustomHomeColors() {
     homeCustomConfig.colors = {
-        cardGrat: document.getElementById('clrCardGrat').value,
-        cardWish: document.getElementById('clrCardWish').value,
-        cardTodo: document.getElementById('clrCardTodo').value,
-        cardRem:  document.getElementById('clrCardRem').value,
-        pillGrat: document.getElementById('clrPillGrat').value,
-        badgeGrat:document.getElementById('clrBadgeGrat').value,
-        pillWish: document.getElementById('clrPillWish').value,
-        badgeWish:document.getElementById('clrBadgeWish').value,
-        pillTodo: document.getElementById('clrPillTodo').value
+        cardGrat:     document.getElementById('clrCardGrat').value,
+        cardWish:     document.getElementById('clrCardWish').value,
+        cardTodo:     document.getElementById('clrCardTodo').value,
+        cardRem:      document.getElementById('clrCardRem').value,
+        pillGrat:     document.getElementById('clrPillGrat').value,
+        pillGratText: document.getElementById('txtPillGrat').value,
+        badgeGrat:    document.getElementById('clrBadgeGrat').value,
+        badgeGratText:document.getElementById('txtBadgeGrat').value,
+        pillWish:     document.getElementById('clrPillWish').value,
+        pillWishText: document.getElementById('txtPillWish').value,
+        badgeWish:    document.getElementById('clrBadgeWish').value,
+        badgeWishText:document.getElementById('txtBadgeWish').value,
+        pillTodo:     document.getElementById('clrPillTodo').value,
+        pillTodoText: document.getElementById('txtPillTodo').value
     };
     saveHomeCustomConfig();
     applyAllHomeCustomizations();
@@ -7074,19 +7125,20 @@ function saveBgConfigFromForm() {
     saveHomeCustomConfig();
     applyAllHomeCustomizations();
 }
+
 function saveHomeBgMediaOnly() {
     const url = document.getElementById('cfgHomeMediaUrl').value.trim();
     homeCustomConfig.mediaUrl = url;
-    saveHomeCustomConfig();
+    saveHomeCustomConfig(false, true);
     applyAllHomeCustomizations();
     if (!url) stopHomeBgMedia();
-    alert(url ? "✅ 首頁背景影音連結已儲存！首頁問候語下方已顯示播放控制列。" : "✅ 已清除首頁背景影音連結！");
+    alert(url ? "✅ 首頁背景影音連結已儲存並寫入「首頁設定」工作表！\n首頁問候語下方已顯示播放控制列。" : "✅ 已清除首頁背景影音連結並同步至試算表！");
 }
 
 function saveAndPlayHomeBgMedia() {
     const url = document.getElementById('cfgHomeMediaUrl').value.trim();
     homeCustomConfig.mediaUrl = url;
-    saveHomeCustomConfig();
+    saveHomeCustomConfig(false, true);
     applyAllHomeCustomizations();
     playHomeBgMedia();
 }
@@ -7142,13 +7194,9 @@ function stopHomeBgMedia() {
 function resetAllHomeCustomizations() {
     if (!confirm("確定要將首頁所有問候語、卡片顏色、背景漸層與音樂設定恢復為系統預設值嗎？")) return;
     stopHomeBgMedia();
-        saveHomeCustomConfig(true);
+    saveHomeCustomConfig(true, true);
     homeCustomConfig = JSON.parse(JSON.stringify(DEFAULT_HOME_CONFIG));
-    document.body.style.background = '';
-    ['.soul-preview-card.gratitude-theme', '.soul-preview-card.wish-theme', 'main.card', '.reminder-card', '.pill-gratitude', '.pill-highlight.pill-wish', '.pill-todo']
-        .forEach(sel => { const el = document.querySelector(sel); if (el) el.style.removeProperty('background'); });
-    ['home-gratitude-badge', 'home-wish-badge']
-        .forEach(id => { const el = document.getElementById(id); if (el) el.style.removeProperty('background'); });
+    clearInlineHomeStyles();
     applyAllHomeCustomizations();
     openHomeDrawer();
     alert("✅ 已完整恢復為目前的系統預設配色與設定！");
@@ -7591,9 +7639,9 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
         <button type="button" onclick="closeHomeDrawer()" style="background: #eff6ff; border: none; width: 30px; height: 30px; border-radius: 50%; color: #2563eb; font-weight: 900; cursor: pointer;">✕</button>
     </div>
 
-    <!-- a. 問候語、副標題(限28字)、字級與 Emoji 設定 -->
+        <!-- a. 問候語、副標題(限28字)、字級、文字色與 Emoji 設定 -->
     <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
-        <div style="font-size: 0.88rem; font-weight: 800; color: #1e40af;">💬 1. 時段問候語與字級</div>
+        <div style="font-size: 0.88rem; font-weight: 800; color: #1e40af;">💬 1. 時段問候語與文字顏色</div>
         <select id="cfgGreetPeriod" onchange="loadGreetingConfigToForm()" style="border: 1px solid #93c5fd; border-radius: 8px; padding: 5px; font-size: 0.84rem; font-weight: 700;">
             <option value="morning">🌅 早安時段 (06:00 - 12:00)</option>
             <option value="afternoon">☀️ 午安時段 (12:00 - 18:00)</option>
@@ -7604,33 +7652,33 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
             <input type="text" id="cfgGreetTitle" placeholder="主問候語" style="flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; font-size: 0.85rem;">
             <input type="text" id="cfgGreetEmoji" placeholder="圖標" style="width: 52px; text-align: center; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px; font-size: 0.95rem;">
         </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: #475569;">
-            <span>主標題字級：</span>
-            <select id="cfgGreetSize" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 3px 8px; font-size: 0.82rem;">
-                <option value="1.35rem">精巧 (1.35rem)</option>
-                <option value="1.55rem">標準預設 (1.55rem)</option>
-                <option value="1.75rem">放大護眼 (1.75rem)</option>
-                <option value="1.95rem">特大醒目 (1.95rem)</option>
-            </select>
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: #475569; gap: 6px;">
+            <span>主字級：<select id="cfgGreetSize" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px 4px; font-size: 0.78rem;">
+                <option value="1.35rem">精巧</option>
+                <option value="1.55rem">標準</option>
+                <option value="1.75rem">放大</option>
+                <option value="1.95rem">特大</option>
+            </select></span>
+            <label style="display:flex; align-items:center; gap:4px; background:#f8fafc; padding:3px 7px; border-radius:6px;">主字色 <input type="color" id="cfgGreetTitleColor" value="#1d4ed8"></label>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: #64748b; margin-top: 2px;">
             <span>建議每行 ≤13 字，最多 2 行</span>
             <span id="cfgGreetSubCount" style="font-weight: 700; color: #2563eb;">0 / 28 字</span>
         </div>
         <textarea id="cfgGreetSub" rows="2" maxlength="28" oninput="updateGreetSubCounter()" placeholder="輸入底下暖心副標題（限 28 字內，可按 Enter 換行）" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; font-size: 0.82rem; line-height: 1.4; resize: vertical;"></textarea>
-        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: #475569;">
-            <span>副標題字級：</span>
-            <select id="cfgGreetSubSize" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 3px 8px; font-size: 0.82rem;">
-                <option value="0.76rem">精巧 (0.76rem)</option>
-                <option value="0.82rem">標準預設 (0.82rem)</option>
-                <option value="0.92rem">放大護眼 (0.92rem)</option>
-                <option value="1.02rem">特大醒目 (1.02rem)</option>
-            </select>
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: #475569; gap: 6px;">
+            <span>副字級：<select id="cfgGreetSubSize" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px 4px; font-size: 0.78rem;">
+                <option value="0.76rem">精巧</option>
+                <option value="0.82rem">標準</option>
+                <option value="0.92rem">放大</option>
+                <option value="1.02rem">特大</option>
+            </select></span>
+            <label style="display:flex; align-items:center; gap:4px; background:#f8fafc; padding:3px 7px; border-radius:6px;">副字色 <input type="color" id="cfgGreetSubColor" value="#2563eb"></label>
         </div>
         <button type="button" onclick="saveGreetingConfigFromForm()" style="background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 6px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">套用此問候語</button>
     </div>
 
-    <!-- b. 四大卡片底色與 5 顆膠囊按鈕色盤 -->
+    <!-- b. 四大卡片底色與 5 顆膠囊按鈕（底色＋文字色） -->
     <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
         <div style="font-size: 0.88rem; font-weight: 800; color: #1e40af;">🎨 2. 卡片底色與膠囊按鈕</div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.78rem; color: #334155;">
@@ -7639,13 +7687,28 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
             <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">待辦卡底 <input type="color" id="clrCardTodo" onchange="applyCustomHomeColors()"></label>
             <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">提醒卡底 <input type="color" id="clrCardRem" onchange="applyCustomHomeColors()"></label>
         </div>
-        <div style="font-size: 0.76rem; color: #64748b; margin-top: 2px;">5 顆膠囊按鈕顏色：</div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.78rem; color: #334155;">
-            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">感恩大膠囊 <input type="color" id="clrPillGrat" onchange="applyCustomHomeColors()"></label>
-            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">自主記錄小 <input type="color" id="clrBadgeGrat" onchange="applyCustomHomeColors()"></label>
-            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">顯化大膠囊 <input type="color" id="clrPillWish" onchange="applyCustomHomeColors()"></label>
-            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">369練習小 <input type="color" id="clrBadgeWish" onchange="applyCustomHomeColors()"></label>
-            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px; grid-column: span 2;">待辦大膠囊 <input type="color" id="clrPillTodo" onchange="applyCustomHomeColors()"></label>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 2px;">5 顆膠囊（左：底色 ／ 右：文字色）：</div>
+        <div style="display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: #334155;">
+            <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 8px; border-radius:8px;">
+                <span>感恩大膠囊</span>
+                <span style="display:flex; align-items:center; gap:6px;">底<input type="color" id="clrPillGrat" onchange="applyCustomHomeColors()"> 字<input type="color" id="txtPillGrat" onchange="applyCustomHomeColors()"></span>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 8px; border-radius:8px;">
+                <span>自主記錄小</span>
+                <span style="display:flex; align-items:center; gap:6px;">底<input type="color" id="clrBadgeGrat" onchange="applyCustomHomeColors()"> 字<input type="color" id="txtBadgeGrat" onchange="applyCustomHomeColors()"></span>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 8px; border-radius:8px;">
+                <span>顯化大膠囊</span>
+                <span style="display:flex; align-items:center; gap:6px;">底<input type="color" id="clrPillWish" onchange="applyCustomHomeColors()"> 字<input type="color" id="txtPillWish" onchange="applyCustomHomeColors()"></span>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 8px; border-radius:8px;">
+                <span>369練習小</span>
+                <span style="display:flex; align-items:center; gap:6px;">底<input type="color" id="clrBadgeWish" onchange="applyCustomHomeColors()"> 字<input type="color" id="txtBadgeWish" onchange="applyCustomHomeColors()"></span>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 8px; border-radius:8px;">
+                <span>待辦大膠囊</span>
+                <span style="display:flex; align-items:center; gap:6px;">底<input type="color" id="clrPillTodo" onchange="applyCustomHomeColors()"> 字<input type="color" id="txtPillTodo" onchange="applyCustomHomeColors()"></span>
+            </div>
         </div>
     </div>
 
@@ -7681,6 +7744,10 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
             <button type="button" onclick="pauseHomeBgMedia()" title="暫停" style="flex:1; background: #f59e0b; color: #fff; border: none; border-radius: 8px; padding: 7px; font-size: 0.9rem; cursor: pointer;"><i class="fa-solid fa-pause"></i></button>
             <button type="button" onclick="stopHomeBgMedia()" title="停止" style="flex:1; background: #ef4444; color: #fff; border: none; border-radius: 8px; padding: 7px; font-size: 0.9rem; cursor: pointer;"><i class="fa-solid fa-stop"></i></button>
         </div>
+    </div>
+    <!-- 雲端自動同步狀態提示 -->
+    <div id="homeCloudSyncStatus" style="text-align: center; font-size: 0.8rem; font-weight: 800; color: #16a34a; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 6px 8px; display: none;">
+        ☁️ 已自動同步至雲端
     </div>
     <!-- 一鍵恢復系統預設配色與設定 -->
     <button type="button" onclick="resetAllHomeCustomizations()" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: #ffffff; border: none; border-radius: 12px; padding: 10px; font-size: 0.86rem; font-weight: 800; cursor: pointer; margin-top: 4px;">
