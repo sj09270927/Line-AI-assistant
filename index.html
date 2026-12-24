@@ -2277,16 +2277,15 @@ main.card {
                         <span>自動計時</span>
                     </button>
                 </div>
-
-                <!-- 5. 底部 3 顆精巧按鈕並排同一行（緊貼底部導覽列上方） -->
+               <!-- 5. 底部 3 顆精巧按鈕並排同一行（緊貼底部導覽列上方） -->
                 <div style="display: flex; gap: 6px; margin-top: 2px;">
-                    <button type="button" id="saveChantBtn" class="action-btn" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); padding: 9px 4px; font-size: 0.82rem; flex: 1; border-radius: 12px;" onclick="saveChantRecord()">
+                    <button type="button" id="saveChantBtn" class="action-btn" style="background: linear-gradient(135deg, #6ee7b7 0%, #34d399 100%); color: #064e3b; border: 1.5px solid #10b981; padding: 9px 4px; font-size: 0.82rem; flex: 1; border-radius: 12px; box-shadow: none;" onclick="saveChantRecord()">
                         ☁️ 儲存本次持誦
                     </button>
-                    <button type="button" class="chant-glass-btn" onclick="openChantStatsModal('today')" style="flex: 1; background: rgba(255,255,255,0.92); border: 1.5px solid #f59e0b; color: #92400e; padding: 9px 4px; border-radius: 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">
+                    <button type="button" onclick="openChantStatsModal('today')" style="flex: 1; background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); border: 1.5px solid #c084fc; color: #581c87; padding: 9px 4px; border-radius: 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">
                         📊 今日持誦紀錄
                     </button>
-                    <button type="button" class="chant-glass-btn" onclick="openChantStatsModal('history')" style="flex: 1; background: rgba(255,255,255,0.92); border: 1.5px solid #d97706; color: #78350f; padding: 9px 4px; border-radius: 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">
+                    <button type="button" onclick="openChantStatsModal('history')" style="flex: 1; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border: 1.5px solid #38bdf8; color: #0c4a6e; padding: 9px 4px; border-radius: 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">
                         📜 歷史持誦紀錄
                     </button>
                 </div>
@@ -2435,7 +2434,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwDCfrVXaRf_DHoTqvVxUlJIIw3qJLa3AwcNFnMuSlIMEjawtrgRWgdqCgw7yewvU4sNg/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzAUB4Y7S4DforHNoxrynX8O5RRhBDO_xAPWNWWMRXD69G9me-cFJ_8pc-01Vd9tqflRg/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -4986,16 +4985,45 @@ async function sendToGas(dataOrList) {
         container.innerHTML = html;
     }
 
+        const HARMONY_CATEGORY_COLORS = [
+        '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6', '#10b981', '#84cc16',
+        '#eab308', '#f59e0b', '#f97316', '#ef4444', '#f43f5e', '#ec4899',
+        '#d946ef', '#a855f7', '#8b5cf6', '#6366f1', '#64748b', '#94a3b8'
+    ];
+
+    function selectCatColor(hexColor) {
+        const picker = document.getElementById('catColorPickerInput');
+        const dot = document.getElementById('catColorPreviewDot');
+        if (picker) picker.value = hexColor;
+        if (dot) dot.style.background = hexColor;
+        document.querySelectorAll('#catHarmonyPalette .palette-swatch').forEach(el => {
+            el.style.transform = (el.dataset.color === hexColor) ? 'scale(1.2)' : 'scale(1)';
+            el.style.boxShadow = (el.dataset.color === hexColor) ? '0 0 0 2.5px #1e3a8a' : '0 1px 3px rgba(0,0,0,0.18)';
+        });
+    }
+
+    function renderCatHarmonyPalette(selectedColor) {
+        const container = document.getElementById('catHarmonyPalette');
+        if (!container) return;
+        container.innerHTML = HARMONY_CATEGORY_COLORS.map(c =>
+            `<button type="button" class="palette-swatch" data-color="${c}" onclick="selectCatColor('${c}')" style="width: 24px; height: 24px; border-radius: 50%; background: ${c}; border: 2px solid #ffffff; cursor: pointer; transition: transform 0.15s;"></button>`
+        ).join('');
+        selectCatColor(selectedColor || '#8b5cf6');
+    }
+
     function openCategoryModal(idx = -1) {
         document.getElementById('editCatIndex').value = idx;
         if (idx >= 0 && userCategories[idx]) {
             document.getElementById('catModalTitle').innerText = '✏️ 編輯記帳分類';
             document.getElementById('catNameInput').value = userCategories[idx].name;
             document.getElementById('catKeywordsInput').value = userCategories[idx].keywords;
+            renderCatHarmonyPalette(userCategories[idx].color || '#8b5cf6');
         } else {
             document.getElementById('catModalTitle').innerText = '🏷️ 新增記帳分類';
             document.getElementById('catNameInput').value = '';
             document.getElementById('catKeywordsInput').value = '';
+            const defaultNewColor = HARMONY_CATEGORY_COLORS[userCategories.length % HARMONY_CATEGORY_COLORS.length];
+            renderCatHarmonyPalette(defaultNewColor);
         }
         document.getElementById('categoryEditModal').style.display = 'flex';
     }
@@ -5004,22 +5032,24 @@ async function sendToGas(dataOrList) {
         const idx = parseInt(document.getElementById('editCatIndex').value, 10);
         const name = document.getElementById('catNameInput').value.trim();
         const keywords = document.getElementById('catKeywordsInput').value.trim();
+        const chosenColor = document.getElementById('catColorPickerInput').value || '#3b82f6';
         if (!name) { alert("請輸入分類名稱！"); return; }
-
-        const extraColors = ['#06b6d4', '#84cc16', '#f97316', '#6366f1', '#14b8a6', '#e11d48'];
-        const randomColor = extraColors[userCategories.length % extraColors.length];
 
         if (idx >= 0) {
             userCategories[idx].name = name;
             userCategories[idx].keywords = keywords;
+            userCategories[idx].color = chosenColor;
         } else {
             const otherIdx = userCategories.findIndex(c => c.name === '其他');
-            const newObj = { name, keywords, color: randomColor };
+            const newObj = { name, keywords, color: chosenColor };
             if (otherIdx >= 0) userCategories.splice(otherIdx, 0, newObj);
             else userCategories.push(newObj);
         }
 
         syncCategoriesToCloud();
+        if (typeof renderStatsForSelectedMonth === 'function') {
+            renderStatsForSelectedMonth();
+        }
         closeModal('categoryEditModal');
     }
 
@@ -5878,9 +5908,11 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
         // 匹配任意「農曆 X 月 X 日/初X」（例如：明年農曆三月十五、農曆八月初三）
         const customLunarMatch = text.match(/(?:農曆|陰曆)\s*(正|十一|十二|冬|臘|1[0-2]|[1-9]|一|二|三|四|五|六|七|八|九|十)月\s*(初[一二三四五六七八九十]|十[一二三四五六七八九]?|廿[一二三四五六七八九]?|二十[一二三四五六七八九]?|三十|30|[12]?\d)[號日]?/);
 
-        if (!actionInfo && (matchedJieQi || matchedFestival || matchedSolarFestival || customLunarMatch)) {
+                if (!actionInfo && (matchedJieQi || matchedFestival || matchedSolarFestival || customLunarMatch)) {
             const now = new Date();
-            let targetYear = now.getFullYear();
+            const todaySolarObj = Solar.fromDate(now);
+            const currentLunarYear = todaySolarObj.getLunar().getYear();
+            let targetYear = (matchedFestival || customLunarMatch) ? currentLunarYear : now.getFullYear();
 
             const explicitYearMatch = text.match(/(19\d{2}|20\d{2}|2100)\s*年?/);
             const rocYearMatch = text.match(/民國\s*(\d{2,3})\s*年/);
@@ -5919,16 +5951,18 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
                 eventLabel = `${targetYear}年${matchedSolarFestival.name}`;
                 foundSolar = Solar.fromYmd(targetYear, matchedSolarFestival.m, matchedSolarFestival.d);
             } else if (matchedFestival) {
-                eventLabel = `${targetYear}年${matchedFestival.name}`;
                 if (matchedFestival.isEve) {
-                    const cnySolar = Lunar.fromYmd(targetYear, 1, 1).getSolar();
-                    const eveDate = new Date(cnySolar.getYear(), cnySolar.getMonth() - 1, cnySolar.getDay() - 1);
+                    const nextCnySolar = Lunar.fromYmd(targetYear + 1, 1, 1).getSolar();
+                    const eveDate = new Date(nextCnySolar.getYear(), nextCnySolar.getMonth() - 1, nextCnySolar.getDay() - 1);
                     foundSolar = Solar.fromDate(eveDate);
+                    eventLabel = `農曆${targetYear}年（${foundSolar.getYear()}國曆年）${matchedFestival.name}`;
                 } else if (matchedFestival.isLastDayOfMonth) {
                     const monthDays = LunarMonth.fromYm(targetYear, matchedFestival.m).getDayCount();
                     foundSolar = Lunar.fromYmd(targetYear, matchedFestival.m, monthDays).getSolar();
+                    eventLabel = `農曆${targetYear}年${matchedFestival.name}`;
                 } else {
                     foundSolar = Lunar.fromYmd(targetYear, matchedFestival.m, matchedFestival.d).getSolar();
+                    eventLabel = `農曆${targetYear}年${matchedFestival.name}`;
                 }
             } else if (customLunarMatch) {
                 const mMap = { '正':1,'一':1,'1':1,'二':2,'2':2,'三':3,'3':3,'四':4,'4':4,'五':5,'5':5,'六':6,'6':6,'七':7,'7':7,'八':8,'8':8,'九':9,'9':9,'十':10,'10':10,'十一':11,'冬':11,'11':11,'十二':12,'臘':12,'12':12 };
@@ -5937,7 +5971,7 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
                 const lDay = dMap[customLunarMatch[2]] || parseInt(customLunarMatch[2], 10) || 1;
                 const lunarObj = Lunar.fromYmd(targetYear, lMonth, lDay);
                 foundSolar = lunarObj.getSolar();
-                eventLabel = toTraditionalAlmanac(`${targetYear}年農曆${lunarObj.getMonthInChinese()}月${lunarObj.getDayInChinese()}`);
+                eventLabel = toTraditionalAlmanac(`農曆${targetYear}年${lunarObj.getMonthInChinese()}月${lunarObj.getDayInChinese()}`);
             }
 
             if (foundSolar) {
@@ -6842,12 +6876,22 @@ function confirmInvoiceAction(invIdx) {
             <input type="text" id="catNameInput" class="chant-input" placeholder="例如：孝親、寵物、水電費">
         </div>
         <div>
-            <label style="font-size: 0.88rem; font-weight: 700; color: #1e3a8a;">2. 自動識別關鍵字（用逗號分隔）：</label>
+            <label style="font-size: 0.88rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 6px;">2. 圓形圖標代表色（點擊色塊或自選色盤）：</label>
+            <div style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1;">
+                <span id="catColorPreviewDot" style="width: 26px; height: 26px; border-radius: 50%; background: #8b5cf6; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.2); flex-shrink: 0;"></span>
+                <input type="color" id="catColorPickerInput" value="#8b5cf6" oninput="selectCatColor(this.value)" style="width: 38px; height: 30px; border: none; background: transparent; cursor: pointer;">
+                <span style="font-size: 0.8rem; color: #475569; font-weight: 700;">點左側色盤自訂或選下方和諧色：</span>
+            </div>
+            <div id="catHarmonyPalette" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;"></div>
+        </div>
+        <div>
+            <label style="font-size: 0.88rem; font-weight: 700; color: #1e3a8a;">3. 自動識別關鍵字（用逗號分隔）：</label>
             <textarea id="catKeywordsInput" class="wish-textarea" style="min-height: 75px;" placeholder="例如：飼料, 貓砂, 寵物美容, 獸醫"></textarea>
         </div>
         <button type="button" class="action-btn" id="saveCatBtn" onclick="saveCategoryItem()">💾 儲存分類設定</button>
     </div>
 </div>
+
 <!-- 彈出視窗 6：農民曆宜忌與吉日查詢卡片（上選日、下看詳情版） -->
 <div class="modal-backdrop" id="almanacModal" onclick="closeModal('almanacModal')">
     <div class="modal-card" style="padding: 16px; gap: 10px; max-height: 88vh;" onclick="event.stopPropagation()">
