@@ -493,13 +493,14 @@
             margin: 10px auto;
         }
         .category-breakdown {
-            margin-top: 14px;
+            margin-top: 8px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 2px;
             border-top: 1px dashed #bfdbfe;
-            padding-top: 12px;
+            padding-top: 8px;
         }
+
         .cat-row {
             display: flex;
             justify-content: space-between;
@@ -3399,8 +3400,8 @@ function closeFullscreenVision() {
                 const pct = monthTotal > 0 ? Math.round((val / monthTotal) * 100) : 0;
                 const isSelectedCat = (selectedStatsCategory === cat);
                 const rowHighlightStyle = isSelectedCat
-                    ? 'background:#dbeafe; border:1.5px solid #2563eb; border-radius:10px; padding:6px 10px;'
-                    : 'padding:5px 8px; border-radius:10px; border:1px solid transparent;';
+                    ? 'background:#dbeafe; border:1.5px solid #2563eb; border-radius:8px; padding:3px 10px;'
+                    : 'padding:2px 8px; border-radius:8px; border:1px solid transparent;';
 
                 categoryListEl.innerHTML += `
                     <div class="cat-row" onclick="selectStatsCategoryFilter('${escapeHtml(cat)}')" style="cursor:pointer; transition:all 0.15s; ${rowHighlightStyle}">
@@ -6892,7 +6893,10 @@ function applyAllHomeCustomizations() {
         greetingTitle.innerHTML = `${escapeHtml(g.title)}${escapeHtml(g.emoji)}`;
         greetingTitle.style.fontSize = g.size || '1.55rem';
     }
-    if (subTitle && g.sub) subTitle.innerHTML = g.sub;
+      if (subTitle && g.sub !== undefined) {
+        subTitle.innerHTML = g.sub;
+        subTitle.style.setProperty('font-size', g.subSize || '0.82rem', 'important');
+    }
 
     const c = homeCustomConfig.colors;
     const gratCard = document.querySelector('.soul-preview-card.gratitude-theme');
@@ -6955,19 +6959,34 @@ function closeHomeDrawer() {
     setTimeout(() => document.getElementById('homeDrawerBackdrop').style.display = 'none', 240);
 }
 
+function updateGreetSubCounter() {
+    const subEl = document.getElementById('cfgGreetSub');
+    const cntEl = document.getElementById('cfgGreetSubCount');
+    if (!subEl || !cntEl) return;
+    const len = subEl.value.length;
+    cntEl.innerText = `${len} / 28 字`;
+    cntEl.style.color = len >= 26 ? '#dc2626' : '#2563eb';
+}
+
 function loadGreetingConfigToForm() {
     const p = document.getElementById('cfgGreetPeriod').value;
     const g = homeCustomConfig.greetings[p];
-    document.getElementById('cfgGreetTitle').value = g.title;
-    document.getElementById('cfgGreetEmoji').value = g.emoji;
-    document.getElementById('cfgGreetSize').value  = g.size || '1.55rem';
+    document.getElementById('cfgGreetTitle').value   = g.title;
+    document.getElementById('cfgGreetEmoji').value   = g.emoji;
+    document.getElementById('cfgGreetSize').value    = g.size || '1.55rem';
+    document.getElementById('cfgGreetSub').value     = (g.sub || '').replace(/<br\s*\/?>/gi, '\n');
+    document.getElementById('cfgGreetSubSize').value = g.subSize || '0.82rem';
+    updateGreetSubCounter();
 }
 
 function saveGreetingConfigFromForm() {
     const p = document.getElementById('cfgGreetPeriod').value;
-    homeCustomConfig.greetings[p].title = document.getElementById('cfgGreetTitle').value.trim() || '你好！';
-    homeCustomConfig.greetings[p].emoji = document.getElementById('cfgGreetEmoji').value.trim();
-    homeCustomConfig.greetings[p].size  = document.getElementById('cfgGreetSize').value;
+    homeCustomConfig.greetings[p].title   = document.getElementById('cfgGreetTitle').value.trim() || '你好！';
+    homeCustomConfig.greetings[p].emoji   = document.getElementById('cfgGreetEmoji').value.trim();
+    homeCustomConfig.greetings[p].size    = document.getElementById('cfgGreetSize').value;
+    const rawSub = document.getElementById('cfgGreetSub').value.trim();
+    homeCustomConfig.greetings[p].sub     = escapeHtml(rawSub).replace(/\n/g, '<br>');
+    homeCustomConfig.greetings[p].subSize = document.getElementById('cfgGreetSubSize').value;
     saveHomeCustomConfig();
     applyAllHomeCustomizations();
 }
@@ -7008,6 +7027,14 @@ function saveBgConfigFromForm() {
     };
     saveHomeCustomConfig();
     applyAllHomeCustomizations();
+}
+function saveHomeBgMediaOnly() {
+    const url = document.getElementById('cfgHomeMediaUrl').value.trim();
+    homeCustomConfig.mediaUrl = url;
+    saveHomeCustomConfig();
+    applyAllHomeCustomizations();
+    if (!url) stopHomeBgMedia();
+    alert(url ? "✅ 首頁背景影音連結已儲存！首頁問候語下方已顯示播放控制列。" : "✅ 已清除首頁背景影音連結！");
 }
 
 function saveAndPlayHomeBgMedia() {
@@ -7518,7 +7545,7 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
         <button type="button" onclick="closeHomeDrawer()" style="background: #eff6ff; border: none; width: 30px; height: 30px; border-radius: 50%; color: #2563eb; font-weight: 900; cursor: pointer;">✕</button>
     </div>
 
-    <!-- a. 問候語、字級與 Emoji 設定 -->
+    <!-- a. 問候語、副標題(限28字)、字級與 Emoji 設定 -->
     <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
         <div style="font-size: 0.88rem; font-weight: 800; color: #1e40af;">💬 1. 時段問候語與字級</div>
         <select id="cfgGreetPeriod" onchange="loadGreetingConfigToForm()" style="border: 1px solid #93c5fd; border-radius: 8px; padding: 5px; font-size: 0.84rem; font-weight: 700;">
@@ -7528,16 +7555,30 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
             <option value="night">✨ 夜間時段 (00:00 - 06:00)</option>
         </select>
         <div style="display: flex; gap: 6px;">
-            <input type="text" id="cfgGreetTitle" placeholder="問候語" style="flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; font-size: 0.85rem;">
+            <input type="text" id="cfgGreetTitle" placeholder="主問候語" style="flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; font-size: 0.85rem;">
             <input type="text" id="cfgGreetEmoji" placeholder="圖標" style="width: 52px; text-align: center; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px; font-size: 0.95rem;">
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: #475569;">
-            <span>標題字級大小：</span>
+            <span>主標題字級：</span>
             <select id="cfgGreetSize" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 3px 8px; font-size: 0.82rem;">
                 <option value="1.35rem">精巧 (1.35rem)</option>
                 <option value="1.55rem">標準預設 (1.55rem)</option>
                 <option value="1.75rem">放大護眼 (1.75rem)</option>
                 <option value="1.95rem">特大醒目 (1.95rem)</option>
+            </select>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: #64748b; margin-top: 2px;">
+            <span>建議每行 ≤13 字，最多 2 行</span>
+            <span id="cfgGreetSubCount" style="font-weight: 700; color: #2563eb;">0 / 28 字</span>
+        </div>
+        <textarea id="cfgGreetSub" rows="2" maxlength="28" oninput="updateGreetSubCounter()" placeholder="輸入底下暖心副標題（限 28 字內，可按 Enter 換行）" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; font-size: 0.82rem; line-height: 1.4; resize: vertical;"></textarea>
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: #475569;">
+            <span>副標題字級：</span>
+            <select id="cfgGreetSubSize" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 3px 8px; font-size: 0.82rem;">
+                <option value="0.76rem">精巧 (0.76rem)</option>
+                <option value="0.82rem">標準預設 (0.82rem)</option>
+                <option value="0.92rem">放大護眼 (0.92rem)</option>
+                <option value="1.02rem">特大醒目 (1.02rem)</option>
             </select>
         </div>
         <button type="button" onclick="saveGreetingConfigFromForm()" style="background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 6px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">套用此問候語</button>
@@ -7581,23 +7622,23 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
             <span>下色：<input type="color" id="cfgBgColor3" onchange="saveBgConfigFromForm()"></span>
         </div>
     </div>
-
-    <!-- d. 首頁背景影音連結（YouTube / Google Drive 循環播放） -->
+    <!-- d. 首頁背景影音連結（YouTube / Google Drive 循環播放 ＋ 獨立儲存鈕） -->
     <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
         <div style="font-size: 0.88rem; font-weight: 800; color: #1e40af;">🎵 4. 首頁背景影音（循環播放）</div>
-        <input type="text" id="cfgHomeMediaUrl" placeholder="貼上 YouTube 或 Google Drive 連結" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; font-size: 0.8rem;">
+        <div style="display: flex; gap: 5px;">
+            <input type="text" id="cfgHomeMediaUrl" placeholder="貼上 YouTube 或 Google Drive 連結" style="flex: 1; min-width: 0; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; font-size: 0.8rem;">
+            <button type="button" onclick="saveHomeBgMediaOnly()" style="background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap;">💾 儲存</button>
+        </div>
         <div style="display: flex; gap: 6px; justify-content: center;">
-            <button type="button" onclick="saveAndPlayHomeBgMedia()" title="儲存並播放" style="flex:1; background: #10b981; color: #fff; border: none; border-radius: 8px; padding: 7px; font-size: 0.9rem; cursor: pointer;"><i class="fa-solid fa-play"></i></button>
+            <button type="button" onclick="saveAndPlayHomeBgMedia()" title="播放" style="flex:1; background: #10b981; color: #fff; border: none; border-radius: 8px; padding: 7px; font-size: 0.9rem; cursor: pointer;"><i class="fa-solid fa-play"></i></button>
             <button type="button" onclick="pauseHomeBgMedia()" title="暫停" style="flex:1; background: #f59e0b; color: #fff; border: none; border-radius: 8px; padding: 7px; font-size: 0.9rem; cursor: pointer;"><i class="fa-solid fa-pause"></i></button>
             <button type="button" onclick="stopHomeBgMedia()" title="停止" style="flex:1; background: #ef4444; color: #fff; border: none; border-radius: 8px; padding: 7px; font-size: 0.9rem; cursor: pointer;"><i class="fa-solid fa-stop"></i></button>
         </div>
     </div>
-
     <!-- 一鍵恢復系統預設配色與設定 -->
     <button type="button" onclick="resetAllHomeCustomizations()" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: #ffffff; border: none; border-radius: 12px; padding: 10px; font-size: 0.86rem; font-weight: 800; cursor: pointer; margin-top: 4px;">
         🔄 恢復預設所有配色與設定
     </button>
 </div>
-
 </body>
 </html>
