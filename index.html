@@ -2439,7 +2439,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzAUB4Y7S4DforHNoxrynX8O5RRhBDO_xAPWNWWMRXD69G9me-cFJ_8pc-01Vd9tqflRg/exec";     
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby7mwHH_Y-75XOHPdF2-dZf-DkOaTEUywpMqXQsWPDQdKv0JDPuv06_80vjquM0VDWEMA/exec";     
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -6866,7 +6866,8 @@ function getCurrentTimeSlotKey() {
     return 'night';
 }
 
-function loadHomeCustomConfig() {
+async function loadHomeCustomConfig() {
+    // 1. 先秒讀本機快取避免畫面閃爍
     const saved = localStorage.getItem('ai_home_custom_cfg_v1');
     if (saved) {
         try {
@@ -6880,10 +6881,55 @@ function loadHomeCustomConfig() {
         } catch (e) {}
     }
     applyAllHomeCustomizations();
+
+    // 2. 再向雲端 GAS 同步最新設定（手機與桌機雙向互通）
+    try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=getHomeConfig`);
+        const json = await res.json();
+        if (json && json.status === 'success') {
+            if (json.data) {
+                const cloudParsed = JSON.parse(json.data);
+                homeCustomConfig = {
+                    greetings: { ...DEFAULT_HOME_CONFIG.greetings, ...(cloudParsed.greetings || {}) },
+                    colors: { ...DEFAULT_HOME_CONFIG.colors, ...(cloudParsed.colors || {}) },
+                    backgrounds: { ...DEFAULT_HOME_CONFIG.backgrounds, ...(cloudParsed.backgrounds || {}) },
+                    mediaUrl: cloudParsed.mediaUrl || ''
+                };
+                localStorage.setItem('ai_home_custom_cfg_v1', JSON.stringify(homeCustomConfig));
+            } else {
+                // 若雲端已按 Reset 清空，同步還原為系統預設值
+                localStorage.removeItem('ai_home_custom_cfg_v1');
+                homeCustomConfig = JSON.parse(JSON.stringify(DEFAULT_HOME_CONFIG));
+                document.body.style.background = '';
+                ['.soul-preview-card.gratitude-theme', '.soul-preview-card.wish-theme', 'main.card', '.reminder-card', '.pill-gratitude', '.pill-highlight.pill-wish', '.pill-todo']
+                    .forEach(sel => { const el = document.querySelector(sel); if (el) el.style.removeProperty('background'); });
+                ['home-gratitude-badge', 'home-wish-badge']
+                    .forEach(id => { const el = document.getElementById(id); if (el) el.style.removeProperty('background'); });
+            }
+            applyAllHomeCustomizations();
+        }
+    } catch (err) {}
 }
 
-function saveHomeCustomConfig() {
-    localStorage.setItem('ai_home_custom_cfg_v1', JSON.stringify(homeCustomConfig));
+let homeConfigSyncTimer = null;
+function saveHomeCustomConfig(isReset = false) {
+    const jsonStr = isReset ? '' : JSON.stringify(homeCustomConfig);
+    if (isReset) localStorage.removeItem('ai_home_custom_cfg_v1');
+    else localStorage.setItem('ai_home_custom_cfg_v1', jsonStr);
+
+    // 防抖動延遲 600ms 寫入雲端，避免拉動色盤時連續發送過多請求
+    clearTimeout(homeConfigSyncTimer);
+    homeConfigSyncTimer = setTimeout(() => {
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mode: 'saveHomeConfig',
+                configJson: jsonStr
+            })
+        }).catch(() => {});
+    }, 600);
 }
 
 function applyAllHomeCustomizations() {
@@ -7096,7 +7142,7 @@ function stopHomeBgMedia() {
 function resetAllHomeCustomizations() {
     if (!confirm("確定要將首頁所有問候語、卡片顏色、背景漸層與音樂設定恢復為系統預設值嗎？")) return;
     stopHomeBgMedia();
-    localStorage.removeItem('ai_home_custom_cfg_v1');
+        saveHomeCustomConfig(true);
     homeCustomConfig = JSON.parse(JSON.stringify(DEFAULT_HOME_CONFIG));
     document.body.style.background = '';
     ['.soul-preview-card.gratitude-theme', '.soul-preview-card.wish-theme', 'main.card', '.reminder-card', '.pill-gratitude', '.pill-highlight.pill-wish', '.pill-todo']
@@ -7622,6 +7668,7 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
             <span>下色：<input type="color" id="cfgBgColor3" onchange="saveBgConfigFromForm()"></span>
         </div>
     </div>
+
     <!-- d. 首頁背景影音連結（YouTube / Google Drive 循環播放 ＋ 獨立儲存鈕） -->
     <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
         <div style="font-size: 0.88rem; font-weight: 800; color: #1e40af;">🎵 4. 首頁背景影音（循環播放）</div>
@@ -7640,5 +7687,6 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
         🔄 恢復預設所有配色與設定
     </button>
 </div>
+
 </body>
 </html>
