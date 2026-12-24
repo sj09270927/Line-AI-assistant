@@ -5277,12 +5277,15 @@ async function sendToGas(dataOrList) {
             '梁': '樑', '坟': '墳', '会': '會', '亲': '親', '结': '結', '网': '網', '畋': '畋', 
             '猎': '獵', '娶': '娶', '嫁': '嫁', '钻': '鑽', '产': '產'
         };
-         return String(str)
+        const traditionalStr = String(str)
             .split('')
             .map(ch => dict[ch] || ch)
-            .join('')
+            .join('');
+
+          return traditionalStr
             .replace(/冬月/g, '十一月')
             .replace(/臘月/g, '十二月')
+            .replace(/腊月/g, '十二月')
             .replace(/廿十/g, '二十')
             .replace(/廿/g, '二十');
     }
