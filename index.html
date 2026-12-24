@@ -1932,6 +1932,13 @@ main.card {
 
         <!-- 4. 底部麥克風（改法 C：原位精緻縮小版） -->
         <div class="voice-section">
+            <!-- ✨ 常用語音指令一鍵收藏捷徑列（可橫向滑動 ＋ 點 ⭐ 管理） -->
+            <div style="width: 100%; display: flex; align-items: center; gap: 6px; padding: 0 2px; margin-bottom: 2px;">
+                <button type="button" onclick="openVoiceShortcutModal()" title="管理常用指令捷徑" style="background: #eff6ff; border: 1.5px solid #93c5fd; color: #1d4ed8; height: 28px; padding: 0 9px; border-radius: 14px; font-size: 0.76rem; font-weight: 800; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px;">
+                    ⭐ 捷徑
+                </button>
+                <div id="homeVoiceShortcutsBar" style="display: flex; gap: 6px; overflow-x: auto; flex: 1; padding: 2px 0; scrollbar-width: none; -webkit-overflow-scrolling: touch;"></div>
+            </div>
             <div class="mic-wrapper" id="micWrapper">
                 <div class="mic-ripple"></div>
                 <div class="mic-ripple delay-1"></div>
@@ -4236,6 +4243,15 @@ async function parseCommand(rawText) {
         handleAlmanacQuery(text);
         return;
     }
+
+    // 1-B. 優先判斷「語音查帳」查詢（問花了多少錢、各分類或品項花費統計）
+    const isAskExpenseQuery = /(?:花|消費|支出|用|開銷).*(?:多少|幾元|幾塊|總共|合計|統計)|(?:多少|幾元|幾塊).*(?:花|消費|支出)|查.*(?:記帳|花費|支出|消費)/.test(text)
+        && !/提醒|叫我|通知|寫入日曆|排入日程/.test(text);
+
+    if (isAskExpenseQuery) {
+        await handleExpenseVoiceQuery(text);
+        return;
+    }
     // 2. 優先呼叫後端 Gemini 智慧拆解，若雲端未回傳則自動啟用本地複合解析備援
     statusText.innerText = "🧠 Gemini AI 正在理解您的指令...";
     let items = [];
@@ -4333,7 +4349,211 @@ async function parseCommand(rawText) {
     speak("抱歉，我沒有聽懂，請加上時間、金額或感恩心情再說一次。");
     voiceHint.innerText = "請點擊麥克風重新開始";
 }
+// ==================== 💰 語音智慧查帳引擎（附帶「📊 開啟統計明細」一鍵跳轉） ====================
+function jumpToStatsFromVoice(year, month, category, keyword) {
+    statsSelectedYear = year;
+    statsSelectedMonth = month;
+    selectedStatsCategory = category || '';
+    switchTabByName('stats');
+    const wrap = document.getElementById('expenseSearchBarWrap');
+    const inp = document.getElementById('expenseKeywordInput');
+    if (keyword) {
+        if (wrap) wrap.style.display = 'block';
+        if (inp) inp.value = keyword;
+    } else if (inp) {
+        inp.value = '';
+    }
+    setTimeout(() => renderStatsForSelectedMonth(), 80);
+}
 
+async function handleExpenseVoiceQuery(text) {
+    statusText.innerText = "💰 正在為您統計記帳明細...";
+    if (!Array.isArray(allExpenseRecords) || allExpenseRecords.length === 0) {
+        await loadStatsData();
+    }
+
+    const now = new Date();
+    let targetYear = now.getFullYear();
+    let targetMonth = now.getMonth() + 1;
+    let scopeType = 'month';
+    let dateLabel = `${targetYear}年${targetMonth}月`;
+    let targetDateStr = getTodayDateString();
+
+    if (/今天|今日/.test(text)) {
+        scopeType = 'day';
+        dateLabel = '今天';
+    } else if (/昨天|昨日/.test(text)) {
+        scopeType = 'day';
+        const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        targetDateStr = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, '0')}-${String(yest.getDate()).padStart(2, '0')}`;
+        dateLabel = '昨天';
+    } else if (/上個?月|上月/.test(text)) {
+        const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        targetYear = prev.getFullYear();
+        targetMonth = prev.getMonth() + 1;
+        dateLabel = `${targetYear}年${targetMonth}月（上個月）`;
+    } else if (/今年|本年/.test(text)) {
+        scopeType = 'year';
+        dateLabel = `${targetYear}年（今年）`;
+    } else if (/去年/.test(text)) {
+        scopeType = 'year';
+        targetYear -= 1;
+        dateLabel = `${targetYear}年（去年）`;
+    } else {
+        const mMatch = text.match(/(?:(20\d{2})年)?\s*(1[0-2]|[1-9]|一|二|三|四|五|六|七|八|九|十|十一|十二)\s*月/);
+        if (mMatch) {
+            const cnM = { '一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'十一':11,'十二':12 };
+            targetMonth = cnM[mMatch[2]] || parseInt(mMatch[2], 10);
+            if (mMatch[1]) targetYear = parseInt(mMatch[1], 10);
+            else if (targetMonth > (now.getMonth() + 1)) targetYear -= 1;
+            dateLabel = `${targetYear}年${targetMonth}月`;
+        }
+    }
+
+    const ymPrefix = `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
+    const yPrefix = `${targetYear}-`;
+    let scopedRecords = allExpenseRecords.filter(r => {
+        if (!r.date) return false;
+        if (scopeType === 'day') return r.date === targetDateStr;
+        if (scopeType === 'year') return r.date.startsWith(yPrefix);
+        return r.date.startsWith(ymPrefix);
+    });
+
+    let matchedCategory = '';
+    for (const c of userCategories) {
+        if (c.name && text.includes(c.name)) {
+            matchedCategory = c.name;
+            break;
+        }
+    }
+
+    let itemKeyword = '';
+    if (!matchedCategory) {
+        const cleaned = text
+            .replace(/今天|今日|昨天|昨日|這個月|本月|上個月|上月|今年|去年|總共|合計|一共|大概|約|花了|花費|消費|支出|用了|開銷|多少錢|多少|幾元|幾塊|查詢|查一下|請問|幫我|的|買|吃|喝|看|去/g, '')
+            .replace(/(?:20\d{2}年)?\s*(?:1[0-2]|[1-9]|一|二|三|四|五|六|七|八|九|十|十一|十二)\s*月/g, '')
+            .replace(/[？?！!。，,\s]/g, '')
+            .trim();
+        if (cleaned.length >= 1 && cleaned.length <= 10) {
+            itemKeyword = cleaned;
+        }
+    }
+
+    if (matchedCategory) {
+        scopedRecords = scopedRecords.filter(r => (r.category || '其他') === matchedCategory);
+    } else if (itemKeyword) {
+        scopedRecords = scopedRecords.filter(r => (r.content || '').toLowerCase().includes(itemKeyword.toLowerCase()));
+    }
+
+    const totalAmt = scopedRecords.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+    const count = scopedRecords.length;
+    const filterDesc = matchedCategory ? `【${matchedCategory}】` : (itemKeyword ? `「${itemKeyword}」` : '');
+
+    let replyText = '';
+    let detailLines = '';
+
+    if (count === 0) {
+        replyText = `${dateLabel}${filterDesc}目前沒有查到任何消費紀錄喔！`;
+    } else if (matchedCategory || itemKeyword) {
+        replyText = `${dateLabel}${filterDesc}總共消費了 ${count} 筆，合計 ${totalAmt.toLocaleString()} 元。`;
+        detailLines = '\n' + scopedRecords.slice(0, 5).map(r => `• ${r.date.slice(5)} ${r.content} $${Number(r.amount).toLocaleString()}`).join('\n');
+    } else {
+        const catMap = {};
+        scopedRecords.forEach(r => {
+            const c = r.category || '其他';
+            catMap[c] = (catMap[c] || 0) + (Number(r.amount) || 0);
+        });
+        const topCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        const topStr = topCats.map(([c, v]) => `${c} ${v.toLocaleString()}元`).join('、');
+        replyText = `${dateLabel}共有 ${count} 筆消費，總支出為 ${totalAmt.toLocaleString()} 元。其中花費最多的是：${topStr}。`;
+        detailLines = '\n' + topCats.map(([c, v]) => `• ${c}：$${v.toLocaleString()}`).join('\n');
+    }
+
+    statusText.innerText = `💰 查帳完成（共 ${count} 筆）`;
+    const safeCatArg = matchedCategory.replace(/'/g, "\\'");
+    const safeKwArg = itemKeyword.replace(/'/g, "\\'");
+    resultText.innerHTML = `<div>💰 ${escapeHtml(replyText + detailLines).replace(/\n/g, '<br>')}</div>` +
+        `<button type="button" onclick="jumpToStatsFromVoice(${targetYear}, ${targetMonth}, '${safeCatArg}', '${safeKwArg}')" style="margin-top:8px; background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%); color:#fff; border:none; padding:7px 13px; border-radius:11px; font-size:0.84rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 3px 8px rgba(37,99,235,0.25);">📊 開啟統計明細 ↗</button>`;
+    voiceHint.innerText = "請點擊麥克風開始";
+    speak(replyText);
+}
+
+// ==================== ⭐ 常用語音指令一鍵收藏捷徑（同步至雲端「首頁設定」） ====================
+const DEFAULT_VOICE_SHORTCUTS = [
+    { label: '💰 本月花費', cmd: '這個月總共花了多少錢？' },
+    { label: '🍱 本月餐飲', cmd: '這個月餐飲花了多少錢？' },
+    { label: '📅 今日農民曆', cmd: '今天農民曆適合做什麼？' },
+    { label: '🕯️ 祭祀吉日', cmd: '最近一個月祭祀吉日' }
+];
+
+function getActiveVoiceShortcuts() {
+    return (Array.isArray(homeCustomConfig.shortcuts) && homeCustomConfig.shortcuts.length > 0)
+        ? homeCustomConfig.shortcuts
+        : DEFAULT_VOICE_SHORTCUTS;
+}
+
+function renderVoiceShortcutsBar() {
+    const bar = document.getElementById('homeVoiceShortcutsBar');
+    if (!bar) return;
+    const list = getActiveVoiceShortcuts();
+    bar.innerHTML = list.map((item, idx) =>
+        `<button type="button" onclick="triggerVoiceShortcut(${idx})" style="background:rgba(255,255,255,0.92); border:1px solid #bfdbfe; color:#1e3a8a; height:28px; padding:0 11px; border-radius:14px; font-size:0.78rem; font-weight:800; white-space:nowrap; cursor:pointer; flex-shrink:0; box-shadow:0 2px 5px rgba(37,99,235,0.08);">${escapeHtml(item.label)}</button>`
+    ).join('');
+}
+
+function triggerVoiceShortcut(idx) {
+    const list = getActiveVoiceShortcuts();
+    const item = list[idx];
+    if (!item || !item.cmd) return;
+    resultText.innerText = `⭐ 捷徑指令：${item.cmd}`;
+    parseCommand(item.cmd);
+}
+
+function openVoiceShortcutModal() {
+    if (!Array.isArray(homeCustomConfig.shortcuts) || homeCustomConfig.shortcuts.length === 0) {
+        homeCustomConfig.shortcuts = JSON.parse(JSON.stringify(DEFAULT_VOICE_SHORTCUTS));
+    }
+    renderVoiceShortcutManageList();
+    openModal('voiceShortcutModal');
+}
+
+function renderVoiceShortcutManageList() {
+    const container = document.getElementById('voiceShortcutManageList');
+    if (!container) return;
+    const list = getActiveVoiceShortcuts();
+    container.innerHTML = list.map((item, idx) => `
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:8px 11px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="flex:1; min-width:0;">
+                <div style="font-size:0.86rem; font-weight:800; color:#1e40af;">${escapeHtml(item.label)}</div>
+                <div style="font-size:0.78rem; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.cmd)}</div>
+            </div>
+            <button type="button" onclick="deleteVoiceShortcutItem(${idx})" style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:4px 8px; border-radius:8px; font-size:0.76rem; font-weight:700; cursor:pointer; flex-shrink:0;">刪除</button>
+        </div>
+    `).join('');
+}
+
+function addVoiceShortcutItem() {
+    const label = document.getElementById('newShortcutLabelInput').value.trim();
+    const cmd = document.getElementById('newShortcutCmdInput').value.trim();
+    if (!label || !cmd) { alert("請填寫按鈕短名稱與完整指令喔！"); return; }
+    if (!Array.isArray(homeCustomConfig.shortcuts)) {
+        homeCustomConfig.shortcuts = JSON.parse(JSON.stringify(DEFAULT_VOICE_SHORTCUTS));
+    }
+    homeCustomConfig.shortcuts.push({ label, cmd });
+    document.getElementById('newShortcutLabelInput').value = '';
+    document.getElementById('newShortcutCmdInput').value = '';
+    saveHomeCustomConfig(false, true);
+    renderVoiceShortcutsBar();
+    renderVoiceShortcutManageList();
+}
+
+function deleteVoiceShortcutItem(idx) {
+    if (!Array.isArray(homeCustomConfig.shortcuts)) return;
+    homeCustomConfig.shortcuts.splice(idx, 1);
+    saveHomeCustomConfig(false, true);
+    renderVoiceShortcutsBar();
+    renderVoiceShortcutManageList();
+}
 function handleConfirmation(text) {
 resultText.innerText = "您的確認回答：" + text;
 if (text.includes("不") || text.includes("錯") || text.includes("取消") || text.includes("改")) {
@@ -6879,7 +7099,8 @@ function mergeWithDefaultHomeConfig(parsed) {
         greetings: mergedGreetings,
         colors: { ...DEFAULT_HOME_CONFIG.colors, ...(parsed.colors || {}) },
         backgrounds: { ...DEFAULT_HOME_CONFIG.backgrounds, ...(parsed.backgrounds || {}) },
-        mediaUrl: parsed.mediaUrl || ''
+        mediaUrl: parsed.mediaUrl || '',
+        shortcuts: Array.isArray(parsed.shortcuts) ? parsed.shortcuts : null
     };
 }
 
@@ -7008,11 +7229,14 @@ function applyAllHomeCustomizations() {
 
     const miniBar = document.getElementById('homeMiniPlayerBar');
     if (miniBar) miniBar.style.display = homeCustomConfig.mediaUrl ? 'flex' : 'none';
+    renderVoiceShortcutsBar();
 }
+
 
 updateGreetingByTime = function() {
     applyAllHomeCustomizations();
 };
+
 function openHomeDrawer() {
     const st = document.getElementById('homeCloudSyncStatus'); if (st) st.style.display = 'none';
     const slot = getCurrentTimeSlotKey();
@@ -7754,6 +7978,23 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
         🔄 恢復預設所有配色與設定
     </button>
 </div>
-
+<!-- 彈出視窗 16：常用語音指令一鍵收藏捷徑管理（同步至雲端「首頁設定」） -->
+<div class="modal-backdrop" id="voiceShortcutModal" onclick="closeModal('voiceShortcutModal')">
+    <div class="modal-card" style="max-height: 84vh;" onclick="event.stopPropagation()">
+        <div class="modal-title">
+            <span>⭐ 常用語音指令一鍵捷徑</span>
+            <button class="modal-close" onclick="closeModal('voiceShortcutModal')">✕</button>
+        </div>
+        <p style="font-size: 0.8rem; color: #64748b; line-height: 1.45;">
+            點擊首頁膠囊即可<strong>免開口一鍵執行查詢或記錄</strong>（支援手機與桌機雲端同步）。
+        </p>
+        <div style="background: #f8fafc; border: 1.5px solid #93c5fd; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
+            <input type="text" id="newShortcutLabelInput" class="chant-input" style="margin-top: 0; border-color: #bfdbfe; color: #1e3a8a; font-size: 0.86rem;" placeholder="按鈕短名稱（例如：💰 本月花費、🕯️ 祭祀吉日）">
+            <input type="text" id="newShortcutCmdInput" class="chant-input" style="margin-top: 0; border-color: #bfdbfe; color: #1e3a8a; font-size: 0.86rem;" placeholder="完整指令（例如：這個月總共花了多少錢？）">
+            <button type="button" onclick="addVoiceShortcutItem()" class="action-btn" style="padding: 8px; font-size: 0.85rem;">➕ 新增捷徑並同步雲端</button>
+        </div>
+        <div id="voiceShortcutManageList" style="display: flex; flex-direction: column; gap: 7px; max-height: 40vh; overflow-y: auto; padding-right: 4px;"></div>
+    </div>
+</div>
 </body>
 </html>
