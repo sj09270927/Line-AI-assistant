@@ -5335,7 +5335,7 @@ async function sendToGas(dataOrList) {
         return names;
     }
 
-    function renderMemoGroups() {
+        function renderMemoGroups() {
         const container = document.getElementById('memoGroupsListContainer');
         if (!container) return;
         const groupNames = new Array();
@@ -5351,20 +5351,45 @@ async function sendToGas(dataOrList) {
         }
         let html = '';
         groupNames.forEach((gName, idx) => {
-            html += `<div style="background:#eff6ff; border:1px solid #bfdbfe; padding:11px 13px; border-radius:15px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <div onclick="openMemoGroupDetailModal(${idx})" style="flex:1; cursor:pointer; display:flex; align-items:center; gap:8px; min-width:0;">
-                    <span style="font-weight:800; color:#1e40af; font-size:0.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📌 ${escapeHtml(gName)}</span>
-                    <span style="font-size:0.75rem; background:#dbeafe; color:#1d4ed8; padding:2px 7px; border-radius:9px; font-weight:700; flex-shrink:0;">${groupCounts[gName]} 則</span>
+            const canUp = idx > 0;
+            const canDown = idx < groupNames.length - 1;
+            html += `<div style="background:#eff6ff; border:1px solid #bfdbfe; padding:10px 11px; border-radius:15px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <div onclick="openMemoGroupDetailModal(${idx})" style="flex:1; cursor:pointer; display:flex; align-items:center; gap:6px; min-width:0;">
+                    <span style="font-weight:800; color:#1e40af; font-size:0.94rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📌 ${escapeHtml(gName)}</span>
+                    <span style="font-size:0.74rem; background:#dbeafe; color:#1d4ed8; padding:2px 6px; border-radius:9px; font-weight:700; flex-shrink:0;">${groupCounts[gName]} 則</span>
                 </div>
-                <div style="display:flex; gap:5px; flex-shrink:0;">
-                    <button type="button" onclick="openMemoGroupModal(${idx})" style="background:#ffffff; border:1px solid #93c5fd; color:#2563eb; padding:4px 8px; border-radius:8px; font-size:0.76rem; font-weight:700; cursor:pointer;">改標題</button>
-                    <button type="button" onclick="deleteMemoGroup(${idx})" style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:4px 8px; border-radius:8px; font-size:0.76rem; font-weight:700; cursor:pointer;">刪除</button>
+                <div style="display:flex; gap:4px; flex-shrink:0; align-items:center;">
+                    <button type="button" ${canUp ? '' : 'disabled'} onclick="moveMemoGroup(${idx}, -1)" title="上移標題" style="background:#ffffff; border:1px solid #93c5fd; color:${canUp ? '#1d4ed8' : '#cbd5e1'}; padding:4px 6px; border-radius:7px; font-size:0.74rem; font-weight:800; cursor:${canUp ? 'pointer' : 'default'};">▲</button>
+                    <button type="button" ${canDown ? '' : 'disabled'} onclick="moveMemoGroup(${idx}, 1)" title="下移標題" style="background:#ffffff; border:1px solid #93c5fd; color:${canDown ? '#1d4ed8' : '#cbd5e1'}; padding:4px 6px; border-radius:7px; font-size:0.74rem; font-weight:800; cursor:${canDown ? 'pointer' : 'default'};">▼</button>
+                    <button type="button" onclick="openMemoGroupModal(${idx})" style="background:#ffffff; border:1px solid #93c5fd; color:#2563eb; padding:4px 7px; border-radius:8px; font-size:0.75rem; font-weight:700; cursor:pointer;">改標題</button>
+                    <button type="button" onclick="deleteMemoGroup(${idx})" style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:4px 7px; border-radius:8px; font-size:0.75rem; font-weight:700; cursor:pointer;">刪除</button>
                 </div>
             </div>`;
         });
         container.innerHTML = html;
         if (activeMemoGroupTitle) renderVoiceTipsList();
     }
+
+    function moveMemoGroup(groupIdx, delta) {
+        const groupNames = getUniqueMemoGroupNames();
+        const targetIdx = groupIdx + delta;
+        if (targetIdx < 0 || targetIdx >= groupNames.length) return;
+
+        // 互換兩個標題群組的順序，並依照新標題順序重組 userVoiceTips
+        const temp = groupNames[groupIdx];
+        groupNames[groupIdx] = groupNames[targetIdx];
+        groupNames[targetIdx] = temp;
+
+        const reordered = [];
+        groupNames.forEach(gName => {
+            userVoiceTips.forEach(it => {
+                if ((it.label || '自訂備忘').trim() === gName) reordered.push(it);
+            });
+        });
+        userVoiceTips = reordered;
+        syncVoiceTipsToCloud();
+    }
+
     function openMemoGroupModal(groupIdx) {
         const names = getUniqueMemoGroupNames();
         const oldTitle = groupIdx >= 0 ? names[groupIdx] : "";
@@ -5402,26 +5427,47 @@ async function sendToGas(dataOrList) {
         renderVoiceTipsList();
         openModal('voiceTipsModal');
     }
-
-    function renderVoiceTipsList() {
+        function renderVoiceTipsList() {
         const container = document.getElementById('voiceTipsScrollList');
         if (!container) return;
-        const filtered = userVoiceTips.map((item, idx) => ({ ...item, _realIdx: idx })).filter(it => (it.label || '').trim() === activeMemoGroupTitle && it.text && it.text.trim());
+        const filtered = userVoiceTips
+            .map((item, idx) => ({ ...item, _realIdx: idx }))
+            .filter(it => (it.label || '').trim() === activeMemoGroupTitle && it.text && it.text.trim());
         if (filtered.length === 0) {
             container.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:0.88rem; padding:14px 0;">此標題下尚無內容，請點擊右上方「➕ 新增提示」建立！</p>';
             return;
         }
         let html = '';
-        filtered.forEach(item => {
+        filtered.forEach((item, pos) => {
+            const canUp = pos > 0;
+            const canDown = pos < filtered.length - 1;
+            const prevRealIdx = canUp ? filtered[pos - 1]._realIdx : -1;
+            const nextRealIdx = canDown ? filtered[pos + 1]._realIdx : -1;
+
             html += `<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:13px; padding:11px 13px; display:flex; flex-direction:column; gap:6px;">
-                <div style="display:flex; justify-content:flex-end; gap:6px;">
-                    <button type="button" onclick="openVoiceTipForm(${item._realIdx})" style="background:#ffffff; border:1px solid #93c5fd; color:#2563eb; padding:3px 9px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">✏️ 修改</button>
-                    <button type="button" onclick="deleteVoiceTipItem(${item._realIdx})" style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:3px 9px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">🗑️ 刪除</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <div style="display:flex; gap:5px;">
+                        <button type="button" ${canUp ? '' : 'disabled'} onclick="swapVoiceTipItems(${item._realIdx}, ${prevRealIdx})" title="上移此則" style="background:#ffffff; border:1px solid #93c5fd; color:${canUp ? '#1d4ed8' : '#cbd5e1'}; padding:3px 8px; border-radius:7px; font-size:0.76rem; font-weight:800; cursor:${canUp ? 'pointer' : 'default'};">▲ 上移</button>
+                        <button type="button" ${canDown ? '' : 'disabled'} onclick="swapVoiceTipItems(${item._realIdx}, ${nextRealIdx})" title="下移此則" style="background:#ffffff; border:1px solid #93c5fd; color:${canDown ? '#1d4ed8' : '#cbd5e1'}; padding:3px 8px; border-radius:7px; font-size:0.76rem; font-weight:800; cursor:${canDown ? 'pointer' : 'default'};">▼ 下移</button>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" onclick="openVoiceTipForm(${item._realIdx})" style="background:#ffffff; border:1px solid #93c5fd; color:#2563eb; padding:3px 9px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">✏️ 修改</button>
+                        <button type="button" onclick="deleteVoiceTipItem(${item._realIdx})" style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:3px 9px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">🗑️ 刪除</button>
+                    </div>
                 </div>
                 <div style="font-size:0.92rem; color:#1e3a8a; line-height:1.55; white-space:pre-wrap; word-break:break-word;">${escapeHtml(item.text)}</div>
             </div>`;
         });
         container.innerHTML = html;
+    }
+
+    function swapVoiceTipItems(idxA, idxB) {
+        if (idxA < 0 || idxB < 0 || !userVoiceTips[idxA] || !userVoiceTips[idxB]) return;
+        const temp = userVoiceTips[idxA];
+        userVoiceTips[idxA] = userVoiceTips[idxB];
+        userVoiceTips[idxB] = temp;
+        syncVoiceTipsToCloud();
+        renderVoiceTipsList();
     }
 
     function openVoiceTipForm(realIdx) {
