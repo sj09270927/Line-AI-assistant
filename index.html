@@ -1833,29 +1833,33 @@ main.card {
 <div class="phone-container">
     <!-- 分頁 1：首頁 -->
     <div id="page-home" class="page-section">
-        <!-- 1. 頂部三欄並排：左(雙曆) - 中(問候語) - 右(動態揮手機氣人) -->
+        <!-- 1. 頂部三欄並排：左(點擊開啟設定機器人) - 中(問候語+精巧播放器) - 右(雙曆) -->
         <header class="header-section">
-            <!-- 左邊：陽曆/農曆雙曆小方卡 -->
-    <div class="mini-lunar-card" onclick="openAlmanacModal()" title="點擊查看今日農民曆與當日行程">
-      <span class="mini-lunar-dot" id="miniLunarEventDot"></span>
-    <div class="mini-lunar-top" id="miniSolarMonthWeek">12月 週六</div>
-    <div class="mini-lunar-day" id="miniSolarDay">12</div>
-    <div class="mini-lunar-sub" id="miniLunarText">十一月初四</div>
-  </div>
-
-
-            <!-- 中間：問候語 -->
-            <div class="greeting-box">
-                <h1 class="greeting-title" id="greetingTitle">早安！🌞</h1>
-                <p class="greeting-sub" id="subTitle">又是美好幸運的一天開始喔！💖<br>請點擊麥克風後開始說話...</p>
-            </div>
-
-            <!-- 右邊：雙圖交替揮手＋踏步躍動機器人 -->
-            <div class="robot-wrapper">
+            <!-- 左邊：動態揮手機器人（點擊滑出首頁個人化設定選單） -->
+            <div class="robot-wrapper" onclick="openHomeDrawer()" title="點擊開啟首頁個人化設定" style="cursor: pointer;">
                 <img src="robot1.png" alt="AI語音助理">
                 <img src="robot2.png" alt="AI語音助理揮手" class="robot-img-wave">
             </div>
+            <!-- 中間：問候語 ＋ 精巧純圖標背景音樂控制 -->
+            <div class="greeting-box">
+                <h1 class="greeting-title" id="greetingTitle">早安！🌞</h1>
+                <p class="greeting-sub" id="subTitle">又是美好幸運的一天開始喔！💖<br>請點擊麥克風後開始說話...</p>
+                <div id="homeMiniPlayerBar" style="display: none; justify-content: center; gap: 6px; margin-top: 5px;">
+                    <button type="button" onclick="playHomeBgMedia()" title="播放" style="background: #10b981; color: #fff; border: none; width: 28px; height: 24px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><i class="fa-solid fa-play"></i></button>
+                    <button type="button" onclick="pauseHomeBgMedia()" title="暫停" style="background: #f59e0b; color: #fff; border: none; width: 28px; height: 24px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><i class="fa-solid fa-pause"></i></button>
+                    <button type="button" onclick="stopHomeBgMedia()" title="停止" style="background: #ef4444; color: #fff; border: none; width: 28px; height: 24px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><i class="fa-solid fa-stop"></i></button>
+                </div>
+            </div>
+
+            <!-- 右邊：陽曆/農曆雙曆小方卡 -->
+            <div class="mini-lunar-card" onclick="openAlmanacModal()" title="點擊查看今日農民曆與當日行程">
+                <span class="mini-lunar-dot" id="miniLunarEventDot"></span>
+                <div class="mini-lunar-top" id="miniSolarMonthWeek">12月 週六</div>
+                <div class="mini-lunar-day" id="miniSolarDay">12</div>
+                <div class="mini-lunar-sub" id="miniLunarText">十一月初四</div>
+            </div>
         </header>
+
 
         <!-- 2. 由上到下整齊排列：感恩 -> 願想 -> 待辦（統一膠囊襯底白字與一致字級） -->
         <div class="soul-preview-group">
@@ -2099,9 +2103,9 @@ main.card {
                     <button type="button" onclick="stepStatsMonth(1)" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; width: 30px; height: 30px; border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0;">▶</button>
                 </div>
 
-                <!-- 右上角保留記一筆按鈕 -->
-                <button type="button" onclick="openExpenseEditModal(-1)" style="background: #2563eb; color: #ffffff; border: none; padding: 8px 11px; border-radius: 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;">
-                    ➕ 記一筆
+               <!-- 右上角反白加粗大＋按鈕 -->
+                <button type="button" onclick="openExpenseEditModal(-1)" title="記一筆" style="background: #2563eb; color: #ffffff; border: none; width: 38px; height: 38px; border-radius: 12px; font-size: 1.45rem; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 8px rgba(37,99,235,0.28);">
+                    ＋
                 </button>
             </div>
 
@@ -6829,7 +6833,255 @@ function confirmInvoiceAction(invIdx) {
     }
     renderInvoiceMatchList();
 }
+// ==================== 🤖 首頁左側抽屜設定、色盤自訂、分時段背景、影音循環與 Reset ====================
+const DEFAULT_HOME_CONFIG = {
+    greetings: {
+        morning:   { title: '早安！', emoji: '🌞', size: '1.55rem', sub: '又是美好幸運的一天開始喔！💖<br>請點擊麥克風後開始說話...' },
+        afternoon: { title: '午安！', emoji: '☀️', size: '1.55rem', sub: '下午也要保持活力喔！<br>有什麼需要我幫忙的嗎？' },
+        evening:   { title: '晚安！', emoji: '🌙', size: '1.55rem', sub: '辛苦一天了！<br>明天有什麼行程要記錄嗎？' },
+        night:     { title: '夜深了！', emoji: '✨', size: '1.55rem', sub: '還沒睡嗎？記得早點休息喔！<br>有什麼想法想先記下來嗎？' }
+    },
+    colors: {
+        cardGrat: '#ffe4e6', cardWish: '#dcfce7', cardTodo: '#e0f2fe', cardRem: '#fef9c3',
+        pillGrat: '#e11d48', badgeGrat:'#fda4af', pillWish: '#16a34a', badgeWish:'#86efac', pillTodo: '#2563eb'
+    },
+    backgrounds: {
+        morning:   { type: 'gradient', c1: '#e0f2fe', c2: '#f0fdf4', c3: '#bae6fd' },
+        afternoon: { type: 'gradient', c1: '#e0f2fe', c2: '#f0fdf4', c3: '#bae6fd' },
+        evening:   { type: 'gradient', c1: '#e0f2fe', c2: '#f0fdf4', c3: '#bae6fd' },
+        night:     { type: 'gradient', c1: '#e0f2fe', c2: '#f0fdf4', c3: '#bae6fd' }
+    },
+    mediaUrl: ''
+};
 
+let homeCustomConfig = JSON.parse(JSON.stringify(DEFAULT_HOME_CONFIG));
+
+function getCurrentTimeSlotKey() {
+    const taiwanTime = new Date().toLocaleString("en-US", { timeZone: "Asia/Taipei" });
+    const h = new Date(taiwanTime).getHours();
+    if (h >= 6 && h < 12) return 'morning';
+    if (h >= 12 && h < 18) return 'afternoon';
+    if (h >= 18 && h < 24) return 'evening';
+    return 'night';
+}
+
+function loadHomeCustomConfig() {
+    const saved = localStorage.getItem('ai_home_custom_cfg_v1');
+    if (saved) {
+        try {
+            const parsed = JSON.parse(saved);
+            homeCustomConfig = {
+                greetings: { ...DEFAULT_HOME_CONFIG.greetings, ...(parsed.greetings || {}) },
+                colors: { ...DEFAULT_HOME_CONFIG.colors, ...(parsed.colors || {}) },
+                backgrounds: { ...DEFAULT_HOME_CONFIG.backgrounds, ...(parsed.backgrounds || {}) },
+                mediaUrl: parsed.mediaUrl || ''
+            };
+        } catch (e) {}
+    }
+    applyAllHomeCustomizations();
+}
+
+function saveHomeCustomConfig() {
+    localStorage.setItem('ai_home_custom_cfg_v1', JSON.stringify(homeCustomConfig));
+}
+
+function applyAllHomeCustomizations() {
+    const slot = getCurrentTimeSlotKey();
+    const g = homeCustomConfig.greetings[slot] || DEFAULT_HOME_CONFIG.greetings[slot];
+    if (greetingTitle) {
+        greetingTitle.innerHTML = `${escapeHtml(g.title)}${escapeHtml(g.emoji)}`;
+        greetingTitle.style.fontSize = g.size || '1.55rem';
+    }
+    if (subTitle && g.sub) subTitle.innerHTML = g.sub;
+
+    const c = homeCustomConfig.colors;
+    const gratCard = document.querySelector('.soul-preview-card.gratitude-theme');
+    const wishCard = document.querySelector('.soul-preview-card.wish-theme');
+    const todoCard = document.querySelector('main.card');
+    const remCard  = document.querySelector('.reminder-card');
+    if (gratCard) gratCard.style.setProperty('background', c.cardGrat, 'important');
+    if (wishCard) wishCard.style.setProperty('background', c.cardWish, 'important');
+    if (todoCard) todoCard.style.setProperty('background', c.cardTodo, 'important');
+    if (remCard)  remCard.style.setProperty('background', c.cardRem, 'important');
+
+    const pGrat = document.querySelector('.pill-gratitude');
+    const bGrat = document.getElementById('home-gratitude-badge');
+    const pWish = document.querySelector('.pill-highlight.pill-wish');
+    const bWish = document.getElementById('home-wish-badge');
+    const pTodo = document.querySelector('.pill-todo');
+    if (pGrat) pGrat.style.setProperty('background', c.pillGrat, 'important');
+    if (bGrat) bGrat.style.setProperty('background', c.badgeGrat, 'important');
+    if (pWish) pWish.style.setProperty('background', c.pillWish, 'important');
+    if (bWish) bWish.style.setProperty('background', c.badgeWish, 'important');
+    if (pTodo) pTodo.style.setProperty('background', c.pillTodo, 'important');
+
+    const bg = homeCustomConfig.backgrounds[slot] || DEFAULT_HOME_CONFIG.backgrounds[slot];
+    document.body.style.background = (bg.type === 'solid')
+        ? bg.c1
+        : `linear-gradient(to bottom, ${bg.c1}, ${bg.c2} 50%, ${bg.c3})`;
+
+    const miniBar = document.getElementById('homeMiniPlayerBar');
+    if (miniBar) miniBar.style.display = homeCustomConfig.mediaUrl ? 'flex' : 'none';
+}
+
+updateGreetingByTime = function() {
+    applyAllHomeCustomizations();
+};
+function openHomeDrawer() {
+    const slot = getCurrentTimeSlotKey();
+    document.getElementById('cfgGreetPeriod').value = slot;
+    document.getElementById('cfgBgPeriod').value = slot;
+    loadGreetingConfigToForm();
+    loadBgConfigToForm();
+
+    const c = homeCustomConfig.colors;
+    document.getElementById('clrCardGrat').value = c.cardGrat;
+    document.getElementById('clrCardWish').value = c.cardWish;
+    document.getElementById('clrCardTodo').value = c.cardTodo;
+    document.getElementById('clrCardRem').value  = c.cardRem;
+    document.getElementById('clrPillGrat').value = c.pillGrat;
+    document.getElementById('clrBadgeGrat').value= c.badgeGrat;
+    document.getElementById('clrPillWish').value = c.pillWish;
+    document.getElementById('clrBadgeWish').value= c.badgeWish;
+    document.getElementById('clrPillTodo').value = c.pillTodo;
+    document.getElementById('cfgHomeMediaUrl').value = homeCustomConfig.mediaUrl || '';
+
+    document.getElementById('homeDrawerBackdrop').style.display = 'block';
+    setTimeout(() => document.getElementById('homeDrawerPanel').classList.add('open'), 10);
+}
+
+function closeHomeDrawer() {
+    document.getElementById('homeDrawerPanel').classList.remove('open');
+    setTimeout(() => document.getElementById('homeDrawerBackdrop').style.display = 'none', 240);
+}
+
+function loadGreetingConfigToForm() {
+    const p = document.getElementById('cfgGreetPeriod').value;
+    const g = homeCustomConfig.greetings[p];
+    document.getElementById('cfgGreetTitle').value = g.title;
+    document.getElementById('cfgGreetEmoji').value = g.emoji;
+    document.getElementById('cfgGreetSize').value  = g.size || '1.55rem';
+}
+
+function saveGreetingConfigFromForm() {
+    const p = document.getElementById('cfgGreetPeriod').value;
+    homeCustomConfig.greetings[p].title = document.getElementById('cfgGreetTitle').value.trim() || '你好！';
+    homeCustomConfig.greetings[p].emoji = document.getElementById('cfgGreetEmoji').value.trim();
+    homeCustomConfig.greetings[p].size  = document.getElementById('cfgGreetSize').value;
+    saveHomeCustomConfig();
+    applyAllHomeCustomizations();
+}
+
+function applyCustomHomeColors() {
+    homeCustomConfig.colors = {
+        cardGrat: document.getElementById('clrCardGrat').value,
+        cardWish: document.getElementById('clrCardWish').value,
+        cardTodo: document.getElementById('clrCardTodo').value,
+        cardRem:  document.getElementById('clrCardRem').value,
+        pillGrat: document.getElementById('clrPillGrat').value,
+        badgeGrat:document.getElementById('clrBadgeGrat').value,
+        pillWish: document.getElementById('clrPillWish').value,
+        badgeWish:document.getElementById('clrBadgeWish').value,
+        pillTodo: document.getElementById('clrPillTodo').value
+    };
+    saveHomeCustomConfig();
+    applyAllHomeCustomizations();
+}
+
+function loadBgConfigToForm() {
+    const p = document.getElementById('cfgBgPeriod').value;
+    const bg = homeCustomConfig.backgrounds[p];
+    document.querySelectorAll('input[name="cfgBgType"]').forEach(r => { r.checked = (r.value === bg.type); });
+    document.getElementById('cfgBgColor1').value = bg.c1;
+    document.getElementById('cfgBgColor2').value = bg.c2;
+    document.getElementById('cfgBgColor3').value = bg.c3;
+}
+
+function saveBgConfigFromForm() {
+    const p = document.getElementById('cfgBgPeriod').value;
+    const typeVal = document.querySelector('input[name="cfgBgType"]:checked').value;
+    homeCustomConfig.backgrounds[p] = {
+        type: typeVal,
+        c1: document.getElementById('cfgBgColor1').value,
+        c2: document.getElementById('cfgBgColor2').value,
+        c3: document.getElementById('cfgBgColor3').value
+    };
+    saveHomeCustomConfig();
+    applyAllHomeCustomizations();
+}
+
+function saveAndPlayHomeBgMedia() {
+    const url = document.getElementById('cfgHomeMediaUrl').value.trim();
+    homeCustomConfig.mediaUrl = url;
+    saveHomeCustomConfig();
+    applyAllHomeCustomizations();
+    playHomeBgMedia();
+}
+
+async function playHomeBgMedia() {
+    const url = homeCustomConfig.mediaUrl;
+    if (!url) { alert("請先貼上 YouTube 或 Google Drive 連結喔！"); return; }
+    const videoId = extractYouTubeVideoId(url);
+    const driveId = extractGoogleDriveFileId(url);
+    const driveAudio = document.getElementById('driveAudioPlayer');
+
+    if (driveId) {
+        if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+        if (driveAudio.src && driveAudio.dataset.driveId === driveId) {
+            driveAudio.loop = true;
+            driveAudio.play();
+            return;
+        }
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=getDriveAudio&id=${driveId}`);
+        const json = await res.json();
+        if (json.status === 'success' && json.dataUrl) {
+            driveAudio.src = json.dataUrl;
+            driveAudio.dataset.driveId = driveId;
+            driveAudio.loop = true;
+            driveAudio.play();
+        }
+    } else if (videoId) {
+        if (driveAudio) driveAudio.pause();
+        if (!ytPlayer && ytApiReady) {
+            ytPlayer = new YT.Player('ytAudioPlayer', {
+                height: '1', width: '1', videoId: videoId,
+                playerVars: { autoplay: 1, loop: 1, playlist: videoId, playsinline: 1 },
+                events: { onReady: e => e.target.playVideo() }
+            });
+        } else if (ytPlayer) {
+            ytPlayer.loadVideoById({ videoId: videoId, startSeconds: 0 });
+        }
+    }
+}
+
+function pauseHomeBgMedia() {
+    if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+    const driveAudio = document.getElementById('driveAudioPlayer');
+    if (driveAudio) driveAudio.pause();
+}
+
+function stopHomeBgMedia() {
+    if (ytPlayer && typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
+    const driveAudio = document.getElementById('driveAudioPlayer');
+    if (driveAudio) { driveAudio.pause(); driveAudio.currentTime = 0; }
+}
+
+function resetAllHomeCustomizations() {
+    if (!confirm("確定要將首頁所有問候語、卡片顏色、背景漸層與音樂設定恢復為系統預設值嗎？")) return;
+    stopHomeBgMedia();
+    localStorage.removeItem('ai_home_custom_cfg_v1');
+    homeCustomConfig = JSON.parse(JSON.stringify(DEFAULT_HOME_CONFIG));
+    document.body.style.background = '';
+    ['.soul-preview-card.gratitude-theme', '.soul-preview-card.wish-theme', 'main.card', '.reminder-card', '.pill-gratitude', '.pill-highlight.pill-wish', '.pill-todo']
+        .forEach(sel => { const el = document.querySelector(sel); if (el) el.style.removeProperty('background'); });
+    ['home-gratitude-badge', 'home-wish-badge']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.style.removeProperty('background'); });
+    applyAllHomeCustomizations();
+    openHomeDrawer();
+    alert("✅ 已完整恢復為目前的系統預設配色與設定！");
+}
+
+window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
 </script>
 
 <!-- ✨ 全螢幕高清願景板與 369 沉浸練習視窗 -->
@@ -7258,5 +7510,94 @@ function confirmInvoiceAction(invIdx) {
         </div>
     </div>
 </div>
+<!-- 首頁左側滑出個人化設定抽屜（點擊左上角機器人開啟） -->
+<div class="stats-drawer-backdrop" id="homeDrawerBackdrop" onclick="closeHomeDrawer()"></div>
+<div class="stats-drawer-panel" id="homeDrawerPanel" style="width: 295px; overflow-y: auto; padding-bottom: 40px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1.5px solid #dbeafe;">
+        <span style="font-size: 1.05rem; font-weight: 900; color: #1e3a8a;">🤖 首頁個人化設定</span>
+        <button type="button" onclick="closeHomeDrawer()" style="background: #eff6ff; border: none; width: 30px; height: 30px; border-radius: 50%; color: #2563eb; font-weight: 900; cursor: pointer;">✕</button>
+    </div>
+
+    <!-- a. 問候語、字級與 Emoji 設定 -->
+    <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="font-size: 0.88rem; font-weight: 800; color: #1e40af;">💬 1. 時段問候語與字級</div>
+        <select id="cfgGreetPeriod" onchange="loadGreetingConfigToForm()" style="border: 1px solid #93c5fd; border-radius: 8px; padding: 5px; font-size: 0.84rem; font-weight: 700;">
+            <option value="morning">🌅 早安時段 (06:00 - 12:00)</option>
+            <option value="afternoon">☀️ 午安時段 (12:00 - 18:00)</option>
+            <option value="evening">🌙 晚安時段 (18:00 - 24:00)</option>
+            <option value="night">✨ 夜間時段 (00:00 - 06:00)</option>
+        </select>
+        <div style="display: flex; gap: 6px;">
+            <input type="text" id="cfgGreetTitle" placeholder="問候語" style="flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; font-size: 0.85rem;">
+            <input type="text" id="cfgGreetEmoji" placeholder="圖標" style="width: 52px; text-align: center; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px; font-size: 0.95rem;">
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: #475569;">
+            <span>標題字級大小：</span>
+            <select id="cfgGreetSize" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 3px 8px; font-size: 0.82rem;">
+                <option value="1.35rem">精巧 (1.35rem)</option>
+                <option value="1.55rem">標準預設 (1.55rem)</option>
+                <option value="1.75rem">放大護眼 (1.75rem)</option>
+                <option value="1.95rem">特大醒目 (1.95rem)</option>
+            </select>
+        </div>
+        <button type="button" onclick="saveGreetingConfigFromForm()" style="background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 6px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">套用此問候語</button>
+    </div>
+
+    <!-- b. 四大卡片底色與 5 顆膠囊按鈕色盤 -->
+    <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="font-size: 0.88rem; font-weight: 800; color: #1e40af;">🎨 2. 卡片底色與膠囊按鈕</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.78rem; color: #334155;">
+            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">感恩卡底 <input type="color" id="clrCardGrat" onchange="applyCustomHomeColors()"></label>
+            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">顯化卡底 <input type="color" id="clrCardWish" onchange="applyCustomHomeColors()"></label>
+            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">待辦卡底 <input type="color" id="clrCardTodo" onchange="applyCustomHomeColors()"></label>
+            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">提醒卡底 <input type="color" id="clrCardRem" onchange="applyCustomHomeColors()"></label>
+        </div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 2px;">5 顆膠囊按鈕顏色：</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.78rem; color: #334155;">
+            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">感恩大膠囊 <input type="color" id="clrPillGrat" onchange="applyCustomHomeColors()"></label>
+            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">自主記錄小 <input type="color" id="clrBadgeGrat" onchange="applyCustomHomeColors()"></label>
+            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">顯化大膠囊 <input type="color" id="clrPillWish" onchange="applyCustomHomeColors()"></label>
+            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px;">369練習小 <input type="color" id="clrBadgeWish" onchange="applyCustomHomeColors()"></label>
+            <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:4px 7px; border-radius:8px; grid-column: span 2;">待辦大膠囊 <input type="color" id="clrPillTodo" onchange="applyCustomHomeColors()"></label>
+        </div>
+    </div>
+
+    <!-- c. 首頁背景純色/漸層與 4 時段自動切換 -->
+    <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="font-size: 0.88rem; font-weight: 800; color: #1e40af;">🌅 3. 首頁背景氛圍（分時段）</div>
+        <select id="cfgBgPeriod" onchange="loadBgConfigToForm()" style="border: 1px solid #93c5fd; border-radius: 8px; padding: 5px; font-size: 0.82rem; font-weight: 700;">
+            <option value="morning">06:00 - 12:00（早晨）</option>
+            <option value="afternoon">12:00 - 18:00（午後）</option>
+            <option value="evening">18:00 - 24:00（傍晚）</option>
+            <option value="night">00:00 - 06:00（深夜）</option>
+        </select>
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem;">
+            <label><input type="radio" name="cfgBgType" value="gradient" checked onchange="saveBgConfigFromForm()"> 漸層色</label>
+            <label><input type="radio" name="cfgBgType" value="solid" onchange="saveBgConfigFromForm()"> 純色</label>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem;">
+            <span>上色：<input type="color" id="cfgBgColor1" onchange="saveBgConfigFromForm()"></span>
+            <span>中色：<input type="color" id="cfgBgColor2" onchange="saveBgConfigFromForm()"></span>
+            <span>下色：<input type="color" id="cfgBgColor3" onchange="saveBgConfigFromForm()"></span>
+        </div>
+    </div>
+
+    <!-- d. 首頁背景影音連結（YouTube / Google Drive 循環播放） -->
+    <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="font-size: 0.88rem; font-weight: 800; color: #1e40af;">🎵 4. 首頁背景影音（循環播放）</div>
+        <input type="text" id="cfgHomeMediaUrl" placeholder="貼上 YouTube 或 Google Drive 連結" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; font-size: 0.8rem;">
+        <div style="display: flex; gap: 6px; justify-content: center;">
+            <button type="button" onclick="saveAndPlayHomeBgMedia()" title="儲存並播放" style="flex:1; background: #10b981; color: #fff; border: none; border-radius: 8px; padding: 7px; font-size: 0.9rem; cursor: pointer;"><i class="fa-solid fa-play"></i></button>
+            <button type="button" onclick="pauseHomeBgMedia()" title="暫停" style="flex:1; background: #f59e0b; color: #fff; border: none; border-radius: 8px; padding: 7px; font-size: 0.9rem; cursor: pointer;"><i class="fa-solid fa-pause"></i></button>
+            <button type="button" onclick="stopHomeBgMedia()" title="停止" style="flex:1; background: #ef4444; color: #fff; border: none; border-radius: 8px; padding: 7px; font-size: 0.9rem; cursor: pointer;"><i class="fa-solid fa-stop"></i></button>
+        </div>
+    </div>
+
+    <!-- 一鍵恢復系統預設配色與設定 -->
+    <button type="button" onclick="resetAllHomeCustomizations()" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: #ffffff; border: none; border-radius: 12px; padding: 10px; font-size: 0.86rem; font-weight: 800; cursor: pointer; margin-top: 4px;">
+        🔄 恢復預設所有配色與設定
+    </button>
+</div>
+
 </body>
 </html>
