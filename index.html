@@ -5277,7 +5277,14 @@ async function sendToGas(dataOrList) {
             '梁': '樑', '坟': '墳', '会': '會', '亲': '親', '结': '結', '网': '網', '畋': '畋', 
             '猎': '獵', '娶': '娶', '嫁': '嫁', '钻': '鑽', '产': '產'
         };
-        return String(str).split('').map(ch => dict[ch] || ch).join('');
+         return String(str)
+            .split('')
+            .map(ch => dict[ch] || ch)
+            .join('')
+            .replace(/冬月/g, '十一月')
+            .replace(/臘月/g, '十二月')
+            .replace(/廿十/g, '二十')
+            .replace(/廿/g, '二十');
     }
 
      function initLunarWidget() {
@@ -5974,16 +5981,23 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
                 eventLabel = toTraditionalAlmanac(`農曆${targetYear}年${lunarObj.getMonthInChinese()}月${lunarObj.getDayInChinese()}`);
             }
 
-            if (foundSolar) {
+                        if (foundSolar) {
                 const targetDateObj = new Date(foundSolar.getYear(), foundSolar.getMonth() - 1, foundSolar.getDay());
                 const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
                 const lunarDetail = foundSolar.getLunar();
-                const lunarFullStr = toTraditionalAlmanac(`農曆${lunarDetail.getMonthInChinese()}月${lunarDetail.getDayInChinese()}`);
-                const replyMsg = `${eventLabel}，是國曆 ${foundSolar.getYear()}年${foundSolar.getMonth()}月${foundSolar.getDay()}日（星期${weekNames[foundSolar.getWeek()]}），當天為${lunarFullStr}。`;
+
+                      const lunarFullStr = toTraditionalAlmanac(`農曆${lunarDetail.getMonthInChinese()}月${lunarDetail.getDayInChinese()}`);
+
+               // 簡化年份標題，改為最自然的「2026年農曆除夕」格式
+                const cleanEventTitle = eventLabel
+                    .replace(/農曆(\d{4})年（\d{4}國曆年）農曆除夕/, '$1年農曆除夕')
+                    .replace(/^農曆(\d{4})年/, '$1年');
+
+                const replyMsg = `${cleanEventTitle}，是國曆 ${foundSolar.getYear()}年${foundSolar.getMonth()}月${foundSolar.getDay()}日（星期${weekNames[foundSolar.getWeek()]}），當天為${lunarFullStr}。`;
 
                 openAlmanacModal(targetDateObj);
-                statusText.innerText = `📅 已查詢 ${eventLabel}`;
-                resultText.innerHTML = `📅 <span class="lucky-date-red">${escapeHtml(eventLabel)}</span><br>對應國曆：<strong>${foundSolar.getYear()}年${foundSolar.getMonth()}月${foundSolar.getDay()}日（週${weekNames[foundSolar.getWeek()]}）</strong>（${escapeHtml(lunarFullStr)}）`;
+                statusText.innerText = `📅 已查詢 ${cleanEventTitle}`;
+                resultText.innerHTML = `📅 <span class="lucky-date-red">${escapeHtml(cleanEventTitle)}</span><br>對應國曆：<strong>${foundSolar.getYear()}年${foundSolar.getMonth()}月${foundSolar.getDay()}日（週${weekNames[foundSolar.getWeek()]}）</strong>（${escapeHtml(lunarFullStr)}）`;
                 voiceHint.innerText = "請點擊麥克風開始";
                 speak(replyMsg);
                 return;
