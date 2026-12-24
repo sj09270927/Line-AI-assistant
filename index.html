@@ -5436,14 +5436,31 @@ async function sendToGas(dataOrList) {
 
     function cancelVoiceTipForm() { document.getElementById('voiceTipEditorBox').style.display = 'none'; }
 
-    function saveVoiceTipItem() {
+        function saveVoiceTipItem() {
         const idx = parseInt(document.getElementById('editVoiceTipIndex').value, 10);
         const text = document.getElementById('voiceTipTextInput').value.trim();
+        const groupTitle = (activeMemoGroupTitle || document.getElementById('voiceTipLabelInput').value || '').trim();
         if (!text) { alert("請輸入內容喔！"); return; }
-        if (idx >= 0 && userVoiceTips[idx]) userVoiceTips[idx] = { label: activeMemoGroupTitle, text };
-        else userVoiceTips.push({ label: activeMemoGroupTitle, text });
-        syncVoiceTipsToCloud();
+        if (!groupTitle) { alert("找不到所屬標題，請關閉視窗後再試一次！"); return; }
+
+        if (idx >= 0 && userVoiceTips[idx]) {
+            userVoiceTips[idx] = { label: groupTitle, text };
+        } else {
+            // 若該標題下原本有「➕ 新增標題」時留下的空白佔位列，直接覆蓋它，避免重複堆疊
+            const emptyPlaceholderIdx = userVoiceTips.findIndex(
+                it => (it.label || '').trim() === groupTitle && !(it.text || '').trim()
+            );
+            if (emptyPlaceholderIdx >= 0) {
+                userVoiceTips[emptyPlaceholderIdx] = { label: groupTitle, text };
+            } else {
+                userVoiceTips.push({ label: groupTitle, text });
+            }
+        }
+
+        activeMemoGroupTitle = groupTitle;
         cancelVoiceTipForm();
+        syncVoiceTipsToCloud();
+        renderVoiceTipsList();
     }
 
     function deleteVoiceTipItem(idx) {
