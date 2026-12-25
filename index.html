@@ -1213,66 +1213,81 @@
             color: #92400e;
             border-bottom: 1.5px solid #fde68a;
         }
-        .cal-day-cell {
-            height: 36px;
+         /* ✨ 調整月曆格子高度與新增「十齋／節氣小標示」 */
+         .cal-day-cell {
+            height: 46px;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            font-size: 1rem;
+            justify-content: flex-start;
+            padding-top: 2px;
+            font-size: 0.98rem;
             font-weight: 700;
             color: #64748b;
+        }
+        .cal-day-num {
+            width: 27px;
+            height: 27px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .cal-sub-tag {
+            font-size: 0.62rem;
+            font-weight: 800;
+            line-height: 1.05;
+            margin-top: 1px;
+            letter-spacing: -0.3px;
+            white-space: nowrap;
+        }
+        .cal-sub-tag.is-zhai {
+            color: #b45309;
+        }
+        .cal-sub-tag.is-jieqi {
+            color: #15803d;
         }
         .cal-day-cell.is-lucky {
             cursor: pointer;
             font-weight: 900;
             color: #ffffff;
         }
-        .cal-day-cell.is-lucky span {
-            width: 31px;
-            height: 31px;
-            border-radius: 50%;
+        .cal-day-cell.is-lucky .cal-day-num {
             background: #d97706;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.02rem;
+            font-size: 0.98rem;
             transition: transform 0.15s, background 0.15s;
         }
-               .cal-day-cell.is-lucky.selected span {
+        .cal-day-cell.is-lucky.selected .cal-day-num {
             background: #dc2626;
-            box-shadow: 0 0 0 3px #fecaca;
-            transform: scale(1.12);
+            box-shadow: 0 0 0 2.5px #fecaca;
+            transform: scale(1.08);
         }
         /* ✨ 一般月曆瀏覽模式：每一天皆可點選＋今日專屬漸層底色＋選中紅框 */
         .cal-day-cell.is-regular {
             cursor: pointer;
             color: #1e293b;
         }
-        .cal-day-cell.is-regular span {
-            width: 31px;
-            height: 31px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+        .cal-day-cell.is-regular .cal-day-num {
             transition: transform 0.15s, background 0.15s, color 0.15s;
         }
-        .cal-day-cell.is-regular.is-today span {
+        .cal-day-cell.is-regular.is-today .cal-day-num {
             background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
             color: #ffffff;
             font-weight: 900;
             box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
         }
-        .cal-day-cell.is-regular.selected:not(.is-today) span {
+        .cal-day-cell.is-regular.selected:not(.is-today) .cal-day-num {
             background: #fee2e2;
             color: #dc2626;
             border: 2px solid #dc2626;
             font-weight: 900;
-            transform: scale(1.1);
+            transform: scale(1.08);
         }
-        .cal-day-cell.is-regular.is-today.selected span {
-            box-shadow: 0 0 0 3px #fecaca;
-            transform: scale(1.1);
+        .cal-day-cell.is-regular.is-today.selected .cal-day-num {
+            box-shadow: 0 0 0 2.5px #fecaca;
+            transform: scale(1.08);
         }
 
          /* ✨ 仿科技紫微網：護眼大字版彩色徽章農民曆卡片 */
@@ -1697,11 +1712,13 @@ main.card {
     background: #2563eb; color: #ffffff;
     box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
 }
+/* ✨ 微調行程小藍點位置（避免與「十齋／節氣」小字重疊）*/
 .cal-day-cell { position: relative; }
 .cal-day-cell.has-event::after {
-    content: ""; position: absolute; bottom: 2px; width: 5px; height: 5px;
+    content: ""; position: absolute; bottom: 1px; width: 4.5px; height: 4.5px;
     border-radius: 50%; background: #2563eb;
 }
+
 .almanac-agenda-box {
     background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 14px;
     padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
@@ -5874,7 +5891,39 @@ async function sendToGas(dataOrList) {
         }
     }
 
-        // ✨ 繪製一般瀏覽模式的「整月月曆」（今日亮藍色圓底、每一日皆可點選、有行程顯示藍點）
+    // ✨ 取得指定日期的「十齋日」與「節氣」小標示 HTML（農曆 1, 8, 14, 15, 18, 23, 24, 28, 29, 30 為十齋日）
+    function getCalendarDaySubTagHtml(dateObj) {
+        if (typeof Solar === 'undefined') return '';
+        const lunar = Solar.fromDate(dateObj).getLunar();
+        const jieQi = toTraditionalAlmanac(lunar.getJieQi());
+        const lDay = lunar.getDay();
+        const tenZhaiDays = new Array(1, 8, 14, 15, 18, 23, 24, 28, 29, 30);
+        const isZhai = tenZhaiDays.includes(lDay);
+
+        if (jieQi && isZhai) {
+            return `<span class="cal-sub-tag is-zhai">${jieQi}·齋</span>`;
+        } else if (jieQi) {
+            return `<span class="cal-sub-tag is-jieqi">${jieQi}</span>`;
+        } else if (isZhai) {
+            return `<span class="cal-sub-tag is-zhai">十齋</span>`;
+        }
+        return '';
+    }
+
+    // ✨ 一鍵跳回「今日」所屬月份並選中今日
+    function jumpAlmanacToToday() {
+        const now = new Date();
+        if (almanacSwipeContext.isQuickSearch) {
+            scanQuickLuckyMonth(almanacSwipeContext.label, almanacSwipeContext.terms, now.getFullYear(), now.getMonth(), true);
+        } else {
+            almanacSwipeContext.year = now.getFullYear();
+            almanacSwipeContext.month = now.getMonth();
+            renderRegularMonthCalendar(now);
+            renderAlmanacDayDetails(now);
+        }
+    }
+
+    // ✨ 繪製一般瀏覽模式的「整月月曆」（今日亮藍色圓底、十齋日/節氣標示、回今天按鈕、有行程藍點）
     function renderRegularMonthCalendar(targetDate) {
         const y = targetDate.getFullYear();
         const m = targetDate.getMonth();
@@ -5888,7 +5937,10 @@ async function sendToGas(dataOrList) {
         if (!resultWrap || !summaryEl || !monthsContainer) return;
 
         resultWrap.style.display = 'block';
-        summaryEl.innerText = `📆 ${y}年${m + 1}月 農民曆月曆（藍底為今日）`;
+        summaryEl.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+            <span>📆 ${y}年${m + 1}月 農民曆（藍底為今日）</span>
+            <button type="button" onclick="jumpAlmanacToToday()" style="background:#2563eb; color:#ffffff; border:none; padding:2px 9px; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; flex-shrink:0;">📅 回今天</button>
+        </div>`;
         const hintEl = summaryEl.nextElementSibling;
         if (hintEl) hintEl.innerText = "👇 點擊任一日期查看宜忌吉時｜左右滑動切換整月";
 
@@ -5910,10 +5962,12 @@ async function sendToGas(dataOrList) {
         }
 
         for (let day = 1; day <= daysInMonth; day++) {
+            const cellDate = new Date(y, m, day);
             const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
             const isToday = (iso === todayIso);
             const isSelected = (iso === selectedIso);
             const hasEvent = allEvents.some(t => t.date === iso);
+            const subTagHtml = getCalendarDaySubTagHtml(cellDate);
             const classes = [
                 'cal-day-cell',
                 'is-regular',
@@ -5922,7 +5976,7 @@ async function sendToGas(dataOrList) {
                 hasEvent ? 'has-event' : ''
             ].filter(Boolean).join(' ');
 
-            calHtml += `<div class="${classes}" onclick="selectRegularCalendarDay(${y}, ${m}, ${day}, this)"><span>${day}</span></div>`;
+            calHtml += `<div class="${classes}" onclick="selectRegularCalendarDay(${y}, ${m}, ${day}, this)"><span class="cal-day-num">${day}</span>${subTagHtml}</div>`;
         }
         calHtml += `</div></div>`;
         monthsContainer.innerHTML = calHtml;
@@ -5971,7 +6025,10 @@ async function sendToGas(dataOrList) {
         resultWrap.style.display = 'block';
 
         if (luckyDates.length === 0) {
-            summaryEl.innerText = `${rangeLabel}內無符合「${label}」且避沖的吉日`;
+            summaryEl.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                <span>${rangeLabel}無「${label}」吉日</span>
+                <button type="button" onclick="jumpAlmanacToToday()" style="background:#2563eb; color:#ffffff; border:none; padding:2px 9px; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; flex-shrink:0;">📅 回今天</button>
+            </div>`;
             monthsContainer.innerHTML = '';
             renderAlmanacDayDetails(defaultDate);
             if (!skipSpeak) {
@@ -5982,7 +6039,10 @@ async function sendToGas(dataOrList) {
             }
             return;
         }
-        summaryEl.innerText = `【宜】${label}（${rangeLabel}），共 ${luckyDates.length} 筆吉日`;
+        summaryEl.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+            <span>【宜】${label}（${rangeLabel}）共 ${luckyDates.length} 日</span>
+            <button type="button" onclick="jumpAlmanacToToday()" style="background:#2563eb; color:#ffffff; border:none; padding:2px 9px; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; flex-shrink:0;">📅 回今天</button>
+        </div>`;
 
         const monthKeys = [];
         luckyDates.forEach(item => {
@@ -6014,6 +6074,7 @@ async function sendToGas(dataOrList) {
             }
 
             for (let day = 1; day <= daysInMonth; day++) {
+                const cellDate = new Date(y, m, day);
                 const key = `${y}-${m + 1}-${day}`;
                 const isLucky = Boolean(modalLuckyDateMap[key]);
                 const isSelected = key === firstLuckyKey;
@@ -6021,16 +6082,17 @@ async function sendToGas(dataOrList) {
                 const upList = upcomingTodosList || new Array();
                 const hasEvent = upList.some(t => t.date === isoCheck);
                 const hasEventClass = hasEvent ? 'has-event' : '';
+                const subTagHtml = getCalendarDaySubTagHtml(cellDate);
 
-        if (isLucky) {
-           calHtml += '<div class="cal-day-cell is-lucky ' + hasEventClass + ' ' + (isSelected ? 'selected' : '') + '" data-cal-key="' + key + '" onclick="selectModalLuckyDay(\'' + key + '\', this)"><span>' + day + '</span></div>';
-} else if (hasEvent) {
-    modalLuckyDateMap[key] = new Date(y, m, day);
-    calHtml += '<div class="cal-day-cell ' + hasEventClass + '" style="cursor:pointer; color:#1d4ed8; font-weight:900;" data-cal-key="' + key + '" onclick="selectModalLuckyDay(\'' + key + '\', this)">' + day + '</div>';
-} else {
-    calHtml += '<div class="cal-day-cell">' + day + '</div>';
-}
-        }
+                if (isLucky) {
+                    calHtml += `<div class="cal-day-cell is-lucky ${hasEventClass} ${isSelected ? 'selected' : ''}" data-cal-key="${key}" onclick="selectModalLuckyDay('${key}', this)"><span class="cal-day-num">${day}</span>${subTagHtml}</div>`;
+                } else if (hasEvent) {
+                    modalLuckyDateMap[key] = cellDate;
+                    calHtml += `<div class="cal-day-cell ${hasEventClass}" style="cursor:pointer; color:#1d4ed8; font-weight:900;" data-cal-key="${key}" onclick="selectModalLuckyDay('${key}', this)"><span class="cal-day-num">${day}</span>${subTagHtml}</div>`;
+                } else {
+                    calHtml += `<div class="cal-day-cell"><span class="cal-day-num">${day}</span>${subTagHtml}</div>`;
+                }
+            }
             calHtml += `</div></div>`;
         });
 
