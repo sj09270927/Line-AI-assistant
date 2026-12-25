@@ -1238,10 +1238,41 @@
             font-size: 1.02rem;
             transition: transform 0.15s, background 0.15s;
         }
-        .cal-day-cell.is-lucky.selected span {
+               .cal-day-cell.is-lucky.selected span {
             background: #dc2626;
             box-shadow: 0 0 0 3px #fecaca;
             transform: scale(1.12);
+        }
+        /* ✨ 一般月曆瀏覽模式：每一天皆可點選＋今日專屬漸層底色＋選中紅框 */
+        .cal-day-cell.is-regular {
+            cursor: pointer;
+            color: #1e293b;
+        }
+        .cal-day-cell.is-regular span {
+            width: 31px;
+            height: 31px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s, background 0.15s, color 0.15s;
+        }
+        .cal-day-cell.is-regular.is-today span {
+            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+            color: #ffffff;
+            font-weight: 900;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+        }
+        .cal-day-cell.is-regular.selected:not(.is-today) span {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 2px solid #dc2626;
+            font-weight: 900;
+            transform: scale(1.1);
+        }
+        .cal-day-cell.is-regular.is-today.selected span {
+            box-shadow: 0 0 0 3px #fecaca;
+            transform: scale(1.1);
         }
 
          /* ✨ 仿科技紫微網：護眼大字版彩色徽章農民曆卡片 */
@@ -5843,6 +5874,70 @@ async function sendToGas(dataOrList) {
         }
     }
 
+        // ✨ 繪製一般瀏覽模式的「整月月曆」（今日亮藍色圓底、每一日皆可點選、有行程顯示藍點）
+    function renderRegularMonthCalendar(targetDate) {
+        const y = targetDate.getFullYear();
+        const m = targetDate.getMonth();
+        const today = new Date();
+        const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const selectedIso = `${y}-${String(m + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`;
+
+        const resultWrap = document.getElementById('almanacCalendarResultWrap');
+        const summaryEl = document.getElementById('almanacCalSummaryText');
+        const monthsContainer = document.getElementById('almanacCalMonthsContainer');
+        if (!resultWrap || !summaryEl || !monthsContainer) return;
+
+        resultWrap.style.display = 'block';
+        summaryEl.innerText = `📆 ${y}年${m + 1}月 農民曆月曆（藍底為今日）`;
+        const hintEl = summaryEl.nextElementSibling;
+        if (hintEl) hintEl.innerText = "👇 點擊任一日期查看宜忌吉時｜左右滑動切換整月";
+
+        const firstDayOfMonth = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const allEvents = [...(currentTodosList || []), ...(upcomingTodosList || []), ...(pastTodosList || [])];
+
+        let calHtml = `
+            <div class="cal-month-box">
+                <div class="cal-month-header">${y}年${m + 1}月</div>
+                <div class="cal-week-row">
+                    <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+                </div>
+                <div class="cal-days-grid">
+        `;
+
+        for (let empty = 0; empty < firstDayOfMonth; empty++) {
+            calHtml += `<div class="cal-day-cell"></div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const isToday = (iso === todayIso);
+            const isSelected = (iso === selectedIso);
+            const hasEvent = allEvents.some(t => t.date === iso);
+            const classes = [
+                'cal-day-cell',
+                'is-regular',
+                isToday ? 'is-today' : '',
+                isSelected ? 'selected' : '',
+                hasEvent ? 'has-event' : ''
+            ].filter(Boolean).join(' ');
+
+            calHtml += `<div class="${classes}" onclick="selectRegularCalendarDay(${y}, ${m}, ${day}, this)"><span>${day}</span></div>`;
+        }
+        calHtml += `</div></div>`;
+        monthsContainer.innerHTML = calHtml;
+    }
+
+    // ✨ 點選一般月曆中的任一日期，即時更新下方農民曆詳情與當日行程
+    function selectRegularCalendarDay(y, m, day, cellEl) {
+        document.querySelectorAll('#almanacCalMonthsContainer .cal-day-cell.is-regular').forEach(el => {
+            el.classList.remove('selected');
+        });
+        if (cellEl) cellEl.classList.add('selected');
+        const picked = new Date(y, m, day);
+        renderAlmanacDayDetails(picked);
+    }
+
     function openAlmanacModal(customDate) {
         if (typeof Solar === 'undefined') {
             alert("農民曆元件載入中，請稍候再試！");
@@ -5857,7 +5952,7 @@ async function sendToGas(dataOrList) {
             month: now.getMonth()
         };
         document.getElementById('almanacModalMainTitle').innerText = "📅 農民曆宜忌與擇日";
-        document.getElementById('almanacCalendarResultWrap').style.display = 'none';
+        renderRegularMonthCalendar(now);
         renderAlmanacDayDetails(now);
         document.getElementById('almanacModal').style.display = 'flex';
     }
@@ -5887,7 +5982,6 @@ async function sendToGas(dataOrList) {
             }
             return;
         }
-
         summaryEl.innerText = `【宜】${label}（${rangeLabel}），共 ${luckyDates.length} 筆吉日`;
 
         const monthKeys = [];
@@ -6017,7 +6111,7 @@ renderAlmanacDayDetails(targetDate);
 const detailSec = document.getElementById('almanacDetailSection');
 if (detailSec) detailSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-// 統一控制農民曆切換「次/前日」或「次/前月」（滑動與點擊箭頭共用）
+// 統一控制農民曆切換「次/前月」（一般瀏覽與吉日快捷查詢皆切換整月）
 function stepAlmanacView(step) {
     if (almanacSwipeContext.isQuickSearch) {
         const nextMonthDate = new Date(almanacSwipeContext.year, almanacSwipeContext.month + step, 1);
@@ -6029,12 +6123,17 @@ function stepAlmanacView(step) {
             true
         );
     } else {
-        const nextDay = new Date(
-            currentAlmanacDisplayDate.getFullYear(),
-            currentAlmanacDisplayDate.getMonth(),
-            currentAlmanacDisplayDate.getDate() + step
-        );
-        renderAlmanacDayDetails(nextDay);
+        const nextMonthFirst = new Date(almanacSwipeContext.year, almanacSwipeContext.month + step, 1);
+        const now = new Date();
+        // 若滑回當月則預設停在「今日」，其他月份停在該月「1日」
+        const targetDate = (nextMonthFirst.getFullYear() === now.getFullYear() && nextMonthFirst.getMonth() === now.getMonth())
+            ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+            : nextMonthFirst;
+
+        almanacSwipeContext.year = targetDate.getFullYear();
+        almanacSwipeContext.month = targetDate.getMonth();
+        renderRegularMonthCalendar(targetDate);
+        renderAlmanacDayDetails(targetDate);
     }
 }
 
