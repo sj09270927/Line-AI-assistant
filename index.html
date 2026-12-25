@@ -5891,20 +5891,21 @@ async function sendToGas(dataOrList) {
         }
     }
 
-    // ✨ 取得指定日期的「十齋日」與「節氣」小標示 HTML（農曆 1, 8, 14, 15, 18, 23, 24, 28, 29, 30 為十齋日）
+      // ✨ 取得指定日期的「初一/十五/十齋日」與「節氣」小標示 HTML
     function getCalendarDaySubTagHtml(dateObj) {
         if (typeof Solar === 'undefined') return '';
         const lunar = Solar.fromDate(dateObj).getLunar();
         const jieQi = toTraditionalAlmanac(lunar.getJieQi());
         const lDay = lunar.getDay();
-        const tenZhaiDays = new Array(1, 8, 14, 15, 18, 23, 24, 28, 29, 30);
-        const isZhai = tenZhaiDays.includes(lDay);
+        const otherZhaiDays = new Array(8, 14, 18, 23, 24, 28, 29, 30);
 
-        if (jieQi && isZhai) {
-            return `<span class="cal-sub-tag is-zhai">${jieQi}·齋</span>`;
+        if (lDay === 1) {
+            return `<span class="cal-sub-tag" style="color:#dc2626;">初一</span>`;
+        } else if (lDay === 15) {
+            return `<span class="cal-sub-tag" style="color:#dc2626;">十五</span>`;
         } else if (jieQi) {
             return `<span class="cal-sub-tag is-jieqi">${jieQi}</span>`;
-        } else if (isZhai) {
+        } else if (otherZhaiDays.includes(lDay)) {
             return `<span class="cal-sub-tag is-zhai">十齋</span>`;
         }
         return '';
@@ -5923,7 +5924,7 @@ async function sendToGas(dataOrList) {
         }
     }
 
-    // ✨ 繪製一般瀏覽模式的「整月月曆」（今日亮藍色圓底、十齋日/節氣標示、回今天按鈕、有行程藍點）
+    // ✨ 繪製一般瀏覽模式的「整月月曆」（極簡無冗贅標題＋月份列右側嵌入灰底反白迴車鈕）
     function renderRegularMonthCalendar(targetDate) {
         const y = targetDate.getFullYear();
         const m = targetDate.getMonth();
@@ -5937,20 +5938,22 @@ async function sendToGas(dataOrList) {
         if (!resultWrap || !summaryEl || !monthsContainer) return;
 
         resultWrap.style.display = 'block';
-        summaryEl.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-            <span>📆 ${y}年${m + 1}月 農民曆（藍底為今日）</span>
-            <button type="button" onclick="jumpAlmanacToToday()" style="background:#2563eb; color:#ffffff; border:none; padding:2px 9px; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; flex-shrink:0;">📅 回今天</button>
-        </div>`;
+        summaryEl.style.display = 'none';
         const hintEl = summaryEl.nextElementSibling;
-        if (hintEl) hintEl.innerText = "👇 點擊任一日期查看宜忌吉時｜左右滑動切換整月";
+        if (hintEl) hintEl.style.display = 'none';
 
         const firstDayOfMonth = new Date(y, m, 1).getDay();
         const daysInMonth = new Date(y, m + 1, 0).getDate();
         const allEvents = [...(currentTodosList || []), ...(upcomingTodosList || []), ...(pastTodosList || [])];
 
         let calHtml = `
-            <div class="cal-month-box">
-                <div class="cal-month-header">${y}年${m + 1}月</div>
+            <div class="cal-month-box" style="margin-top: -6px;">
+                <div class="cal-month-header" style="position: relative; display: flex; align-items: center; justify-content: center;">
+                    <span>${y}年${m + 1}月</span>
+                    <button type="button" onclick="jumpAlmanacToToday()" title="回到今日" style="position: absolute; right: 8px; background: #64748b; color: #ffffff; border: 1px solid rgba(255,255,255,0.45); width: 26px; height: 22px; border-radius: 7px; font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
                 <div class="cal-week-row">
                     <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
                 </div>
@@ -6023,11 +6026,14 @@ async function sendToGas(dataOrList) {
         const summaryEl = document.getElementById('almanacCalSummaryText');
         const monthsContainer = document.getElementById('almanacCalMonthsContainer');
         resultWrap.style.display = 'block';
+        summaryEl.style.display = 'block';
+        const hintEl = summaryEl.nextElementSibling;
+        if (hintEl) hintEl.style.display = 'none';
 
         if (luckyDates.length === 0) {
             summaryEl.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
                 <span>${rangeLabel}無「${label}」吉日</span>
-                <button type="button" onclick="jumpAlmanacToToday()" style="background:#2563eb; color:#ffffff; border:none; padding:2px 9px; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; flex-shrink:0;">📅 回今天</button>
+                <button type="button" onclick="jumpAlmanacToToday()" title="回到今日" style="background:#64748b; color:#ffffff; border:none; width:26px; height:22px; border-radius:7px; font-size:0.78rem; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;"><i class="fa-solid fa-rotate-left"></i></button>
             </div>`;
             monthsContainer.innerHTML = '';
             renderAlmanacDayDetails(defaultDate);
@@ -6041,9 +6047,8 @@ async function sendToGas(dataOrList) {
         }
         summaryEl.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
             <span>【宜】${label}（${rangeLabel}）共 ${luckyDates.length} 日</span>
-            <button type="button" onclick="jumpAlmanacToToday()" style="background:#2563eb; color:#ffffff; border:none; padding:2px 9px; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; flex-shrink:0;">📅 回今天</button>
+            <button type="button" onclick="jumpAlmanacToToday()" title="回到今日" style="background:#64748b; color:#ffffff; border:none; width:26px; height:22px; border-radius:7px; font-size:0.78rem; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;"><i class="fa-solid fa-rotate-left"></i></button>
         </div>`;
-
         const monthKeys = [];
         luckyDates.forEach(item => {
             const y = item.date.getFullYear();
