@@ -5567,7 +5567,7 @@ async function sendToGas(dataOrList) {
     function openMemoGroupDetailModal(groupIdx) {
         activeMemoGroupTitle = getUniqueMemoGroupNames()[groupIdx] || "";
         const titleSpan = document.querySelector('#voiceTipsModal .modal-title span');
-        if (titleSpan) titleSpan.innerText = `📌 ${activeMemoGroupTitle}`;
+        if (titleSpan) titleSpan.innerText = activeMemoGroupTitle;
         cancelVoiceTipForm();
         renderVoiceTipsList();
         openModal('voiceTipsModal');
