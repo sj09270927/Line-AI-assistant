@@ -2287,12 +2287,12 @@ main.card {
                         </button>
                     </div>
 
-                    <!-- 右側：儲存本次持誦鈕 -->
-                    <button type="button" id="saveChantBtn" class="action-btn" style="background: linear-gradient(135deg, rgba(110, 231, 183, 0.88) 0%, rgba(52, 211, 153, 0.92) 100%); color: #064e3b; border: 1.5px solid #10b981; padding: 12px 6px; font-size: 0.84rem; border-radius: 14px; box-shadow: none; line-height: 1.35;" onclick="saveChantRecord()">
-                        ☁️ 儲存<br>本次持誦
+                 <!-- 右側：與左側播放器等高對稱的暖金毛玻璃儲存鈕 -->
+                    <button type="button" id="saveChantBtn" class="chant-media-btn" style="width: 100%; height: 96px; background: rgba(255, 251, 235, 0.42) !important; backdrop-filter: blur(4px); border: 1.5px solid rgba(245, 158, 11, 0.72) !important; color: #78350f; border-radius: 16px !important; font-size: 0.88rem !important; font-weight: 900 !important; line-height: 1.45; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(180, 83, 9, 0.12);" onclick="saveChantRecord()">
+                        <span style="font-size: 1.05rem;">☁️ 儲存</span>
+                        <span>本次持誦</span>
                     </button>
                 </div>
-
                 <div id="chantYtStatus" style="font-size: 0.76rem; color: #92400e; font-weight: 800; text-align: center; background: rgba(255,255,255,0.75); border-radius: 8px; padding: 2px 6px; display: none;"></div>
 
                 <!-- 第三排：左側(3位數計時器 00:00:00) ＋ 右側(計數器) -->
@@ -5189,7 +5189,7 @@ async function sendToGas(dataOrList) {
                 dedication: dedication
             })
         }).then(() => {
-                        saveBtn.innerText = "☁️ 儲存本次唸佛紀錄";
+                        saveBtn.innerHTML = '<span style="font-size: 1.05rem;">☁️ 儲存</span><span>本次持誦</span>';
             saveBtn.disabled = false;
 
             // 顯示功德圓滿彈出視窗並語音恭讀迴向文
@@ -5206,7 +5206,7 @@ async function sendToGas(dataOrList) {
                 fetchChantStats();
             }, 1800);
         }).catch(() => {
-            saveBtn.innerText = "☁️ 儲存本次唸佛紀錄";
+            saveBtn.innerHTML = '<span style="font-size: 1.05rem;">☁️ 儲存</span><span>本次持誦</span>';
             saveBtn.disabled = false;
             alert("儲存請求已送出，請稍後至試算表確認！");
         });
