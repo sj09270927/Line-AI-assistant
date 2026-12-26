@@ -2202,39 +2202,45 @@ main.card {
                 <div id="statsMonthGrid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;"></div>
             </div>
         </div>
-        <!-- 月支出與年支出總計 -->
-        <div class="stats-summary-grid">
-            <div class="stat-box">
-                <span class="stat-label"><i class="fa-regular fa-calendar"></i> 選定月份總支出</span>
-                <span class="stat-value" id="month-total">$0</span>
+                <!-- 月支出與年支出總計（緊湊上移、縮小行距） -->
+        <div class="stats-summary-grid" style="gap: 8px; padding: 6px 14px !important;">
+            <div class="stat-box" style="padding: 7px 12px !important; gap: 2px; border-radius: 12px !important;">
+                <span class="stat-label" style="font-size: 0.76rem;"><i class="fa-regular fa-calendar"></i> 選定月份總支出</span>
+                <span class="stat-value" id="month-total" style="font-size: 1.28rem; line-height: 1.15;">$0</span>
             </div>
-            <div class="stat-box">
-                <span class="stat-label"><i class="fa-solid fa-coins"></i> 該年度累計總支出</span>
-                <span class="stat-value" id="year-total">$0</span>
+            <div class="stat-box" style="padding: 7px 12px !important; gap: 2px; border-radius: 12px !important;">
+                <span class="stat-label" style="font-size: 0.76rem;"><i class="fa-solid fa-coins"></i> 該年度累計總支出</span>
+                <span class="stat-value" id="year-total" style="font-size: 1.28rem; line-height: 1.15;">$0</span>
             </div>
         </div>
 
-        <!-- 圓餅圖與分類佔比 -->
-        <div class="card">
-            <div class="card-header" style="margin-bottom: 6px;">
-                <div class="card-title">
-                    <i class="fa-solid fa-chart-pie" style="color: #3b82f6; font-size: 1.15rem;"></i>
-                    <span>當月各分類支出佔比</span>
+        <!-- 圓餅圖與分類佔比（預設收合，點擊標題才展開） -->
+        <div class="card" style="padding: 9px 14px !important;">
+            <div class="card-header" onclick="toggleStatsChartSection()" style="margin-bottom: 0; cursor: pointer; user-select: none;">
+                <div class="card-title" style="font-size: 0.98rem !important;">
+                    <i class="fa-solid fa-chart-pie" style="color: #3b82f6; font-size: 1.1rem;"></i>
+                    <span>當月各分類支出佔比示意圖與數據</span>
                 </div>
-                <button class="refresh-btn" onclick="loadStatsData()" title="重新同步試算表"><i class="fa-solid fa-rotate-right"></i></button>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span id="statsChartToggleBadge" style="font-size: 0.76rem; background: #eff6ff; color: #2563eb; padding: 2px 8px; border-radius: 10px; font-weight: 800;">▼ 展開</span>
+                    <button class="refresh-btn" onclick="event.stopPropagation(); loadStatsData();" title="重新同步試算表" style="width: 26px; height: 26px;"><i class="fa-solid fa-rotate-right"></i></button>
+                </div>
             </div>
-            <div id="stats-status" style="text-align: center; font-size: 0.85rem; color: #64748b; margin-bottom: 4px;">
-                正在同步試算表紀錄...
+            <div id="statsChartCollapsibleBody" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #bfdbfe;">
+                <div id="stats-status" style="text-align: center; font-size: 0.82rem; color: #64748b; margin-bottom: 4px;">
+                    正在同步試算表紀錄...
+                </div>
+                <div class="chart-wrapper" style="max-width: 210px;">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+                <div class="category-breakdown" id="category-list"></div>
             </div>
-            <div class="chart-wrapper" style="max-width: 220px;">
-                <canvas id="expenseChart"></canvas>
-            </div>
-            <div class="category-breakdown" id="category-list"></div>
         </div>
-        <!-- 當月每日支出明細列表（點擊任一筆即可編輯或刪除） -->
-        <div class="card">
-            <div class="card-header" style="margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
-                <div class="card-title">
+
+        <!-- 當月每日支出明細列表（加高捲動區＋放大字體防誤觸） -->
+        <div class="card" style="flex: 1; display: flex; flex-direction: column; padding: 10px 14px !important;">
+            <div class="card-header" style="margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+                <div class="card-title" style="font-size: 1.02rem !important;">
                     <i class="fa-solid fa-receipt" style="color: #3b82f6; font-size: 1.15rem;"></i>
                     <span id="statsDetailSectionTitle">當月每日消費明細</span>
                 </div>
@@ -2242,15 +2248,16 @@ main.card {
                     <button type="button" id="resetCatFilterBtn" onclick="selectStatsCategoryFilter('')" style="display: none; background: #fef3c7; border: 1px solid #f59e0b; color: #b45309; padding: 2px 8px; border-radius: 10px; font-size: 0.76rem; font-weight: 800; cursor: pointer;">
                         ✕ 顯示全部分類
                     </button>
-                    <span id="statsRecordCountBadge" style="font-size: 0.78rem; background: #dbeafe; color: #1d4ed8; padding: 3px 9px; border-radius: 10px; font-weight: 700;">共 0 筆</span>
+                    <span id="statsRecordCountBadge" style="font-size: 0.8rem; background: #dbeafe; color: #1d4ed8; padding: 3px 9px; border-radius: 10px; font-weight: 800;">共 0 筆</span>
                 </div>
             </div>
-            <p style="font-size: 0.78rem; color: #64748b; margin-bottom: 8px;">💡 點擊上方分類列可篩選該類明細；點擊消費項目可修改金額、分類、刪除或同步日曆</p>
-            <div id="stats-daily-details" style="display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px;">
-                <p style="color: #94a3b8; font-size: 0.9rem; text-align: center; padding: 12px 0;">尚無消費明細</p>
+            <p style="font-size: 0.78rem; color: #64748b; margin-bottom: 8px;">💡 點擊消費項目可修改金額、分類、刪除或同步日曆</p>
+            <div id="stats-daily-details" style="display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 305px) !important; min-height: 280px; overflow-y: auto; padding-right: 4px; -webkit-overflow-scrolling: touch;">
+                <p style="color: #94a3b8; font-size: 0.95rem; text-align: center; padding: 14px 0;">尚無消費明細</p>
             </div>
         </div>
     </div>
+
     <!-- 分頁 6：系統設定（自訂分類備忘錄 ＋ 系統功能） -->
     <div id="page-settings" class="page-section" style="display: none;">
         <div class="card">
@@ -2315,35 +2322,7 @@ main.card {
                     <span id="chantCurrentTitleBadge" style="font-size: 1.02rem; font-weight: 900; color: #78350f;">南無阿彌陀佛</span>
                 </div>
 
-                <!-- 第二排：左側(播放/暫停/停止) ＋ 中間(佛珠) ＋ 右側(儲存本次持誦) -->
-                <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;">
-                    <!-- 左側：直排或緊湊三鍵播放器 -->
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                        <button type="button" id="btnChantPlay" onclick="startChantYtListen()" class="chant-media-btn" style="color: #0284c7;">▶️ 播放</button>
-                        <button type="button" id="btnChantPause" onclick="pauseChantAudio()" class="chant-media-btn" style="color: #d97706;">⏸️ 暫停</button>
-                        <button type="button" id="btnChantStop" onclick="stopChantAudio()" class="chant-media-btn" style="color: #475569;">⏹️ 停止</button>
-                    </div>
-
-                    <!-- 中間：佛珠計數按鈕 -->
-                    <div class="chant-beads-wrap" style="width: 96px; height: 96px;">
-                        <div class="chant-ripple" style="width: 72px; height: 72px;"></div>
-                        <div class="chant-ripple delay-1" style="width: 72px; height: 72px;"></div>
-                        <div class="chant-ripple delay-2" style="width: 72px; height: 72px;"></div>
-                        <button type="button" id="chantBeadsBtn" class="chant-beads-btn" style="width: 72px !important; height: 72px !important;" onclick="incrementChantCount()">
-                            <span>🙏 +1</span>
-                            <span>自動計時</span>
-                        </button>
-                    </div>
-
-                 <!-- 右側：與左側播放器等高對稱的暖金毛玻璃儲存鈕 -->
-                    <button type="button" id="saveChantBtn" class="chant-media-btn" style="width: 100%; height: 96px; background: rgba(255, 251, 235, 0.42) !important; backdrop-filter: blur(4px); border: 1.5px solid rgba(245, 158, 11, 0.72) !important; color: #78350f; border-radius: 16px !important; font-size: 0.88rem !important; font-weight: 900 !important; line-height: 1.45; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(180, 83, 9, 0.12);" onclick="saveChantRecord()">
-                        <span style="font-size: 1.05rem;">☁️ 儲存</span>
-                        <span>本次持誦</span>
-                    </button>
-                </div>
-                <div id="chantYtStatus" style="font-size: 0.76rem; color: #92400e; font-weight: 800; text-align: center; background: rgba(255,255,255,0.75); border-radius: 8px; padding: 2px 6px; display: none;"></div>
-
-                <!-- 第三排：左側(3位數計時器 00:00:00) ＋ 右側(計數器) -->
+                <!-- 第二排：左側(3位數計時器 00:00:00) ＋ 右側(計數器) -->
                 <div style="display: flex; gap: 8px;">
                     <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.82); padding: 6px;">
                         <div style="font-size: 0.78rem; color: #92400e; font-weight: 800;">⏱️ 累計時間</div>
@@ -2361,10 +2340,37 @@ main.card {
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
 
+                <!-- 第三排：左側(播放/暫停/停止) ＋ 中間(佛珠) ＋ 右側(儲存本次持誦) -->
+                <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;">
+                    <!-- 左側：直排三鍵播放器 -->
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <button type="button" id="btnChantPlay" onclick="startChantYtListen()" class="chant-media-btn" style="color: #0284c7;">▶️ 播放</button>
+                        <button type="button" id="btnChantPause" onclick="pauseChantAudio()" class="chant-media-btn" style="color: #d97706;">⏸️ 暫停</button>
+                        <button type="button" id="btnChantStop" onclick="stopChantAudio()" class="chant-media-btn" style="color: #475569;">⏹️ 停止</button>
+                    </div>
+
+                    <!-- 中間：佛珠計數按鈕 -->
+                    <div class="chant-beads-wrap" style="width: 96px; height: 96px;">
+                        <div class="chant-ripple" style="width: 72px; height: 72px;"></div>
+                        <div class="chant-ripple delay-1" style="width: 72px; height: 72px;"></div>
+                        <div class="chant-ripple delay-2" style="width: 72px; height: 72px;"></div>
+                        <button type="button" id="chantBeadsBtn" class="chant-beads-btn" style="width: 72px !important; height: 72px !important;" onclick="incrementChantCount()">
+                            <span>🙏 +1</span>
+                            <span>自動計時</span>
+                        </button>
+                    </div>
+
+                    <!-- 右側：與左側播放器等高對稱的暖金毛玻璃儲存鈕 -->
+                    <button type="button" id="saveChantBtn" class="chant-media-btn" style="width: 100%; height: 96px; background: rgba(255, 251, 235, 0.42) !important; backdrop-filter: blur(4px); border: 1.5px solid rgba(245, 158, 11, 0.72) !important; color: #78350f; border-radius: 16px !important; font-size: 0.88rem !important; font-weight: 900 !important; line-height: 1.45; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(180, 83, 9, 0.12);" onclick="saveChantRecord()">
+                        <span style="font-size: 1.05rem;">☁️ 儲存</span>
+                        <span>本次持誦</span>
+                    </button>
+                </div>
+                <div id="chantYtStatus" style="font-size: 0.76rem; color: #92400e; font-weight: 800; text-align: center; background: rgba(255,255,255,0.75); border-radius: 8px; padding: 2px 6px; display: none;"></div>
+        </div>
+       </div>
+    </div>
     <nav class="bottom-nav">
         <a class="nav-item active" id="nav-home" onclick="switchTab('home', this)"><i class="fa-solid fa-house"></i><span>首頁</span></a>
         <a class="nav-item" id="nav-todo" onclick="switchTab('todo', this)"><i class="fa-regular fa-square-check"></i><span>待辦</span></a>
@@ -2507,7 +2513,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbypnF0D1d77EPQsIGifbEtduvS3jRoyhu3IG7hxZuUa7FTP_uWw0yoYoM18ji8xc57vjA/exec";   
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwvF1hkxaUdZp9MMO-fgmj9qAnDvHh03rbTi9PApln4qcwXzu3qxZcgOdFYP3zic-xa4w/exec";   
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -3384,6 +3390,18 @@ function closeFullscreenVision() {
     }
         let selectedStatsCategory = "";
 
+     function toggleStatsChartSection() {
+        const body = document.getElementById('statsChartCollapsibleBody');
+        const badge = document.getElementById('statsChartToggleBadge');
+        if (!body) return;
+        const isOpen = body.style.display === 'block';
+        body.style.display = isOpen ? 'none' : 'block';
+        if (badge) badge.innerText = isOpen ? '▼ 展開' : '▲ 收合';
+        if (!isOpen && expenseChartInstance) {
+            setTimeout(() => expenseChartInstance.resize(), 50);
+        }
+    }
+
     function toggleExpenseSearchBar() {
         const wrap = document.getElementById('expenseSearchBarWrap');
         const inp = document.getElementById('expenseKeywordInput');
@@ -3565,18 +3583,18 @@ function closeFullscreenVision() {
                     <span>${dateHeader}</span>
                     <span>小計 $${daySum.toLocaleString()}</span>
                 </div>`;
-                        items.forEach(it => {
+                   items.forEach(it => {
                 const dotColor = colorPalette[it.category] || '#60a5fa';
-                const calBadge = it.hasGcal ? '<span style="font-size:0.7rem; background:#dcfce7; color:#15803d; padding:1px 5px; border-radius:5px; margin-left:4px;">📅日曆</span>' : '';
-                const catBadge = `<span style="font-size:0.7rem; background:#f1f5f9; color:#475569; padding:1px 6px; border-radius:5px; margin-left:4px;">${escapeHtml(it.category)}</span>`;
-                detailHtml += `<div onclick="openExpenseEditModal(${it._globalIdx})" style="padding:9px 12px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; font-size:0.9rem; cursor:pointer;">
-                    <div style="display:flex; align-items:center; gap:7px; flex:1; min-width:0;">
-                        <span style="width:9px; height:9px; border-radius:50%; background:${dotColor}; flex-shrink:0;"></span>
-                        <span style="color:#1e293b; font-weight:600; word-break:break-word;">${escapeHtml(it.content)}${catBadge}${calBadge}</span>
+                const calBadge = it.hasGcal ? '<span style="font-size:0.76rem; background:#dcfce7; color:#15803d; padding:1px 6px; border-radius:6px; margin-left:5px;">📅日曆</span>' : '';
+                const catBadge = `<span style="font-size:0.78rem; background:#f1f5f9; color:#475569; padding:2px 7px; border-radius:6px; margin-left:6px; font-weight:700;">${escapeHtml(it.category)}</span>`;
+                detailHtml += `<div onclick="openExpenseEditModal(${it._globalIdx})" style="padding:13px 14px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid #e2e8f0; font-size:1.02rem; cursor:pointer; line-height:1.45;">
+                    <div style="display:flex; align-items:center; gap:9px; flex:1; min-width:0;">
+                        <span style="width:10px; height:10px; border-radius:50%; background:${dotColor}; flex-shrink:0;"></span>
+                        <span style="color:#1e293b; font-weight:700; word-break:break-word;">${escapeHtml(it.content)}${catBadge}${calBadge}</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:6px; margin-left:8px;">
-                        <strong style="color:#1d4ed8; white-space:nowrap;">$${Number(it.amount).toLocaleString()}</strong>
-                        <i class="fa-solid fa-pen" style="color:#94a3b8; font-size:0.75rem;"></i>
+                    <div style="display:flex; align-items:center; gap:8px; margin-left:10px;">
+                        <strong style="color:#1d4ed8; font-size:1.05rem; white-space:nowrap;">$${Number(it.amount).toLocaleString()}</strong>
+                        <i class="fa-solid fa-pen" style="color:#94a3b8; font-size:0.82rem;"></i>
                     </div>
                 </div>`;
             });
@@ -4177,10 +4195,9 @@ function localFallbackParse(text) {
                 const m = parseInt(expMdMatch[1], 10);
                 const d = parseInt(expMdMatch[2], 10);
                 let y = now.getFullYear();
-                const targetCheck = new Date(y, m - 1, d);
-                const todayCheck = new Date(y, now.getMonth(), now.getDate());
-                if (targetCheck > todayCheck) y -= 1;
+                if (now.getMonth() === 0 && m === 12) y -= 1;
                 expDateStr = y + "-" + String(m).padStart(2, '0') + "-" + String(d).padStart(2, '0');
+
             } else if (/昨天|昨日/.test(seg)) {
                 dateMatchedToken = seg.match(/昨天|昨日/)[0];
                 const d = new Date(now); d.setDate(d.getDate() - 1);
@@ -4696,9 +4713,20 @@ async function sendToGas(dataOrList) {
     try {
         let hasReminder = false;
         let hasGratitude = false;
+        let hasExpense = false;
         const logLines = [];
+        const todayStr = getTodayDateString();
 
         for (const item of items) {
+            // 修正 Gemini 可能回傳的去年年份（除非現在1月補記12月）
+            if (item.mode === 'expense' && item.date) {
+                const nowObj = new Date();
+                const parts = item.date.split('-');
+                if (parts.length === 3 && Number(parts[0]) < nowObj.getFullYear() && !(nowObj.getMonth() === 0 && Number(parts[1]) === 12)) {
+                    item.date = `${nowObj.getFullYear()}-${parts[1]}-${parts[2]}`;
+                }
+            }
+
             await fetch(GAS_WEB_APP_URL, {
                 method: 'POST',
                 mode: 'no-cors',
@@ -4708,13 +4736,25 @@ async function sendToGas(dataOrList) {
 
             const typeLabel = item.mode === 'expense' ? '記帳' : (item.mode === 'gratitude' ? '感恩日記' : '提醒事項');
             const detailLabel = item.mode === 'expense'
-                ? `${item.content} ($${item.amount})`
+                ? `${item.date || todayStr} ${item.content} ($${item.amount})`
                 : (item.mode === 'reminder' ? `${item.date} ${item.time} ${item.content}` : item.content);
             logLines.push(`• [${typeLabel}] ${detailLabel}`);
 
-            if (item.mode === 'reminder') {
+            if (item.mode === 'expense') {
+                hasExpense = true;
+                const expDate = item.date || todayStr;
+                allExpenseRecords.unshift({
+                    rowNum: "",
+                    date: expDate,
+                    content: item.content,
+                    amount: Number(item.amount) || 0,
+                    category: item.category || '其他',
+                    hasGcal: false,
+                    source: 'sheet'
+                });
+                localStorage.setItem('ai_expense_records_v1', JSON.stringify(allExpenseRecords));
+            } else if (item.mode === 'reminder') {
                 hasReminder = true;
-                const todayStr = getTodayDateString();
                 if (item.date === todayStr) {
                     const cached = localStorage.getItem('ai_assistant_todos_v11');
                     let currentTodos = cached ? JSON.parse(cached) : [];
@@ -4732,10 +4772,14 @@ async function sendToGas(dataOrList) {
         statusText.innerText = `✅ 處理完成！已成功寫入 ${items.length} 筆資料。`;
         resultText.innerText = `[已同步寫入雲端]\n` + logLines.join('\n');
 
+        if (hasExpense) {
+            if (typeof renderStatsForSelectedMonth === 'function') renderStatsForSelectedMonth();
+            setTimeout(() => { if (typeof forceRefreshStatsFromCloud === 'function') forceRefreshStatsFromCloud(); }, 2500);
+        }
         if (hasGratitude) {
             setTimeout(() => { fetchSoulData(); }, 10000);
         }
-         const doneSpoken = hasGratitude && items.length === 1
+        const doneSpoken = hasGratitude && items.length === 1
             ? "暖心迴響，已為您記錄感恩事項，祝福您平安喜樂！"
             : (hasReminder
                 ? `已為您記錄在 Google 日曆與待辦日程中，祝福您平安順心！`
@@ -4754,6 +4798,7 @@ async function sendToGas(dataOrList) {
         resetToInitial();
     }
 }
+
     // ==================== ✨ 唸佛計數器、計時器、常用選單與語音迴向 ====================
     let chantCount = 0;
     let chantSeconds = 0;
@@ -7557,9 +7602,10 @@ function applyAllHomeCustomizations() {
     const g = homeCustomConfig.greetings[slot] || DEFAULT_HOME_CONFIG.greetings[slot];
     if (greetingTitle) {
         greetingTitle.innerHTML = `${escapeHtml(g.title)}${escapeHtml(g.emoji)}`;
-        greetingTitle.style.fontSize = g.size || '1.55rem';
+        greetingTitle.style.setProperty('font-size', g.size || '1.55rem', 'important');
         greetingTitle.style.setProperty('color', g.titleColor || '#1d4ed8', 'important');
     }
+
     if (subTitle && g.sub !== undefined) {
         subTitle.innerHTML = g.sub;
         subTitle.style.setProperty('font-size', g.subSize || '0.82rem', 'important');
@@ -7587,10 +7633,14 @@ function applyAllHomeCustomizations() {
     if (bWish) { bWish.style.setProperty('background', c.badgeWish, 'important'); bWish.style.setProperty('color', c.badgeWishText || '#14532d', 'important'); }
     if (pTodo) { pTodo.style.setProperty('background', c.pillTodo, 'important'); pTodo.style.setProperty('color', c.pillTodoText || '#ffffff', 'important'); }
 
-    const bg = homeCustomConfig.backgrounds[slot] || DEFAULT_HOME_CONFIG.backgrounds[slot];
-    document.body.style.background = (bg.type === 'solid')
-        ? bg.c1
-        : `linear-gradient(to bottom, ${bg.c1}, ${bg.c2} 50%, ${bg.c3})`;
+        const bg = homeCustomConfig.backgrounds[slot] || DEFAULT_HOME_CONFIG.backgrounds[slot];
+    if (bg.type === 'image' && bg.image) {
+        document.body.style.background = `url('${bg.image}') center / cover no-repeat fixed`;
+    } else if (bg.type === 'solid') {
+        document.body.style.background = bg.c1;
+    } else {
+        document.body.style.background = `linear-gradient(to bottom, ${bg.c1}, ${bg.c2} 50%, ${bg.c3})`;
+    }
 
     const miniBar = document.getElementById('homeMiniPlayerBar');
     if (miniBar) miniBar.style.display = homeCustomConfig.mediaUrl ? 'flex' : 'none';
@@ -7693,6 +7743,13 @@ function applyCustomHomeColors() {
     applyAllHomeCustomizations();
 }
 
+function toggleBgInputRows(typeVal) {
+    const colorRow = document.getElementById('cfgBgColorPickersRow');
+    const imgRow = document.getElementById('cfgBgImagePickerRow');
+    if (colorRow) colorRow.style.display = (typeVal === 'image') ? 'none' : 'flex';
+    if (imgRow) imgRow.style.display = (typeVal === 'image') ? 'flex' : 'none';
+}
+
 function loadBgConfigToForm() {
     const p = document.getElementById('cfgBgPeriod').value;
     const bg = homeCustomConfig.backgrounds[p];
@@ -7700,20 +7757,87 @@ function loadBgConfigToForm() {
     document.getElementById('cfgBgColor1').value = bg.c1;
     document.getElementById('cfgBgColor2').value = bg.c2;
     document.getElementById('cfgBgColor3').value = bg.c3;
+    const statusEl = document.getElementById('cfgBgImageStatus');
+    if (statusEl) statusEl.innerText = bg.image ? '✅ 已設定此時段底圖' : '尚未選擇圖片';
+    const fileInp = document.getElementById('cfgBgImageFileInput');
+    if (fileInp) fileInp.value = '';
+    toggleBgInputRows(bg.type);
 }
 
 function saveBgConfigFromForm() {
     const p = document.getElementById('cfgBgPeriod').value;
     const typeVal = document.querySelector('input[name="cfgBgType"]:checked').value;
+    const prevImg = (homeCustomConfig.backgrounds[p] && homeCustomConfig.backgrounds[p].image) || '';
     homeCustomConfig.backgrounds[p] = {
         type: typeVal,
         c1: document.getElementById('cfgBgColor1').value,
         c2: document.getElementById('cfgBgColor2').value,
-        c3: document.getElementById('cfgBgColor3').value
+        c3: document.getElementById('cfgBgColor3').value,
+        image: prevImg
     };
+    toggleBgInputRows(typeVal);
     saveHomeCustomConfig();
     applyAllHomeCustomizations();
 }
+
+async function handleHomeBgImageSelect(event) {
+    let file = event.target.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById('cfgBgImageStatus');
+    if (statusEl) statusEl.innerText = '⏳ 處理圖片中...';
+
+    const isHeic = /\.heic$|\.heif$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif';
+    if (isHeic && typeof heic2any === 'function') {
+        try {
+            const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+            file = Array.isArray(converted) ? converted[0] : converted;
+        } catch (e) {
+            alert('⚠️ HEIC 轉換失敗，請改用截圖上傳！');
+            if (statusEl) statusEl.innerText = '轉換失敗，請重選';
+            return;
+        }
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const maxW = 460;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            let quality = 0.68;
+            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            while (dataUrl.length > 42000 && quality > 0.25) {
+                quality -= 0.1;
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+
+            const p = document.getElementById('cfgBgPeriod').value;
+            homeCustomConfig.backgrounds[p].type = 'image';
+            homeCustomConfig.backgrounds[p].image = dataUrl;
+            document.querySelectorAll('input[name="cfgBgType"]').forEach(r => { r.checked = (r.value === 'image'); });
+            if (statusEl) statusEl.innerText = '✅ 底圖已套用並同步雲端';
+            saveHomeCustomConfig(false, true);
+            applyAllHomeCustomizations();
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearHomeBgImageForPeriod() {
+    const p = document.getElementById('cfgBgPeriod').value;
+    homeCustomConfig.backgrounds[p].image = '';
+    homeCustomConfig.backgrounds[p].type = 'gradient';
+    loadBgConfigToForm();
+    saveHomeCustomConfig(false, true);
+    applyAllHomeCustomizations();
+}
+
 
 function saveHomeBgMediaOnly() {
     const url = document.getElementById('cfgHomeMediaUrl').value.trim();
@@ -8305,7 +8429,7 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
         </div>
     </div>
 
-    <!-- c. 首頁背景純色/漸層與 4 時段自動切換 -->
+        <!-- c. 首頁背景純色/漸層/底圖與 4 時段自動切換 -->
     <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
         <div style="font-size: 0.88rem; font-weight: 800; color: #1e40af;">🌅 3. 首頁背景氛圍（分時段）</div>
         <select id="cfgBgPeriod" onchange="loadBgConfigToForm()" style="border: 1px solid #93c5fd; border-radius: 8px; padding: 5px; font-size: 0.82rem; font-weight: 700;">
@@ -8317,11 +8441,19 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
         <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem;">
             <label><input type="radio" name="cfgBgType" value="gradient" checked onchange="saveBgConfigFromForm()"> 漸層色</label>
             <label><input type="radio" name="cfgBgType" value="solid" onchange="saveBgConfigFromForm()"> 純色</label>
+            <label><input type="radio" name="cfgBgType" value="image" onchange="saveBgConfigFromForm()"> 🖼️ 底圖</label>
         </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem;">
+        <div id="cfgBgColorPickersRow" style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem;">
             <span>上色：<input type="color" id="cfgBgColor1" onchange="saveBgConfigFromForm()"></span>
             <span>中色：<input type="color" id="cfgBgColor2" onchange="saveBgConfigFromForm()"></span>
             <span>下色：<input type="color" id="cfgBgColor3" onchange="saveBgConfigFromForm()"></span>
+        </div>
+        <div id="cfgBgImagePickerRow" style="display: none; flex-direction: column; gap: 6px; background: #f8fafc; padding: 8px; border-radius: 10px; border: 1px dashed #93c5fd;">
+            <input type="file" id="cfgBgImageFileInput" accept="image/*,.heic,.heif" style="font-size: 0.78rem; width: 100%;" onchange="handleHomeBgImageSelect(event)">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span id="cfgBgImageStatus" style="font-size: 0.74rem; color: #2563eb; font-weight: 700;">尚未選擇圖片</span>
+                <button type="button" onclick="clearHomeBgImageForPeriod()" style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">清除底圖</button>
+            </div>
         </div>
     </div>
 
