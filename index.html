@@ -1152,27 +1152,48 @@
             color: #ffffff !important;
             border-top-color: #fca5a5 !important;
         }
-        /* ✨ 停止語音播報按鈕 */
-        .stop-speak-btn {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            color: #ffffff;
+         /* ✨ 精簡趣味圓形語音播放／停止圖標按鈕 */
+        .voice-icon-btn {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 50%;
             border: none;
-            border-radius: 14px;
-            padding: 5px 12px;
-            font-size: 0.8rem;
-            font-weight: 800;
+            padding: 0;
             cursor: pointer;
-            box-shadow: 0 3px 10px rgba(239, 68, 68, 0.35);
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.18s ease, box-shadow 0.2s ease;
             animation: fadeIn 0.2s ease;
-        }
-        .stop-speak-btn:active {
-            transform: scale(0.94);
-        }
-        /* ✨ 吉日紅字粗體護眼樣式 */
-        .lucky-date-red {
+          }
+         .voice-icon-btn:active {
+            transform: scale(0.88);
+          }
+
+/* 狀態 A：待機／可重聽（粉紫漸層圓形喇叭，呼應圖一） */
+.voice-icon-btn.state-play {
+    background: linear-gradient(135deg, #e879f9 0%, #9333ea 100%);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(168, 85, 247, 0.38);
+}
+
+/* 狀態 B：語音播放中／點擊停止（亮紅珊瑚漸層底色＋反白圖標，活潑醒目） */
+.voice-icon-btn.state-stop {
+    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+    color: #ffffff;
+    box-shadow: 0 3px 12px rgba(225, 29, 72, 0.42);
+    animation: voicePulse 1.3s infinite;
+}
+
+    @keyframes voicePulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.08); }
+     }
+         /* ✨ 吉日紅字粗體護眼樣式 */
+
+          .lucky-date-red {
             color: #dc2626;
             font-weight: 900;
             font-size: 1.08rem;
@@ -1973,9 +1994,7 @@ main.card {
             </div>
             <div class="status-bar" style="display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <span id="status">準備就緒</span>
-                <button type="button" id="stopSpeakBtn" class="stop-speak-btn" style="display: none;" onclick="stopSpeakingNow()">
-                    ⏹️ 停止語音
-                </button>
+                <button type="button" id="stopSpeakBtn" class="voice-icon-btn state-play" style="display: none;" onclick="toggleVoiceBtnClick()" title="播放/停止語音"></button>
             </div>
             <div id="result" class="result-box">識別結果與解析顯示在這裡...</div>
         </main>
@@ -2499,9 +2518,8 @@ main.card {
         <div id="modalChantSummary" style="font-size: 0.92rem; color: #78350f; font-weight: 700; background: rgba(255,255,255,0.8); padding: 10px 12px; border-radius: 12px;"></div>
                 <div style="display: flex; justify-content: space-between; align-items: center;">
             <span style="font-size: 0.84rem; font-weight: 700; color: #b45309;">🔊 為您恭讀迴向：</span>
-            <button type="button" id="modalStopSpeakBtn" class="stop-speak-btn" onclick="stopSpeakingNow()">
-                ⏹️ 停止語音
-            </button>
+            <button type="button" id="modalStopSpeakBtn" class="voice-icon-btn state-play" style="display: none;" onclick="toggleVoiceBtnClick()" title="播放/停止語音"></button>
+
         </div>
         <div id="modalChantDedicationText" style="font-size: 1.02rem; color: #451a03; line-height: 1.7; white-space: pre-wrap; background: #ffffff; padding: 14px; border-radius: 16px; border: 1px solid #fcd34d;"></div>
         <div style="display: flex; gap: 10px;">
@@ -4108,52 +4126,82 @@ recognition.stop();
 }
 }
 });
-    function toggleStopButtonsDisplay(show) {
-        const displayVal = show ? 'inline-flex' : 'none';
-        ['stopSpeakBtn', 'modalStopSpeakBtn', 'almanacStopSpeakBtn'].forEach(id => {
-            const btn = document.getElementById(id);
-            if (btn) btn.style.display = displayVal;
-        });
-    }
-    function stopSpeakingNow() {
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-        }
-        toggleStopButtonsDisplay(false);
-    }
+    let lastSpokenMessageCache = "";
+let isVoiceCurrentlySpeaking = false;
 
-    function speak(message, callback) {
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const cleanSpeechText = String(message)
-                .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '')
-                .replace(/＋/g, '，')
-                .trim();
-            if (!cleanSpeechText) {
-                toggleStopButtonsDisplay(false);
-                if (callback) callback();
-                return;
-            }
-            const utterance = new SpeechSynthesisUtterance(cleanSpeechText);
-            const isEng = /^[A-Za-z0-9\s.,!?'"-]+$/.test(cleanSpeechText);
-            utterance.lang = isEng ? 'en-US' : 'zh-TW';
-            utterance.rate = 1.0;
+// SVG 圖標定義（無文字，精簡美觀）
+const SVG_SPEAKER_PLAY = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
 
-            toggleStopButtonsDisplay(true);
-            utterance.onend = () => {
-                toggleStopButtonsDisplay(false);
-                if (callback) callback();
-            };
-            utterance.onerror = () => {
-                toggleStopButtonsDisplay(false);
-            };
-            window.speechSynthesis.speak(utterance);
+const SVG_SPEAKER_MUTE = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><polygon points="11 5 6 9 3 9 3 15 6 15 11 19 11 5" fill="#ffffff"/><path d="M15 9.5a4 4 0 0 1 0 5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><path d="M17.8 7a7.5 7.5 0 0 1 0 10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><line x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/></svg>`;
+
+function updateVoiceIconButtons(isPlaying) {
+    isVoiceCurrentlySpeaking = isPlaying;
+    ['stopSpeakBtn', 'modalStopSpeakBtn', 'almanacStopSpeakBtn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        // 只要曾經播過語音，按鈕就保持顯示，方便隨時點重聽或停止
+        btn.style.display = (isPlaying || lastSpokenMessageCache) ? 'inline-flex' : 'none';
+        if (isPlaying) {
+            btn.classList.remove('state-play');
+            btn.classList.add('state-stop');
+            btn.innerHTML = SVG_SPEAKER_MUTE;
+            btn.title = "點擊停止語音";
         } else {
-            toggleStopButtonsDisplay(false);
-            if (callback) callback();
+            btn.classList.remove('state-stop');
+            btn.classList.add('state-play');
+            btn.innerHTML = SVG_SPEAKER_PLAY;
+            btn.title = "點擊重新播放語音";
         }
-    }
+    });
+}
 
+function toggleVoiceBtnClick() {
+    if (isVoiceCurrentlySpeaking) {
+        stopSpeakingNow();
+    } else if (lastSpokenMessageCache) {
+        speak(lastSpokenMessageCache);
+    }
+}
+
+function stopSpeakingNow() {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+    updateVoiceIconButtons(false);
+}
+
+function speak(message, callback) {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const cleanSpeechText = String(message)
+            .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '')
+            .replace(/＋/g, '，')
+            .trim();
+        if (!cleanSpeechText) {
+            updateVoiceIconButtons(false);
+            if (callback) callback();
+            return;
+        }
+        lastSpokenMessageCache = cleanSpeechText;
+        const utterance = new SpeechSynthesisUtterance(cleanSpeechText);
+        const isEng = /^[A-Za-z0-9\s.,!?'"-]+$/.test(cleanSpeechText);
+        utterance.lang = isEng ? 'en-US' : 'zh-TW';
+        utterance.rate = 1.0;
+
+        updateVoiceIconButtons(true);
+        utterance.onend = () => {
+            updateVoiceIconButtons(false);
+            if (callback) callback();
+        };
+        utterance.onerror = () => {
+            updateVoiceIconButtons(false);
+        };
+        window.speechSynthesis.speak(utterance);
+    } else {
+        updateVoiceIconButtons(false);
+        if (callback) callback();
+    }
+}
 
 function numberToChinese(numStr) {
 let num = parseInt(numStr, 10);
@@ -8018,16 +8066,13 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
 <!-- 彈出視窗 6：農民曆宜忌與吉日查詢卡片（上選日、下看詳情版） -->
 <div class="modal-backdrop" id="almanacModal" onclick="closeModal('almanacModal')">
     <div class="modal-card" style="padding: 16px; gap: 10px; max-height: 88vh;" onclick="event.stopPropagation()">
-        <div class="modal-title" style="margin-bottom: 0;">
-            <span id="almanacModalMainTitle">📅 農民曆宜忌與擇日</span>
-            <div style="display: flex; align-items: center; gap: 6px;">
-                <button type="button" id="almanacStopSpeakBtn" class="stop-speak-btn" style="display: none;" onclick="stopSpeakingNow()">
-                    ⏹️ 停止語音
-                </button>
-                <button class="modal-close" onclick="closeModal('almanacModal')">✕</button>
-            </div>
-        </div>
-
+       <div class="modal-title" style="margin-bottom: 0; gap: 6px;">
+    <span id="almanacModalMainTitle" style="font-size: 1.05rem; white-space: nowrap;">📅 農民曆宜忌與擇日</span>
+    <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+        <button type="button" id="almanacStopSpeakBtn" class="voice-icon-btn state-play" style="display: none;" onclick="toggleVoiceBtnClick()" title="播放/停止語音"></button>
+        <button class="modal-close" onclick="closeModal('almanacModal')">✕</button>
+    </div>
+</div>
         <!-- 1️⃣ 最上方：三大快捷吉日查詢按鈕 -->
         <div>
             <div class="quick-cmd-bar">
