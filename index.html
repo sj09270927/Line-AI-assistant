@@ -6939,7 +6939,7 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => { if (typeof loadStatsData === 'function') loadStatsData(); }, 1200);
     });
-    // ✨ 統計分頁快取秒開機制
+      // ✨ 統計分頁快取秒開機制（含同步雲端最新明細字級與顏色）
     const _origLoadStatsData = loadStatsData;
     loadStatsData = async function() {
         const cachedStats = localStorage.getItem('ai_expense_records_v1');
@@ -6950,7 +6950,10 @@ window.addEventListener('DOMContentLoaded', () => {
             } catch (e) {}
         }
         try {
-            const response = await fetch(GAS_WEB_APP_URL + "?action=getStats");
+            if (typeof loadHomeCustomConfig === 'function') {
+                loadHomeCustomConfig();
+            }
+            const response = await fetch(GAS_WEB_APP_URL + "?action=getStats&_t=" + Date.now());
             const result = await response.json();
             if (result.status === 'success' && result.data) {
                 allExpenseRecords = Array.isArray(result.data.records) ? result.data.records : new Array();
@@ -7845,12 +7848,19 @@ function applyAllHomeCustomizations() {
     } else {
         document.body.style.background = `linear-gradient(to bottom, ${bg.c1}, ${bg.c2} 50%, ${bg.c3})`;
     }
-
-    const miniBar = document.getElementById('homeMiniPlayerBar');
+      const miniBar = document.getElementById('homeMiniPlayerBar');
     if (miniBar) miniBar.style.display = homeCustomConfig.mediaUrl ? 'flex' : 'none';
     renderVoiceShortcutsBar();
-}
 
+    // 同步更新記帳明細樣式（若雲端已重設為 null，則同步清除本機舊顏色）
+    if (homeCustomConfig.expenseStyle) {
+        localStorage.setItem('ai_expense_detail_style_v1', JSON.stringify(homeCustomConfig.expenseStyle));
+    } else {
+        localStorage.removeItem('ai_expense_detail_style_v1');
+    }
+    if (typeof loadExpenseStyleToForm === 'function') loadExpenseStyleToForm();
+    if (typeof renderStatsForSelectedMonth === 'function') renderStatsForSelectedMonth();
+}
 
 updateGreetingByTime = function() {
     applyAllHomeCustomizations();
@@ -8526,8 +8536,8 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
             <span style="flex: 1;">明細字級與顏色</span>
             <i id="expStylePanelArrow" class="fa-solid fa-chevron-down" style="color: #2563eb; font-size: 0.82rem;"></i>
         </div>
+       <div id="expenseStyleSettingsBody" style="display: none; margin-top: 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px 10px 24px 10px; flex-direction: column; gap: 9px; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 0.78rem; color: #1e293b;">
 
-        <div id="expenseStyleSettingsBody" style="display: none; margin-top: 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px; flex-direction: column; gap: 9px; max-height: 52vh; overflow-y: auto; font-size: 0.78rem; color: #1e293b;">
             <!-- 1-1 當日日期小計橫條列 -->
             <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 7px;">
                 <div style="font-weight: 800; color: #0369a1; margin-bottom: 5px;">1-1. 當日日期小計橫條列</div>
