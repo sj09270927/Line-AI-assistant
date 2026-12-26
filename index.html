@@ -1792,17 +1792,25 @@ main.card {
 #chantMainCard.has-custom-bg .chant-glass-btn {
     background: rgba(255, 255, 255, 0.3) !important;
 }
-/* ✨ 統計分頁緊湊無縫排版 */
+/* ✨ 統計分頁緊湊無縫排版（含月度與年度總支出左右對齊） */
 #page-stats {
     gap: 0 !important;
 }
-#page-stats > .card,
-#page-stats > .stats-summary-grid {
+#page-stats > .card {
     border-radius: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
     border-bottom: 1px solid #dbeafe !important;
     padding: 10px 14px !important;
+}
+#page-stats > .stats-summary-grid {
+    border-radius: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid #dbeafe !important;
+    padding: 8px 0 !important;
+    gap: 10px !important;
+    background: transparent !important;
 }
 #page-stats > .card:first-child {
     border-radius: 20px 20px 0 0 !important;
@@ -2230,8 +2238,8 @@ main.card {
                 <div id="statsMonthGrid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;"></div>
             </div>
         </div>
-                <!-- 月支出與年支出總計（緊湊上移、縮小行距） -->
-        <div class="stats-summary-grid" style="gap: 8px; padding: 6px 14px !important;">
+         <!-- 月支出與年支出總計（緊湊上移、左右邊緣對齊） -->
+        <div class="stats-summary-grid">
             <div class="stat-box" style="padding: 7px 12px !important; gap: 2px; border-radius: 12px !important;">
                 <span class="stat-label" style="font-size: 0.76rem;"><i class="fa-regular fa-calendar"></i> 選定月份總支出</span>
                 <span class="stat-value" id="month-total" style="font-size: 1.28rem; line-height: 1.15;">$0</span>
@@ -3604,6 +3612,8 @@ function closeFullscreenVision() {
         });        let detailHtml = '';
         const todayIsoStr = getTodayDateString();
 
+              const expStyle = getExpenseCustomStyle();
+
         Object.keys(dayGroups).sort((a, b) => b.localeCompare(a)).forEach(dStr => {
             const items = dayGroups[dStr];
             const daySum = items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
@@ -3611,30 +3621,32 @@ function closeFullscreenVision() {
             const dateHeader = `${dStr.replace(/-/g, '/')} 星期${wNames[dObj.getDay()]}`;
             const isTodayGroup = (dStr === todayIsoStr);
 
-//「當日日期小計底色」與「過去日期小計底色」分開設定 //
-            const itemTextColor = isTodayGroup ? '#0244FA' : '#262626';
-            const amountTextColor = isTodayGroup ? '#0244FA' : '#262626';
-            const headerTextColor = isTodayGroup ? '#FFFFFF' : '#35393D';
-            const headerBgColor = isTodayGroup ? '#058EF7' : '#E6E7EB'; // 左：當日底色 / 右：過去日期底色
+            const headerFontSize  = isTodayGroup ? expStyle.todayHdrSize   : expStyle.pastHdrSize;
+            const headerTextColor = isTodayGroup ? expStyle.todayHdrColor  : expStyle.pastHdrColor;
+            const headerBgColor   = isTodayGroup ? expStyle.todayHdrBg     : expStyle.pastHdrBg;
+            const itemFontSize    = isTodayGroup ? expStyle.todayItemSize  : expStyle.pastItemSize;
+            const itemTextColor   = isTodayGroup ? expStyle.todayItemColor : expStyle.pastItemColor;
+            const amountFontSize  = isTodayGroup ? expStyle.todayAmtSize   : expStyle.pastAmtSize;
+            const amountTextColor = isTodayGroup ? expStyle.todayAmtColor  : expStyle.pastAmtColor;
 
             detailHtml += `<div style="border:1px solid #dbeafe; border-radius:14px; overflow:hidden; background:#ffffff;">
-                <div style="background:${headerBgColor}; padding:6px 12px; display:flex; justify-content:space-between; font-size:0.9rem; font-weight:800; color:${headerTextColor};">
+                <div style="background:${headerBgColor}; padding:6px 12px; display:flex; justify-content:space-between; font-size:${headerFontSize}; font-weight:800; color:${headerTextColor};">
                     <span>${dateHeader}</span>
                     <span>小計 $${daySum.toLocaleString()}</span>
                 </div>`;
-                        items.forEach(it => {
+            items.forEach(it => {
                 const dotColor = colorPalette[it.category] || '#60a5fa';
                 const calBadge = it.hasGcal ? '<span style="font-size:0.7rem; background:#dcfce7; color:#15803d; padding:1px 5px; border-radius:5px; margin-left:4px;">📅日曆</span>' : '';
                 const catBadge = `<span style="font-size:0.72rem; background:#f1f5f9; color:#64748b; padding:1px 6px; border-radius:5px; margin-left:5px;">${escapeHtml(it.category)}</span>`;
-                detailHtml += `<div style="padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; font-size:0.94rem; line-height:1.35;">
+                detailHtml += `<div style="padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; line-height:1.35;">
                     <div style="display:flex; align-items:center; gap:7px; flex:1; min-width:0;">
                         <span style="width:9px; height:9px; border-radius:50%; background:${dotColor}; flex-shrink:0;"></span>
-                        <span style="color:${itemTextColor}; font-weight:400; word-break:break-word;">${escapeHtml(it.content)}${catBadge}${calBadge}</span>
+                        <span style="color:${itemTextColor}; font-size:${itemFontSize}; font-weight:400; word-break:break-word;">${escapeHtml(it.content)}${catBadge}${calBadge}</span>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; margin-left:8px;">
-                        <span style="color:${amountTextColor}; font-weight:500; white-space:nowrap;">$${Number(it.amount).toLocaleString()}</span>
+                        <span style="color:${amountTextColor}; font-size:${amountFontSize}; font-weight:500; white-space:nowrap;">$${Number(it.amount).toLocaleString()}</span>
                         <button type="button" onclick="openExpenseEditModal(${it._globalIdx})" title="編輯此筆明細" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
-                      <i class="fa-solid fa-pen" style="font-size: 0.76rem;"></i>
+                            <i class="fa-solid fa-pen" style="font-size: 0.76rem;"></i>
                         </button>
                     </div>
                 </div>`;
@@ -3642,6 +3654,7 @@ function closeFullscreenVision() {
 
             detailHtml += `</div>`;
         });
+
         dailyDetailsEl.innerHTML = detailHtml;
     }
 
@@ -7334,8 +7347,109 @@ window.addEventListener('DOMContentLoaded', () => {
             forceRefreshStatsFromCloud();
         }, 4000);
     }
-// ==================== 📊 統計側邊選單、發票對帳與報表匯出 ====================
+// ==================== 📊 統計側邊選單、明細字級顏色自訂、發票對帳與報表匯出 ====================
+const DEFAULT_EXPENSE_DETAIL_STYLE = {
+    todayHdrSize:  '0.9rem',
+    todayHdrColor: '#ffffff',
+    todayHdrBg:    '#058ef7',
+    pastHdrSize:   '0.9rem',
+    pastHdrColor:  '#35393d',
+    pastHdrBg:     '#e6e7eb',
+    todayItemSize: '0.94rem',
+    todayItemColor:'#0244fa',
+    pastItemSize:  '0.94rem',
+    pastItemColor: '#262626',
+    todayAmtSize:  '0.94rem',
+    todayAmtColor: '#0244fa',
+    pastAmtSize:   '0.94rem',
+    pastAmtColor:  '#262626'
+};
+
+function getExpenseCustomStyle() {
+    if (typeof homeCustomConfig !== 'undefined' && homeCustomConfig.expenseStyle) {
+        return { ...DEFAULT_EXPENSE_DETAIL_STYLE, ...homeCustomConfig.expenseStyle };
+    }
+    try {
+        const saved = JSON.parse(localStorage.getItem('ai_expense_detail_style_v1') || '{}');
+        return { ...DEFAULT_EXPENSE_DETAIL_STYLE, ...saved };
+    } catch (e) {
+        return { ...DEFAULT_EXPENSE_DETAIL_STYLE };
+    }
+}
+
+function loadExpenseStyleToForm() {
+    const s = getExpenseCustomStyle();
+    const map = {
+        stTodayHdrSize:  s.todayHdrSize,
+        stTodayHdrColor: s.todayHdrColor,
+        stTodayHdrBg:    s.todayHdrBg,
+        stPastHdrSize:   s.pastHdrSize,
+        stPastHdrColor:  s.pastHdrColor,
+        stPastHdrBg:     s.pastHdrBg,
+        stTodayItemSize: s.todayItemSize,
+        stTodayItemColor:s.todayItemColor,
+        stPastItemSize:  s.pastItemSize,
+        stPastItemColor: s.pastItemColor,
+        stTodayAmtSize:  s.todayAmtSize,
+        stTodayAmtColor: s.todayAmtColor,
+        stPastAmtSize:   s.pastAmtSize,
+        stPastAmtColor:  s.pastAmtColor
+    };
+    Object.entries(map).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+    });
+}
+
+function toggleExpenseStylePanel() {
+    const body = document.getElementById('expenseStyleSettingsBody');
+    const arrow = document.getElementById('expStylePanelArrow');
+    if (!body) return;
+    const isOpen = body.style.display === 'flex';
+    body.style.display = isOpen ? 'none' : 'flex';
+    if (arrow) arrow.className = isOpen ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
+    if (!isOpen) loadExpenseStyleToForm();
+}
+
+function applyExpenseCustomStyle() {
+    const newStyle = {
+        todayHdrSize:  document.getElementById('stTodayHdrSize').value,
+        todayHdrColor: document.getElementById('stTodayHdrColor').value,
+        todayHdrBg:    document.getElementById('stTodayHdrBg').value,
+        pastHdrSize:   document.getElementById('stPastHdrSize').value,
+        pastHdrColor:  document.getElementById('stPastHdrColor').value,
+        pastHdrBg:     document.getElementById('stPastHdrBg').value,
+        todayItemSize: document.getElementById('stTodayItemSize').value,
+        todayItemColor:document.getElementById('stTodayItemColor').value,
+        pastItemSize:  document.getElementById('stPastItemSize').value,
+        pastItemColor: document.getElementById('stPastItemColor').value,
+        todayAmtSize:  document.getElementById('stTodayAmtSize').value,
+        todayAmtColor: document.getElementById('stTodayAmtColor').value,
+        pastAmtSize:   document.getElementById('stPastAmtSize').value,
+        pastAmtColor:  document.getElementById('stPastAmtColor').value
+    };
+    localStorage.setItem('ai_expense_detail_style_v1', JSON.stringify(newStyle));
+    if (typeof homeCustomConfig !== 'undefined') {
+        homeCustomConfig.expenseStyle = newStyle;
+        saveHomeCustomConfig(false, false);
+    }
+    renderStatsForSelectedMonth();
+}
+
+function resetExpenseCustomStyle() {
+    if (!confirm("確定要將明細字級與顏色恢復為目前預設樣式嗎？")) return;
+    localStorage.removeItem('ai_expense_detail_style_v1');
+    if (typeof homeCustomConfig !== 'undefined') {
+        delete homeCustomConfig.expenseStyle;
+        saveHomeCustomConfig(false, true);
+    }
+    loadExpenseStyleToForm();
+    renderStatsForSelectedMonth();
+}
+
+
 function openStatsDrawer() {
+    loadExpenseStyleToForm();
     document.getElementById('statsDrawerBackdrop').style.display = 'block';
     setTimeout(() => document.getElementById('statsDrawerPanel').classList.add('open'), 10);
 }
@@ -7600,10 +7714,10 @@ function mergeWithDefaultHomeConfig(parsed) {
         colors: { ...DEFAULT_HOME_CONFIG.colors, ...(parsed.colors || {}) },
         backgrounds: { ...DEFAULT_HOME_CONFIG.backgrounds, ...(parsed.backgrounds || {}) },
         mediaUrl: parsed.mediaUrl || '',
-        shortcuts: Array.isArray(parsed.shortcuts) ? parsed.shortcuts : null
+        shortcuts: Array.isArray(parsed.shortcuts) ? parsed.shortcuts : null,
+        expenseStyle: parsed.expenseStyle || null
     };
 }
-
 async function loadHomeCustomConfig() {
     const saved = localStorage.getItem('ai_home_custom_cfg_v1');
     if (saved) {
@@ -8400,11 +8514,114 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
         <i class="fa-solid fa-receipt" style="color: #f59e0b; width: 20px;"></i>
         <span>發票記帳與對帳</span>
     </div>
-    <div class="drawer-menu-item" onclick="handleDrawerAction('export')">
+        <div class="drawer-menu-item" onclick="handleDrawerAction('export')">
         <i class="fa-solid fa-file-excel" style="color: #10b981; width: 20px;"></i>
         <span>支出報表（匯出）</span>
     </div>
+
+    <!-- 🎨 版面字級與顏色設定（折疊面板） -->
+    <div style="margin-top: 4px; border-top: 1.5px dashed #bfdbfe; padding-top: 10px;">
+        <div class="drawer-menu-item" onclick="toggleExpenseStylePanel()" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-color: #93c5fd;">
+            <i class="fa-solid fa-palette" style="color: #2563eb; width: 20px;"></i>
+            <span style="flex: 1;">明細字級與顏色</span>
+            <i id="expStylePanelArrow" class="fa-solid fa-chevron-down" style="color: #2563eb; font-size: 0.82rem;"></i>
+        </div>
+
+        <div id="expenseStyleSettingsBody" style="display: none; margin-top: 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px; flex-direction: column; gap: 9px; max-height: 52vh; overflow-y: auto; font-size: 0.78rem; color: #1e293b;">
+            <!-- 1-1 當日日期小計橫條列 -->
+            <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 7px;">
+                <div style="font-weight: 800; color: #0369a1; margin-bottom: 5px;">1-1. 當日日期小計橫條列</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                    <span>字級:<select id="stTodayHdrSize" onchange="applyExpenseCustomStyle()" style="border:1px solid #cbd5e1; border-radius:6px; padding:2px; font-size:0.75rem;">
+                        <option value="0.82rem">小</option>
+                        <option value="0.9rem">標準</option>
+                        <option value="1rem">大</option>
+                        <option value="1.1rem">特大</option>
+                    </select></span>
+                    <label style="display:flex; align-items:center; gap:2px;">字色<input type="color" id="stTodayHdrColor" onchange="applyExpenseCustomStyle()" style="width:24px; height:22px; border:none; background:none;"></label>
+                    <label style="display:flex; align-items:center; gap:2px;">底色<input type="color" id="stTodayHdrBg" onchange="applyExpenseCustomStyle()" style="width:24px; height:22px; border:none; background:none;"></label>
+                </div>
+            </div>
+
+            <!-- 2-1 過去日期小計橫條列 -->
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px;">
+                <div style="font-weight: 800; color: #334155; margin-bottom: 5px;">2-1. 過去日期小計橫條列</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                    <span>字級:<select id="stPastHdrSize" onchange="applyExpenseCustomStyle()" style="border:1px solid #cbd5e1; border-radius:6px; padding:2px; font-size:0.75rem;">
+                        <option value="0.82rem">小</option>
+                        <option value="0.9rem">標準</option>
+                        <option value="1rem">大</option>
+                        <option value="1.1rem">特大</option>
+                    </select></span>
+                    <label style="display:flex; align-items:center; gap:2px;">字色<input type="color" id="stPastHdrColor" onchange="applyExpenseCustomStyle()" style="width:24px; height:22px; border:none; background:none;"></label>
+                    <label style="display:flex; align-items:center; gap:2px;">底色<input type="color" id="stPastHdrBg" onchange="applyExpenseCustomStyle()" style="width:24px; height:22px; border:none; background:none;"></label>
+                </div>
+            </div>
+
+            <!-- 1-2 當日日期消費品項 -->
+            <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 7px;">
+                <div style="font-weight: 800; color: #0369a1; margin-bottom: 5px;">1-2. 當日消費品項文字</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <span>字級:<select id="stTodayItemSize" onchange="applyExpenseCustomStyle()" style="border:1px solid #cbd5e1; border-radius:6px; padding:2px; font-size:0.75rem;">
+                        <option value="0.85rem">小</option>
+                        <option value="0.94rem">標準</option>
+                        <option value="1.05rem">大</option>
+                        <option value="1.15rem">特大</option>
+                    </select></span>
+                    <label style="display:flex; align-items:center; gap:4px;">文字顏色<input type="color" id="stTodayItemColor" onchange="applyExpenseCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+                </div>
+            </div>
+
+            <!-- 2-2 過去日期消費品項 -->
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px;">
+                <div style="font-weight: 800; color: #334155; margin-bottom: 5px;">2-2. 過去消費品項文字</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <span>字級:<select id="stPastItemSize" onchange="applyExpenseCustomStyle()" style="border:1px solid #cbd5e1; border-radius:6px; padding:2px; font-size:0.75rem;">
+                        <option value="0.85rem">小</option>
+                        <option value="0.94rem">標準</option>
+                        <option value="1.05rem">大</option>
+                        <option value="1.15rem">特大</option>
+                    </select></span>
+                    <label style="display:flex; align-items:center; gap:4px;">文字顏色<input type="color" id="stPastItemColor" onchange="applyExpenseCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+                </div>
+            </div>
+
+            <!-- 3-1 當日日期消費金額 -->
+            <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 7px;">
+                <div style="font-weight: 800; color: #0369a1; margin-bottom: 5px;">3-1. 當日消費金額文字</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <span>字級:<select id="stTodayAmtSize" onchange="applyExpenseCustomStyle()" style="border:1px solid #cbd5e1; border-radius:6px; padding:2px; font-size:0.75rem;">
+                        <option value="0.85rem">小</option>
+                        <option value="0.94rem">標準</option>
+                        <option value="1.05rem">大</option>
+                        <option value="1.15rem">特大</option>
+                    </select></span>
+                    <label style="display:flex; align-items:center; gap:4px;">文字顏色<input type="color" id="stTodayAmtColor" onchange="applyExpenseCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+                </div>
+            </div>
+
+            <!-- 3-2 過去日期消費金額 -->
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px;">
+                <div style="font-weight: 800; color: #334155; margin-bottom: 5px;">3-2. 過去消費金額文字</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <span>字級:<select id="stPastAmtSize" onchange="applyExpenseCustomStyle()" style="border:1px solid #cbd5e1; border-radius:6px; padding:2px; font-size:0.75rem;">
+                        <option value="0.85rem">小</option>
+                        <option value="0.94rem">標準</option>
+                        <option value="1.05rem">大</option>
+                        <option value="1.15rem">特大</option>
+                    </select></span>
+                    <label style="display:flex; align-items:center; gap:4px;">文字顏色<input type="color" id="stPastAmtColor" onchange="applyExpenseCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+                </div>
+            </div>
+
+            <!-- 重設鍵 -->
+            <button type="button" onclick="resetExpenseCustomStyle()" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: #ffffff; border: none; border-radius: 10px; padding: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; margin-top: 2px;">
+                🔄 重設（恢復目前預設樣式）
+            </button>
+        </div>
+    </div>
 </div>
+
         <!-- 彈出視窗 15：財政部電子發票歸戶讀取與對帳 -->
 <div class="modal-backdrop" id="invoiceSyncModal" style="z-index: 1120;" onclick="closeModal('invoiceSyncModal')">
     <div class="modal-card" style="max-height: 86vh;" onclick="event.stopPropagation()">
