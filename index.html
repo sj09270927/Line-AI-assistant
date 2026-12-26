@@ -2252,7 +2252,8 @@ main.card {
                     <span id="statsRecordCountBadge" style="font-size: 0.8rem; background: #dbeafe; color: #1d4ed8; padding: 3px 9px; border-radius: 10px; font-weight: 800;">共 0 筆</span>
                 </div>
             </div>
-            <p style="font-size: 0.78rem; color: #64748b; margin-bottom: 8px;">💡 點擊消費項目可修改金額、分類、刪除或同步日曆</p>
+          <p style="font-size: 0.78rem; color: #64748b; margin-bottom: 8px;">💡 點擊右側 <i class="fa-solid fa-pen"></i>鉛筆圖示可修改金額、分類、刪除或同步日曆</p>
+
             <div id="stats-daily-details" style="display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 305px) !important; min-height: 280px; overflow-y: auto; padding-right: 4px; -webkit-overflow-scrolling: touch;">
                 <p style="color: #94a3b8; font-size: 0.95rem; text-align: center; padding: 14px 0;">尚無消費明細</p>
             </div>
@@ -3593,21 +3594,24 @@ function closeFullscreenVision() {
                     <span>${dateHeader}</span>
                     <span>小計 $${daySum.toLocaleString()}</span>
                 </div>`;
-            items.forEach(it => {
+                        items.forEach(it => {
                 const dotColor = colorPalette[it.category] || '#60a5fa';
                 const calBadge = it.hasGcal ? '<span style="font-size:0.7rem; background:#dcfce7; color:#15803d; padding:1px 5px; border-radius:5px; margin-left:4px;">📅日曆</span>' : '';
                 const catBadge = `<span style="font-size:0.72rem; background:#f1f5f9; color:#64748b; padding:1px 6px; border-radius:5px; margin-left:5px;">${escapeHtml(it.category)}</span>`;
-                detailHtml += `<div onclick="openExpenseEditModal(${it._globalIdx})" style="padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; font-size:0.94rem; cursor:pointer; line-height:1.35;">
+                detailHtml += `<div style="padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; font-size:0.94rem; line-height:1.35;">
                     <div style="display:flex; align-items:center; gap:7px; flex:1; min-width:0;">
                         <span style="width:9px; height:9px; border-radius:50%; background:${dotColor}; flex-shrink:0;"></span>
                         <span style="color:${itemTextColor}; font-weight:400; word-break:break-word;">${escapeHtml(it.content)}${catBadge}${calBadge}</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:6px; margin-left:8px;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-left:8px;">
                         <span style="color:${amountTextColor}; font-weight:500; white-space:nowrap;">$${Number(it.amount).toLocaleString()}</span>
-                        <i class="fa-solid fa-pen" style="color:#94a3b8; font-size:0.75rem;"></i>
+                        <button type="button" onclick="openExpenseEditModal(${it._globalIdx})" title="編輯此筆明細" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
+                      <i class="fa-solid fa-pen" style="font-size: 0.76rem;"></i>
+                        </button>
                     </div>
                 </div>`;
             });
+
             detailHtml += `</div>`;
         });
         dailyDetailsEl.innerHTML = detailHtml;
