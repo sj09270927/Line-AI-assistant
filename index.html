@@ -2213,26 +2213,27 @@ main.card {
                 <span class="stat-value" id="year-total" style="font-size: 1.28rem; line-height: 1.15;">$0</span>
             </div>
         </div>
-
         <!-- 圓餅圖與分類佔比（預設收合，點擊標題才展開） -->
         <div class="card" style="padding: 9px 14px !important;">
             <div class="card-header" onclick="toggleStatsChartSection()" style="margin-bottom: 0; cursor: pointer; user-select: none;">
-                <div class="card-title" style="font-size: 0.98rem !important;">
+                <div class="card-title" style="font-size: 0.98rem !important; white-space: nowrap;">
                     <i class="fa-solid fa-chart-pie" style="color: #3b82f6; font-size: 1.1rem;"></i>
-                    <span>當月各分類支出佔比示意圖與數據</span>
+                    <span>當月分類支出佔比圖及數據</span>
                 </div>
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span id="statsChartToggleBadge" style="font-size: 0.76rem; background: #eff6ff; color: #2563eb; padding: 2px 8px; border-radius: 10px; font-weight: 800;">▼ 展開</span>
+                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                    <span id="statsChartToggleBadge" style="width: 26px; height: 26px; border-radius: 50%; background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem;"><i class="fa-solid fa-chevron-down"></i></span>
                     <button class="refresh-btn" onclick="event.stopPropagation(); loadStatsData();" title="重新同步試算表" style="width: 26px; height: 26px;"><i class="fa-solid fa-rotate-right"></i></button>
                 </div>
             </div>
+
             <div id="statsChartCollapsibleBody" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #bfdbfe;">
                 <div id="stats-status" style="text-align: center; font-size: 0.82rem; color: #64748b; margin-bottom: 4px;">
                     正在同步試算表紀錄...
                 </div>
-                <div class="chart-wrapper" style="max-width: 210px;">
+                <div class="chart-wrapper" style="max-width: 260px; margin: 12px auto;">
                     <canvas id="expenseChart"></canvas>
                 </div>
+
                 <div class="category-breakdown" id="category-list"></div>
             </div>
         </div>
@@ -3390,15 +3391,19 @@ function closeFullscreenVision() {
     }
         let selectedStatsCategory = "";
 
-     function toggleStatsChartSection() {
+ function toggleStatsChartSection() {
         const body = document.getElementById('statsChartCollapsibleBody');
         const badge = document.getElementById('statsChartToggleBadge');
         if (!body) return;
         const isOpen = body.style.display === 'block';
         body.style.display = isOpen ? 'none' : 'block';
-        if (badge) badge.innerText = isOpen ? '▼ 展開' : '▲ 收合';
-        if (!isOpen && expenseChartInstance) {
-            setTimeout(() => expenseChartInstance.resize(), 50);
+        if (badge) {
+            badge.innerHTML = isOpen
+                ? '<i class="fa-solid fa-chevron-down"></i>'
+                : '<i class="fa-solid fa-chevron-up"></i>';
+        }
+        if (!isOpen) {
+            renderStatsForSelectedMonth();
         }
     }
 
@@ -3520,7 +3525,7 @@ function closeFullscreenVision() {
                             if (clickedCat) selectStatsCategoryFilter(clickedCat);
                         }
                     },
-                    plugins: { legend: { position: 'bottom', labels: { padding: 12, font: { size: 12 } } } }
+                   plugins: { legend: { position: 'bottom', labels: { padding: 14, boxWidth: 14, font: { size: 14, weight: 'bold' } } } }
                 }
             });
         }
@@ -3569,32 +3574,37 @@ function closeFullscreenVision() {
         displayRecords.forEach(r => {
             if (!dayGroups[r.date]) dayGroups[r.date] = new Array();
             dayGroups[r.date].push(r);
-        });
+        });        let detailHtml = '';
+        const todayIsoStr = getTodayDateString();
 
-        let detailHtml = '';
         Object.keys(dayGroups).sort((a, b) => b.localeCompare(a)).forEach(dStr => {
             const items = dayGroups[dStr];
             const daySum = items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
             const dObj = new Date(dStr + 'T00:00:00');
             const dateHeader = `${dStr.replace(/-/g, '/')} 星期${wNames[dObj.getDay()]}`;
+            const isTodayGroup = (dStr === todayIsoStr);
+
+            const itemTextColor = isTodayGroup ? '#1e3a8a' : '#404040';
+            const amountTextColor = isTodayGroup ? '#1d4ed8' : '#404040';
+            const headerTextColor = isTodayGroup ? '#1e40af' : '#475569';
 
             detailHtml += `<div style="border:1px solid #dbeafe; border-radius:14px; overflow:hidden; background:#ffffff;">
-                <div style="background:#eff6ff; padding:6px 12px; display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800; color:#1e40af;">
+                <div style="background:#eff6ff; padding:6px 12px; display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800; color:${headerTextColor};">
                     <span>${dateHeader}</span>
                     <span>小計 $${daySum.toLocaleString()}</span>
                 </div>`;
-                   items.forEach(it => {
+            items.forEach(it => {
                 const dotColor = colorPalette[it.category] || '#60a5fa';
-                const calBadge = it.hasGcal ? '<span style="font-size:0.76rem; background:#dcfce7; color:#15803d; padding:1px 6px; border-radius:6px; margin-left:5px;">📅日曆</span>' : '';
-                const catBadge = `<span style="font-size:0.78rem; background:#f1f5f9; color:#475569; padding:2px 7px; border-radius:6px; margin-left:6px; font-weight:700;">${escapeHtml(it.category)}</span>`;
-                detailHtml += `<div onclick="openExpenseEditModal(${it._globalIdx})" style="padding:13px 14px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid #e2e8f0; font-size:1.02rem; cursor:pointer; line-height:1.45;">
-                    <div style="display:flex; align-items:center; gap:9px; flex:1; min-width:0;">
-                        <span style="width:10px; height:10px; border-radius:50%; background:${dotColor}; flex-shrink:0;"></span>
-                        <span style="color:#1e293b; font-weight:700; word-break:break-word;">${escapeHtml(it.content)}${catBadge}${calBadge}</span>
+                const calBadge = it.hasGcal ? '<span style="font-size:0.7rem; background:#dcfce7; color:#15803d; padding:1px 5px; border-radius:5px; margin-left:4px;">📅日曆</span>' : '';
+                const catBadge = `<span style="font-size:0.72rem; background:#f1f5f9; color:#64748b; padding:1px 6px; border-radius:5px; margin-left:5px;">${escapeHtml(it.category)}</span>`;
+                detailHtml += `<div onclick="openExpenseEditModal(${it._globalIdx})" style="padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; font-size:0.94rem; cursor:pointer; line-height:1.35;">
+                    <div style="display:flex; align-items:center; gap:7px; flex:1; min-width:0;">
+                        <span style="width:9px; height:9px; border-radius:50%; background:${dotColor}; flex-shrink:0;"></span>
+                        <span style="color:${itemTextColor}; font-weight:400; word-break:break-word;">${escapeHtml(it.content)}${catBadge}${calBadge}</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:8px; margin-left:10px;">
-                        <strong style="color:#1d4ed8; font-size:1.05rem; white-space:nowrap;">$${Number(it.amount).toLocaleString()}</strong>
-                        <i class="fa-solid fa-pen" style="color:#94a3b8; font-size:0.82rem;"></i>
+                    <div style="display:flex; align-items:center; gap:6px; margin-left:8px;">
+                        <span style="color:${amountTextColor}; font-weight:500; white-space:nowrap;">$${Number(it.amount).toLocaleString()}</span>
+                        <i class="fa-solid fa-pen" style="color:#94a3b8; font-size:0.75rem;"></i>
                     </div>
                 </div>`;
             });
