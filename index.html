@@ -1168,6 +1168,15 @@
             transition: transform 0.18s ease, box-shadow 0.2s ease;
             animation: fadeIn 0.2s ease;
           }
+              /* 狀態 0：初始待機（無底色、純灰色線條喇叭） */
+              .voice-icon-btn.state-idle {
+                 background: transparent;
+                 border: 1.5px solid #cbd5e1;
+                 color: #94a3b8;
+                 box-shadow: none;
+                 }
+                /* 若希望完全沒有外框線、只有純灰色喇叭圖標，把上面那行 border: 1.5px solid #cbd5e1; 改成 border: none; 即可！ */
+
          .voice-icon-btn:active {
             transform: scale(0.88);
           }
@@ -1994,7 +2003,7 @@ main.card {
             </div>
             <div class="status-bar" style="display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <span id="status">準備就緒</span>
-                <button type="button" id="stopSpeakBtn" class="voice-icon-btn state-play" style="display: none;" onclick="toggleVoiceBtnClick()" title="播放/停止語音"></button>
+                <button type="button" id="stopSpeakBtn" class="voice-icon-btn state-idle" onclick="toggleVoiceBtnClick()" title="播放/停止語音"></button>
             </div>
             <div id="result" class="result-box">識別結果與解析顯示在這裡...</div>
         </main>
@@ -2518,8 +2527,7 @@ main.card {
         <div id="modalChantSummary" style="font-size: 0.92rem; color: #78350f; font-weight: 700; background: rgba(255,255,255,0.8); padding: 10px 12px; border-radius: 12px;"></div>
                 <div style="display: flex; justify-content: space-between; align-items: center;">
             <span style="font-size: 0.84rem; font-weight: 700; color: #b45309;">🔊 為您恭讀迴向：</span>
-            <button type="button" id="modalStopSpeakBtn" class="voice-icon-btn state-play" style="display: none;" onclick="toggleVoiceBtnClick()" title="播放/停止語音"></button>
-
+            <button type="button" id="modalStopSpeakBtn" class="voice-icon-btn state-idle" onclick="toggleVoiceBtnClick()" title="播放/停止語音"></button>
         </div>
         <div id="modalChantDedicationText" style="font-size: 1.02rem; color: #451a03; line-height: 1.7; white-space: pre-wrap; background: #ffffff; padding: 14px; border-radius: 16px; border: 1px solid #fcd34d;"></div>
         <div style="display: flex; gap: 10px;">
@@ -4139,18 +4147,24 @@ function updateVoiceIconButtons(isPlaying) {
     ['stopSpeakBtn', 'modalStopSpeakBtn', 'almanacStopSpeakBtn'].forEach(id => {
         const btn = document.getElementById(id);
         if (!btn) return;
-        // 只要曾經播過語音，按鈕就保持顯示，方便隨時點重聽或停止
-        btn.style.display = (isPlaying || lastSpokenMessageCache) ? 'inline-flex' : 'none';
+        btn.style.display = 'inline-flex';
+        btn.classList.remove('state-idle', 'state-play', 'state-stop');
+
         if (isPlaying) {
-            btn.classList.remove('state-play');
+            // 階段 2：語音播放中 -> 珊瑚紅漸層＋純白禁音斜線
             btn.classList.add('state-stop');
             btn.innerHTML = SVG_SPEAKER_MUTE;
             btn.title = "點擊停止語音";
-        } else {
-            btn.classList.remove('state-stop');
+        } else if (lastSpokenMessageCache) {
+            // 階段 3：已播放過 -> 粉紫漸層＋純白喇叭（可重聽）
             btn.classList.add('state-play');
             btn.innerHTML = SVG_SPEAKER_PLAY;
             btn.title = "點擊重新播放語音";
+        } else {
+            // 階段 1：尚未播放 -> 無底色純灰色線條喇叭
+            btn.classList.add('state-idle');
+            btn.innerHTML = SVG_SPEAKER_PLAY;
+            btn.title = "語音待機中";
         }
     });
 }
@@ -4160,9 +4174,17 @@ function toggleVoiceBtnClick() {
         stopSpeakingNow();
     } else if (lastSpokenMessageCache) {
         speak(lastSpokenMessageCache);
+    } else {
+        // 若在灰色待機狀態點擊：在農民曆視窗直接朗讀當日宜忌，在首頁則朗讀今日待辦摘要
+        const almanacModal = document.getElementById('almanacModal');
+        if (almanacModal && almanacModal.style.display === 'flex') {
+            speakTodayAlmanac();
+        } else {
+            const nextTask = document.getElementById('next-task')?.innerText || "目前暫無提醒事項";
+            speak("目前準備就緒，" + nextTask);
+        }
     }
 }
-
 function stopSpeakingNow() {
     if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -6105,6 +6127,9 @@ async function sendToGas(dataOrList) {
     }
 
     function openAlmanacModal(customDate) {
+              lastSpokenMessageCache = "";
+              updateVoiceIconButtons(false);
+
         if (typeof Solar === 'undefined') {
             alert("農民曆元件載入中，請稍候再試！");
             return;
@@ -6877,6 +6902,7 @@ window.addEventListener('DOMContentLoaded', () => {
     fetchChantStats();
     fetchCategories();
     fetchVoiceTips();
+    updateVoiceIconButtons(false);
 });
     // ✨ 點擊「隨喜讚歎」時，若有勾選「📲 推播 LINE」即自動發送當日持誦摘要
     function confirmChantStatsModal() {
@@ -8069,7 +8095,7 @@ window.addEventListener('DOMContentLoaded', loadHomeCustomConfig);
        <div class="modal-title" style="margin-bottom: 0; gap: 6px;">
     <span id="almanacModalMainTitle" style="font-size: 1.05rem; white-space: nowrap;">📅 農民曆宜忌與擇日</span>
     <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-        <button type="button" id="almanacStopSpeakBtn" class="voice-icon-btn state-play" style="display: none;" onclick="toggleVoiceBtnClick()" title="播放/停止語音"></button>
+        <button type="button" id="almanacStopSpeakBtn" class="voice-icon-btn state-idle" onclick="toggleVoiceBtnClick()" title="播放/停止語音"></button>
         <button class="modal-close" onclick="closeModal('almanacModal')">✕</button>
     </div>
 </div>
