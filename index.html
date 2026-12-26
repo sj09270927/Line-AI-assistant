@@ -2549,7 +2549,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwvF1hkxaUdZp9MMO-fgmj9qAnDvHh03rbTi9PApln4qcwXzu3qxZcgOdFYP3zic-xa4w/exec";   
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw3EAO-hQUTcHS1V6Gb4KIYlv3gNtCmTyUv1P83ncLnWvAvNKMvgHahDEsHjxzPq2v8SQ/exec";   
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -2630,8 +2630,10 @@ main.card {
             fetchSoulData();
         }
         if (tabName === 'chant') {
+            loadChantPresets(); // ⬅️ 新增這行：每次切到唸佛分頁就自動從雲端同步最新經咒與背景
             fetchChantStats();
         }
+
         if (tabName === 'settings') {
             fetchCategories();
             fetchVoiceTips();
@@ -5094,27 +5096,27 @@ async function sendToGas(dataOrList) {
         }
         const reader = new FileReader();
         reader.onload = function(e) {
-            const img = new Image();
+         const img = new Image();
             img.onload = function() {
                 const canvas = document.createElement('canvas');
-                const maxW = 460;
+                const maxW = 720; // ⬅️ 這裡才是唸佛背景圖片的解析度
                 const scale = img.width > maxW ? (maxW / img.width) : 1;
                 canvas.width = Math.round(img.width * scale);
                 canvas.height = Math.round(img.height * scale);
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                let quality = 0.68;
+                let quality = 0.82;
                 let dataUrl = canvas.toDataURL('image/jpeg', quality);
-                while (dataUrl.length > 45000 && quality > 0.25) {
-                    quality -= 0.1;
+                while (dataUrl.length > 48000 && quality > 0.35) {
+                    quality -= 0.08;
                     dataUrl = canvas.toDataURL('image/jpeg', quality);
                 }
-
                 pendingChantBgBase64 = dataUrl;
                 document.getElementById('chantBgImageStatus').innerText = "✅ 佛像圖片已載入並最佳化（支援雲端同步）";
                 btn.innerText = "💾 儲存並加入常用選單";
                 btn.disabled = false;
             };
+
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
@@ -5139,7 +5141,9 @@ async function sendToGas(dataOrList) {
         fetch(GAS_WEB_APP_URL, {
             method: 'POST', mode: 'no-cors',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mode: 'saveChantPreset', oldTitle, title, ytUrl, dedication, bgImage: pendingChantBgBase64 })
+            body: JSON.stringify({ mode: 'saveChantPreset', oldTitle, title, ytUrl, dedication, bgImage: pendingChantBgBase64,
+            clearBg: !pendingChantBgBase64 // ⬅️ 補上這行，按「清除圖片」時雲端才會真正清空
+          })
         });
         closeModal('chantPresetEditModal');
         alert(`✅ 已儲存「${title}」並加入常用經咒選單！`);
@@ -6908,7 +6912,6 @@ window.addEventListener('DOMContentLoaded', () => {
     loadAvoidZodiacPrefs();
     initLunarWidget();
     loadChantPresets();
-    loadSavedChantPrefs();
     loadCachedSoulData();
     fetchAndRenderTodos();
     fetchSoulData();
@@ -7050,21 +7053,22 @@ window.addEventListener('DOMContentLoaded', () => {
         }
         const reader = new FileReader();
         reader.onload = function(e) {
-            const img = new Image();
+        const img = new Image();
             img.onload = function() {
                 const canvas = document.createElement('canvas');
-                const maxW = 460;
+                const maxW = 720; // ⬅️ 從 460 提高至 720，桌機版檢視更清晰
                 const scale = img.width > maxW ? (maxW / img.width) : 1;
                 canvas.width = Math.round(img.width * scale);
                 canvas.height = Math.round(img.height * scale);
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                let quality = 0.68;
+                let quality = 0.82; // ⬅️ 提高初始畫質
                 let dataUrl = canvas.toDataURL('image/jpeg', quality);
-                while (dataUrl.length > 45000 && quality > 0.25) {
-                    quality -= 0.1;
+                while (dataUrl.length > 48000 && quality > 0.35) {
+                    quality -= 0.08;
                     dataUrl = canvas.toDataURL('image/jpeg', quality);
                 }
+
                 pendingGratitudeBgBase64 = dataUrl;
                 document.getElementById('gratitudeBgStatusText').innerText = "✅ 新背景圖片已載入（支援雲端同步）";
                 btn.innerText = "💾 儲存並同步雲端";
@@ -7132,9 +7136,10 @@ window.addEventListener('DOMContentLoaded', () => {
             if (initPreset) applyChantObject(initPreset);
         }
 
-        try {
-            const response = await fetch(`${GAS_WEB_APP_URL}?action=getChantPresets`);
-            const resJson = await response.json();
+         try {
+         const response = await fetch(`${GAS_WEB_APP_URL}?action=getChantPresets&_t=${Date.now()}`);
+         const resJson = await response.json();
+
             if (resJson && resJson.status === 'success' && Array.isArray(resJson.data) && resJson.data.length > 0) {
                 const merged = [...resJson.data];
                 DEFAULT_CHANT_PRESETS.forEach(def => {
