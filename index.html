@@ -1979,12 +1979,17 @@ main.card {
             <div class="greeting-box">
                 <h1 class="greeting-title" id="greetingTitle">早安！🌞</h1>
                 <p class="greeting-sub" id="subTitle">又是美好幸運的一天開始喔！💖<br>請點擊麥克風後開始說話...</p>
-            <div id="homeMiniPlayerBar" style="display: none; justify-content: center; gap: 6px; margin-top: 5px;">
-                    <button type="button" id="btnHomeMediaPlay" onclick="playHomeBgMedia()" title="播放" style="background: #10b981; color: #fff; border: none; width: 30px; height: 25px; border-radius: 8px; font-size: 0.76rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><i class="fa-solid fa-play"></i></button>
-                    <button type="button" id="btnHomeMediaPause" onclick="pauseHomeBgMedia()" title="暫停" style="background: #f59e0b; color: #fff; border: none; width: 30px; height: 25px; border-radius: 8px; font-size: 0.76rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><i class="fa-solid fa-pause"></i></button>
-                    <button type="button" id="btnHomeMediaStop" onclick="stopHomeBgMedia()" title="停止" style="background: #ef4444; color: #fff; border: none; width: 30px; height: 25px; border-radius: 8px; font-size: 0.76rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><i class="fa-solid fa-stop"></i></button>
+               <div id="homeMiniPlayerBar" style="display: none; justify-content: center; margin-top: 5px;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); border: 1.5px solid #bfdbfe; border-radius: 999px; padding: 3px 10px 3px 8px; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.14);">
+                    <span id="homeMusicWaveIcon" style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 18px;"></span>
+                    <button type="button" id="btnHomeMediaToggle" onclick="toggleHomeBgMedia()" title="播放/暫停背景音樂" style="width: 26px; height: 26px; border-radius: 50%; border: none; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #ffffff; font-size: 0.72rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3); transition: all 0.2s;">
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                    <button type="button" id="btnHomeMediaStop" onclick="stopHomeBgMedia()" title="停止" style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #cbd5e1; background: #f8fafc; color: #64748b; font-size: 0.65rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-stop"></i>
+                    </button>
                 </div>
-
+            </div>
             </div>
 
             <!-- 右邊：陽曆/農曆雙曆小方卡 -->
@@ -2648,8 +2653,10 @@ main.card {
             fetchAndRenderTodos();
         }
         if (tabName === 'gratitude' || tabName === 'wish') {
+        if (typeof loadHomeCustomConfig === 'function') loadHomeCustomConfig();
             fetchSoulData();
         }
+
         if (tabName === 'chant') {
             loadChantPresets(); // ⬅️ 新增這行：每次切到唸佛分頁就自動從雲端同步最新經咒與背景
             fetchChantStats();
@@ -5250,9 +5257,35 @@ async function sendToGas(dataOrList) {
         if (savedBg) applyChantBackground(savedBg);
     }
 
+        let isHomeMusicPlaying = false;
+
+    function toggleHomeBgMedia() {
+        if (isHomeMusicPlaying) {
+            pauseHomeBgMedia();
+        } else {
+            playHomeBgMedia();
+        }
+    }
+
     function setMediaButtonsState(area, state) {
-        const playBtn = document.getElementById(area === 'home' ? 'btnHomeMediaPlay' : 'btnChantPlay');
-        const pauseBtn = document.getElementById(area === 'home' ? 'btnHomeMediaPause' : 'btnChantPause');
+        if (area === 'home') {
+            isHomeMusicPlaying = (state === 'playing');
+            const waveEl = document.getElementById('homeMusicWaveIcon');
+            const toggleBtn = document.getElementById('btnHomeMediaToggle');
+            const idleNoteSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M9 17.5V6.5L19 4.5V15.5" stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="#ec4899"/><circle cx="16.5" cy="15.5" r="2.8" fill="#8b5cf6"/></svg>`;
+            const playingWaveHtml = `<span class="eq-bars" style="height:13px;"><span style="background:#f59e0b;"></span><span style="background:#ec4899;"></span><span style="background:#3b82f6;"></span></span>`;
+
+            if (waveEl) waveEl.innerHTML = isHomeMusicPlaying ? playingWaveHtml : idleNoteSvg;
+            if (toggleBtn) {
+                toggleBtn.innerHTML = isHomeMusicPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+                toggleBtn.style.background = isHomeMusicPlaying
+                    ? 'linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)'
+                    : 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)';
+            }
+            return;
+        }
+        const playBtn = document.getElementById('btnChantPlay');
+        const pauseBtn = document.getElementById('btnChantPause');
         if (!playBtn || !pauseBtn) return;
 
         playBtn.classList.remove('media-btn-is-playing');
@@ -5260,12 +5293,12 @@ async function sendToGas(dataOrList) {
 
         if (state === 'playing') {
             playBtn.classList.add('media-btn-is-playing');
-            if (area === 'chant') playBtn.innerText = '🔊 播放中';
+            playBtn.innerText = '🔊 播放中';
         } else if (state === 'paused') {
             pauseBtn.classList.add('media-btn-is-paused');
-            if (area === 'chant') playBtn.innerText = '▶️ 繼續';
+            playBtn.innerText = '▶️ 繼續';
         } else {
-            if (area === 'chant') playBtn.innerText = '▶️ 播放';
+            playBtn.innerText = '▶️ 播放';
         }
     }
        let isChantYtPlaying = false;
@@ -7813,13 +7846,14 @@ function mergeWithDefaultHomeConfig(parsed) {
     ['morning', 'afternoon', 'evening', 'night'].forEach(k => {
         mergedGreetings[k] = { ...DEFAULT_HOME_CONFIG.greetings[k], ...((parsed.greetings && parsed.greetings[k]) || {}) };
     });
-    return {
+       return {
         greetings: mergedGreetings,
         colors: { ...DEFAULT_HOME_CONFIG.colors, ...(parsed.colors || {}) },
         backgrounds: { ...DEFAULT_HOME_CONFIG.backgrounds, ...(parsed.backgrounds || {}) },
         mediaUrl: parsed.mediaUrl || '',
         shortcuts: Array.isArray(parsed.shortcuts) ? parsed.shortcuts : null,
-        expenseStyle: parsed.expenseStyle || null
+        expenseStyle: parsed.expenseStyle || null,
+        gratitudeStyle: parsed.gratitudeStyle || null
     };
 }
 async function loadHomeCustomConfig() {
@@ -8336,6 +8370,7 @@ function closeWishDrawer() {
 
 window.addEventListener('DOMContentLoaded', () => {
     updateMusicButtonUI();
+    setMediaButtonsState('home', 'stopped');
 });
 
 </script>
