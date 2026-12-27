@@ -2057,17 +2057,16 @@ main.card {
     <!-- 分頁 2：待辦總覽 -->
     <div id="page-todo" class="page-section" style="display: none;">
         <div class="card" style="min-height: calc(100vh - 108px); display: flex; flex-direction: column;">
-            <div class="card-header" style="margin-bottom: 10px;">
-                <div class="card-title">
+     <div class="card-header" style="margin-bottom: 10px;">
+          <div class="card-title">
                     <i class="fa-regular fa-square-check" style="color: #3b82f6; font-size: 1.25rem;"></i>
-                    <span>行事曆與待辦總覽</span>
+                  <span>行事曆與待辦總覽</span>
                 </div>
                 <div style="display: flex; gap: 6px; align-items: center;">
-                    <button type="button" onclick="openAddTodoModal()" style="background: #2563eb; color: white; border: none; padding: 5px 11px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">➕ 新增</button>
+                    <button type="button" onclick="openAddTodoModal()" title="新增待辦" style="background: #2563eb; color: #ffffff; border: none; width: 34px; height: 34px; border-radius: 11px; font-size: 1.35rem; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(37,99,235,0.25);">＋</button>
                     <button class="refresh-btn" onclick="fetchAndRenderTodos()" title="重新整理"><i class="fa-solid fa-rotate-right"></i></button>
                 </div>
             </div>
-
             <!-- 關鍵字搜尋列 -->
             <div style="display: flex; gap: 6px; margin-bottom: 10px;">
                 <input type="text" id="todoSearchInput" placeholder="🔍 搜尋過去、今日與未來行程..." oninput="renderFullTodoTab()" style="flex: 1; border: 1.5px solid #93c5fd; border-radius: 12px; padding: 7px 11px; font-size: 0.88rem; background: #ffffff; color: #1e3a8a;">
@@ -2097,17 +2096,18 @@ main.card {
                         <i class="fa-solid fa-heart" style="color: #f59e0b; font-size: 1.2rem;"></i>
                         <span>今日感恩日記</span>
                     </div>
-                    <div style="display: flex; gap: 6px; align-items: center;">
+                       <div style="display: flex; gap: 6px; align-items: center;">
                         <button type="button" onclick="openGratitudeBgModal()" style="background: #fffbeb; color: #b45309; border: 1.5px solid #f59e0b; padding: 4px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer;">
                             🖼️ 背景
                         </button>
-                        <button type="button" onclick="openAddGratitudeModal()" style="background: #f59e0b; color: white; border: none; padding: 5px 11px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
-                            ➕ 新增
+                        <button type="button" onclick="openAddGratitudeModal()" title="新增感恩" style="background: #f59e0b; color: #ffffff; border: none; width: 34px; height: 34px; border-radius: 11px; font-size: 1.35rem; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(245,158,11,0.28);">
+                            ＋
                         </button>
-                        <button class="refresh-btn" onclick="fetchSoulData()" title="同步感恩紀錄">
-                            <i class="fa-solid fa-rotate-right"></i>
+                    <button class="refresh-btn" onclick="fetchSoulData()" title="同步感恩紀錄">
+                <i class="fa-solid fa-rotate-right"></i>
                         </button>
                     </div>
+
                 </div>
                 <p style="font-size: 0.85rem; color: #92400e; margin-bottom: 12px; line-height: 1.45; background: rgba(255,255,255,0.75); padding: 6px 10px; border-radius: 10px;">
                     💡 點擊任一則感恩卡片，即可<strong>修改錯字或刪除</strong>；也可直接按右上角「➕ 新增」手動輸入喔！
@@ -2299,15 +2299,16 @@ main.card {
     <!-- 分頁 6：系統設定（自訂分類備忘錄 ＋ 系統功能） -->
     <div id="page-settings" class="page-section" style="display: none;">
         <div class="card">
-            <div class="card-header">
+              <div class="card-header">
                 <div class="card-title">
                     <i class="fa-solid fa-book-open" style="color: #3b82f6; font-size: 1.2rem;"></i>
                     <span>自訂備忘錄與操作提示</span>
                 </div>
-                <button type="button" onclick="openMemoGroupModal(-1)" style="background: #2563eb; color: #ffffff; border: none; padding: 5px 11px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
-                    ➕ 新增標題
+                <button type="button" onclick="openMemoGroupModal(-1)" title="新增標題" style="background: #2563eb; color: #ffffff; border: none; width: 34px; height: 34px; border-radius: 11px; font-size: 1.35rem; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(37,99,235,0.25);">
+                    ＋
                 </button>
             </div>
+
             <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 10px;">
                 💡 點擊任一標題可彈出視窗管理底下內容；亦可直接修改或刪除標題本身。
             </p>
@@ -2549,7 +2550,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw3EAO-hQUTcHS1V6Gb4KIYlv3gNtCmTyUv1P83ncLnWvAvNKMvgHahDEsHjxzPq2v8SQ/exec";   
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwdmtLDUcMvPP4JiciCzyMIxG-ZyhQ8JVjW3Zl2hI4S7u2B-MWsXqnbjAfIVHiie5ebBQ/exec";   
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -4265,10 +4266,39 @@ result += digits.slice(n, n + 1).shift() + unit;
 return result;
 }
 // 本地複合指令備援拆解器（支援雙日期預約、無逗號連講、記帳與提醒分離、掛號寫入日曆與自動跨年）
+function formatQuantityWithX(str) {
+    const cnNumMap = { '一': 1, '二': 2, '兩': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+    return String(str).replace(/([一二兩三四五六七八九十]|\d+)\s*(?:天份|天|包|瓶|罐|盒|袋|顆|粒|條|支|枝|杯|碗|份|片|張|雙|件|箱|打|斤|公斤|公克|克|本|冊|組|套|個|只|隻)(?!\s*(?:元|塊|錢))/g, (match, numPart) => {
+        const num = cnNumMap[numPart] || numPart;
+        const unit = match.replace(numPart, '').replace('天份', '天').trim();
+        return `x${num}${unit}`;
+    });
+}
+
 function localFallbackParse(text) {
     const items = [];
+    // 若使用者刻意唸出「逗號」合併同張發票的多個金額品項（例如：感冒藥240元，口罩50元）
+    const multiPartRegex = /(.+?\d+\s*(?:元|塊|塊錢))\s*[，,]\s*(.+\d+\s*(?:元|塊|塊錢).*)/;
+    const isSameReceipt = multiPartRegex.test(text) && !/順便|還有|另外|提醒|叫我|通知/.test(text);
+    if (isSameReceipt) {
+        let totalAmt = 0;
+        const amtMatches = text.match(/(\d+)\s*(?:元|塊|塊錢)/g) || [];
+        amtMatches.forEach(m => {
+            const n = parseInt(m.replace(/\D/g, ''), 10);
+            if (!isNaN(n)) totalAmt += n;
+        });
+        const formattedContent = formatQuantityWithX(
+            text.replace(/今日|今天|花了|買了|花|買/g, '').replace(/,/g, '，').trim()
+        );
+        if (totalAmt > 0) {
+            items.push({ mode: 'expense', content: formattedContent, amount: totalAmt, date: getTodayDateString(), rawText: text });
+            return items;
+        }
+    }
+
     const normalizedText = text.replace(/(\d+\s*(?:元|塊|塊錢))(?!\s*[，,])/g, '$1，');
     const clauses = normalizedText.split(/順便|還有|另外|，|,/).map(s => s.trim()).filter(Boolean);
+
     const segments = clauses.length > 0 ? clauses : [normalizedText];
 
     segments.forEach(seg => {
@@ -5104,15 +5134,15 @@ async function sendToGas(dataOrList) {
                 canvas.width = Math.round(img.width * scale);
                 canvas.height = Math.round(img.height * scale);
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                let quality = 0.82;
+                let quality = 0.72;
                 let dataUrl = canvas.toDataURL('image/jpeg', quality);
-                while (dataUrl.length > 48000 && quality > 0.35) {
+                while (dataUrl.length > 41000 && quality > 0.25) {
                     quality -= 0.08;
                     dataUrl = canvas.toDataURL('image/jpeg', quality);
                 }
                 pendingChantBgBase64 = dataUrl;
                 document.getElementById('chantBgImageStatus').innerText = "✅ 佛像圖片已載入並最佳化（支援雲端同步）";
+
                 btn.innerText = "💾 儲存並加入常用選單";
                 btn.disabled = false;
             };
@@ -6475,9 +6505,11 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
     }
 
     // ✨ 新增：前端語音同音錯字預處理（解決 Web Speech API 辨識怪字）
-    function normalizeVoiceText(rawText) {
+       function normalizeVoiceText(rawText) {
         if (!rawText) return "";
         let text = String(rawText);
+        // 0. 語音標點符號讀音轉寫（「逗號」➔「，」、「頓號」➔「、」）
+        text = text.replace(/逗號/g, '，').replace(/頓號/g, '、');
         // 1. 修正「今年」誤判為「今嚴/金年/今黏」
         text = text.replace(/今嚴|金年|今黏/g, '今年');
         // 2. 若語境包含農民曆相關字眼，強制將「記事/寄四/祭司/騎士/記私/季四」轉為「祭祀」
@@ -7012,7 +7044,7 @@ window.addEventListener('DOMContentLoaded', () => {
         if (!card || !overlay) return;
         if (bgImage) {
             card.style.backgroundImage = `url('${bgImage}')`;
-            overlay.style.background = "rgba(255, 253, 245, 0.42)";
+            overlay.style.background = "transparent";
         } else {
             card.style.backgroundImage = "none";
             overlay.style.background = "rgba(255, 253, 245, 0.88)";
@@ -7061,16 +7093,16 @@ window.addEventListener('DOMContentLoaded', () => {
                 canvas.width = Math.round(img.width * scale);
                 canvas.height = Math.round(img.height * scale);
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                let quality = 0.82; // ⬅️ 提高初始畫質
+                let quality = 0.72;
                 let dataUrl = canvas.toDataURL('image/jpeg', quality);
-                while (dataUrl.length > 48000 && quality > 0.35) {
+                while (dataUrl.length > 41000 && quality > 0.25) {
                     quality -= 0.08;
                     dataUrl = canvas.toDataURL('image/jpeg', quality);
                 }
-
                 pendingGratitudeBgBase64 = dataUrl;
+
                 document.getElementById('gratitudeBgStatusText').innerText = "✅ 新背景圖片已載入（支援雲端同步）";
+
                 btn.innerText = "💾 儲存並同步雲端";
                 btn.disabled = false;
             };
