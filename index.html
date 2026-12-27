@@ -5172,15 +5172,14 @@ async function sendToGas(dataOrList) {
         localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
         setLocalChantBgForTitle(title, pendingChantBgBase64);
         applyChantObject(newPreset);
-
-               const saveBtn = document.getElementById('btnSaveChantPresetModal');
+        const saveBtn = document.getElementById('btnSaveChantPresetModal');
         if (saveBtn) {
-            saveBtn.innerText = "⏳ 正在同步至雲端（約2秒）...";
+            saveBtn.innerText = "⏳ 正在上傳佛像至雲端硬碟...";
             saveBtn.disabled = true;
         }
         fetch(GAS_WEB_APP_URL, {
-            method: 'POST', mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
                 mode: 'saveChantPreset',
                 oldTitle,
@@ -5190,17 +5189,28 @@ async function sendToGas(dataOrList) {
                 bgImage: pendingChantBgBase64,
                 clearBg: !pendingChantBgBase64
             })
-        }).then(() => {
-            setTimeout(() => {
-                if (saveBtn) {
-                    saveBtn.innerText = "💾 儲存並加入常用選單";
-                    saveBtn.disabled = false;
-                }
+        })
+        .then(res => res.json())
+        .then(resJson => {
+            if (saveBtn) {
+                saveBtn.innerText = "💾 儲存並加入常用選單";
+                saveBtn.disabled = false;
+            }
+            if (resJson && resJson.status === 'success') {
                 closeModal('chantPresetEditModal');
-                loadChantPresets();
-                alert(`✅ 已儲存「${title}」並完成手機與桌機雲端同步！`);
-            }, 2200);
+                alert(`✅ 雲端存檔成功！「${title}」已完成手機與桌機同步！`);
+            } else {
+                alert(`⚠️ 雲端存檔異常：${(resJson && resJson.msg) || '未知錯誤'}`);
+            }
+        })
+        .catch(err => {
+            if (saveBtn) {
+                saveBtn.innerText = "💾 儲存並加入常用選單";
+                saveBtn.disabled = false;
+            }
+            alert(`❌ 網路連線失敗：${err}`);
         });
+
     }
 
     function loadSavedChantPrefs() {
@@ -7203,10 +7213,16 @@ window.addEventListener('DOMContentLoaded', () => {
                 DEFAULT_CHANT_PRESETS.forEach(def => {
                     if (!merged.some(m => m.title === def.title)) merged.push(def);
                 });
+            const oldBgMap = getLocalChantBgMap();
                 merged.forEach(p => {
-                    setLocalChantBgForTitle(p.title, p.bgImage || "");
+                    if (p.bgImage) {
+                        setLocalChantBgForTitle(p.title, p.bgImage);
+                    } else if (oldBgMap[p.title]) {
+                        p.bgImage = oldBgMap[p.title];
+                    }
                 });
                 chantPresetsList = merged;
+
                 localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
                 renderChantDrawerList();
 
