@@ -5173,15 +5173,34 @@ async function sendToGas(dataOrList) {
         setLocalChantBgForTitle(title, pendingChantBgBase64);
         applyChantObject(newPreset);
 
+               const saveBtn = document.getElementById('btnSaveChantPresetModal');
+        if (saveBtn) {
+            saveBtn.innerText = "⏳ 正在同步至雲端（約2秒）...";
+            saveBtn.disabled = true;
+        }
         fetch(GAS_WEB_APP_URL, {
             method: 'POST', mode: 'no-cors',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mode: 'saveChantPreset', oldTitle, title, ytUrl, dedication, bgImage: pendingChantBgBase64,
-            clearBg: !pendingChantBgBase64 // ⬅️ 補上這行，按「清除圖片」時雲端才會真正清空
-          })
+            body: JSON.stringify({
+                mode: 'saveChantPreset',
+                oldTitle,
+                title,
+                ytUrl,
+                dedication,
+                bgImage: pendingChantBgBase64,
+                clearBg: !pendingChantBgBase64
+            })
+        }).then(() => {
+            setTimeout(() => {
+                if (saveBtn) {
+                    saveBtn.innerText = "💾 儲存並加入常用選單";
+                    saveBtn.disabled = false;
+                }
+                closeModal('chantPresetEditModal');
+                loadChantPresets();
+                alert(`✅ 已儲存「${title}」並完成手機與桌機雲端同步！`);
+            }, 2200);
         });
-        closeModal('chantPresetEditModal');
-        alert(`✅ 已儲存「${title}」並加入常用經咒選單！`);
     }
 
     function loadSavedChantPrefs() {
@@ -6513,8 +6532,9 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
        function normalizeVoiceText(rawText) {
         if (!rawText) return "";
         let text = String(rawText);
-        // 0. 語音標點符號讀音轉寫（「逗號」➔「，」、「頓號」➔「、」）與常見食物同音字校正
-        text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/蝨目魚/g, '虱目魚');
+        // 0. 語音標點符號讀音轉寫（「逗號」➔「，」、「頓號」➔「、」）與常見同音字校正
+        text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥');
+
         // 1. 修正「今年」誤判為「今嚴/金年/今黏」
         text = text.replace(/今嚴|金年|今黏/g, '今年');
 
