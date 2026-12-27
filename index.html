@@ -4534,9 +4534,13 @@ async function parseCommand(rawText) {
                     const dp = item.date.split('-');
                     datePrefix = `${parseInt(dp[1], 10)}月${parseInt(dp[2], 10)}日`;
                 }
-                return `記帳「${datePrefix}${item.content}」${spokenAmount}元`;
+           const spokenItemName = String(item.content || '')
+                  .replace(/[xX×]2(?=[天包瓶罐盒袋顆粒條支枝杯碗份片張雙件箱打斤克本冊組套個只隻])/g, '兩')
+                  .replace(/[xX×](\d+)/g, '$1');
+              return `記帳「${datePrefix}${spokenItemName}」${spokenAmount}元`;
 
             } else if (item.mode === 'gratitude') {
+
                 return `寫入感恩日記「${item.content}」`;
             } else {
                 const dateParts = (item.date || '').split('-');
@@ -5129,18 +5133,19 @@ async function sendToGas(dataOrList) {
          const img = new Image();
             img.onload = function() {
                 const canvas = document.createElement('canvas');
-                const maxW = 720; // ⬅️ 這裡才是唸佛背景圖片的解析度
+                const maxW = 540;
                 const scale = img.width > maxW ? (maxW / img.width) : 1;
                 canvas.width = Math.round(img.width * scale);
                 canvas.height = Math.round(img.height * scale);
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                let quality = 0.72;
+                let quality = 0.68;
                 let dataUrl = canvas.toDataURL('image/jpeg', quality);
-                while (dataUrl.length > 41000 && quality > 0.25) {
+                while (dataUrl.length > 35000 && quality > 0.22) {
                     quality -= 0.08;
                     dataUrl = canvas.toDataURL('image/jpeg', quality);
                 }
                 pendingChantBgBase64 = dataUrl;
+
                 document.getElementById('chantBgImageStatus').innerText = "✅ 佛像圖片已載入並最佳化（支援雲端同步）";
 
                 btn.innerText = "💾 儲存並加入常用選單";
@@ -6508,10 +6513,11 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
        function normalizeVoiceText(rawText) {
         if (!rawText) return "";
         let text = String(rawText);
-        // 0. 語音標點符號讀音轉寫（「逗號」➔「，」、「頓號」➔「、」）
-        text = text.replace(/逗號/g, '，').replace(/頓號/g, '、');
+        // 0. 語音標點符號讀音轉寫（「逗號」➔「，」、「頓號」➔「、」）與常見食物同音字校正
+        text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/蝨目魚/g, '虱目魚');
         // 1. 修正「今年」誤判為「今嚴/金年/今黏」
         text = text.replace(/今嚴|金年|今黏/g, '今年');
+
         // 2. 若語境包含農民曆相關字眼，強制將「記事/寄四/祭司/騎士/記私/季四」轉為「祭祀」
         if (/農民曆|農曆|黃曆|陰曆|適合|吉日|好日子|日子|拜拜|祖先/.test(text)) {
             text = text.replace(/記事|寄四|祭司|騎士|記私|季四|既四/g, '祭祀');
