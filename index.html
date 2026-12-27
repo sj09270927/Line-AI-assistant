@@ -2182,13 +2182,34 @@ main.card {
                         <span class="practice-period-label">☀️ 午間練習</span>
                         <span class="practice-count-badge" id="badge-afternoon">0 / 6 次</span>
                     </button>
-                    <button class="practice-btn" id="btn-practice-evening" onclick="start369Practice('evening', 9)">
+                      <button class="practice-btn" id="btn-practice-evening" onclick="start369Practice('evening', 9)">
                         <span class="practice-period-label">🌙 晚間練習</span>
                         <span class="practice-count-badge" id="badge-evening">0 / 9 次</span>
                     </button>
                 </div>
             </div>
         </div>
+        <!-- 369 語音引導進行中面板（點擊早/午/晚練習時自動浮現） -->
+        <div class="practice-active-panel" id="practiceActivePanel" style="display: none;">
+            <div style="font-size: 0.92rem; font-weight: 800; color: #6d28d9;" id="practiceStageTitle">🌅 早間顯化練習</div>
+            <div class="breath-ring" id="practiceCounterRing">1 / 3</div>
+            <div id="practiceGuideHint" style="font-size: 0.92rem; color: #334155; font-weight: 600; margin-bottom: 6px;">請聆聽 AI 示範，聽到「叮」聲後跟著大聲唸出願想...</div>
+            <div id="practiceSpeechHeard" style="font-size: 0.85rem; color: #7c3aed; background: #f3e8ff; padding: 6px 10px; border-radius: 10px; margin-bottom: 10px;">等待您的聲音...</div>
+            <div style="display: flex; gap: 8px;">
+                <button class="action-btn" style="background: #8b5cf6; flex: 1;" onclick="manualCount369Step()">✅ 我唸完了（手動 +1）</button>
+                <button class="action-btn" style="background: #94a3b8; flex: 0.45;" onclick="stop369Practice()">停止</button>
+            </div>
+        </div>
+
+        <!-- AI 暖心能量回饋卡 -->
+        <div class="card" id="wishAiGuideCard" style="display: none; background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); border: 1px solid #ddd6fe;">
+            <div style="font-size: 0.88rem; font-weight: 800; color: #5b21b6; margin-bottom: 4px;">✨ 宇宙顯化能量回饋：</div>
+            <div id="wishAiGuideText" style="font-size: 0.92rem; color: #4c1d95; line-height: 1.5;"></div>
+        </div>
+    </div>
+
+    <!-- 分頁 5：記帳統計（支援手動記一筆、點明細編輯刪除、同步雙人日曆與分類管理） -->
+
 
     <!-- 分頁 5：記帳統計（支援手動記一筆、點明細編輯刪除、同步雙人日曆與分類管理） -->
     <div id="page-stats" class="page-section" style="display: none;">
