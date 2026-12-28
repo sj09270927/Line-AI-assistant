@@ -5169,8 +5169,7 @@ async function sendToGas(dataOrList) {
         document.getElementById('chantBgImageStatus').innerText = "目前：預設淡金黃底色";
         document.getElementById('chantPresetEditModal').style.display = 'flex';
     }
-
-    function deleteChantPresetFromDrawer(idx) {
+        function deleteChantPresetFromDrawer(idx) {
         const target = chantPresetsList[idx];
         if (!target || !confirm(`確定要刪除「${target.title}」嗎？`)) return;
         chantPresetsList.splice(idx, 1);
@@ -5178,10 +5177,17 @@ async function sendToGas(dataOrList) {
         setLocalChantBgForTitle(target.title, "");
         renderChantDrawerList();
         fetch(GAS_WEB_APP_URL, {
-            method: 'POST', mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ mode: 'deleteChantPreset', title: target.title })
-        });
+        })
+        .then(res => res.json())
+        .then(resJson => {
+            if (resJson && resJson.status !== 'success') {
+                alert("⚠️ 雲端刪除異常，請重新整理確認");
+            }
+        })
+        .catch(err => console.error("刪除請求失敗:", err));
     }
 
     function applyChantObject(preset) {
@@ -7430,7 +7436,7 @@ window.addEventListener('DOMContentLoaded', () => {
     };
 
 // ==================== ✨ 修正：唸佛常用經咒同步（自動帶出前次持誦經咒與佛像背景） ====================
-    async function loadChantPresets() {
+        async function loadChantPresets() {
         const cached = localStorage.getItem('ai_chant_presets_v1');
         if (cached) {
             try {
@@ -7445,16 +7451,13 @@ window.addEventListener('DOMContentLoaded', () => {
             if (initPreset) applyChantObject(initPreset);
         }
 
-         try {
-         const response = await fetch(`${GAS_WEB_APP_URL}?action=getChantPresets&_t=${Date.now()}`);
-         const resJson = await response.json();
+        try {
+            const response = await fetch(`${GAS_WEB_APP_URL}?action=getChantPresets&_t=${Date.now()}`);
+            const resJson = await response.json();
 
-            if (resJson && resJson.status === 'success' && Array.isArray(resJson.data) && resJson.data.length > 0) {
-                const merged = [...resJson.data];
-                DEFAULT_CHANT_PRESETS.forEach(def => {
-                    if (!merged.some(m => m.title === def.title)) merged.push(def);
-                });
-            const oldBgMap = getLocalChantBgMap();
+            if (resJson && resJson.status === 'success' && Array.isArray(resJson.data)) {
+                const merged = resJson.data.length > 0 ? [...resJson.data] : [...DEFAULT_CHANT_PRESETS];
+                const oldBgMap = getLocalChantBgMap();
                 merged.forEach(p => {
                     if (p.bgImage) {
                         setLocalChantBgForTitle(p.title, p.bgImage);
