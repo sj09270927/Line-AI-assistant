@@ -5232,28 +5232,31 @@ async function sendToGas(dataOrList) {
         document.getElementById('chantBgImageInput').value = "";
         document.getElementById('chantBgImageStatus').innerText = "已清除圖片（將恢復淡金黃底色）";
     }
+    let pendingChantBgMeta = "";
 
     async function handleChantBgImageSelect(event) {
         let file = event.target.files[0];
         if (!file) return;
+        pendingChantBgMeta = `${file.name}_${file.size}`;
         const btn = document.getElementById('btnSaveChantPresetModal');
+        const statusEl = document.getElementById('chantBgImageStatus');
         const isHeic = /\.heic$|\.heif$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif';
         if (isHeic && typeof heic2any === 'function') {
-            btn.innerText = "⏳ 轉換照片格式中...";
+            if (statusEl) statusEl.innerText = "⏳ 轉換照片格式中...";
             btn.disabled = true;
             try {
                 const converted = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.85 });
                 file = Array.isArray(converted) ? converted[0] : converted;
             } catch (e) {
                 alert("⚠️ HEIC 轉換失敗，請改用截圖上傳！");
-                btn.innerText = "💾 儲存並加入常用選單";
+                if (statusEl) statusEl.innerText = "轉換失敗，請重選";
                 btn.disabled = false;
                 return;
             }
         }
         const reader = new FileReader();
         reader.onload = function(e) {
-         const img = new Image();
+            const img = new Image();
             img.onload = function() {
                 const canvas = document.createElement('canvas');
                 const maxW = 540;
@@ -5268,18 +5271,14 @@ async function sendToGas(dataOrList) {
                     dataUrl = canvas.toDataURL('image/jpeg', quality);
                 }
                 pendingChantBgBase64 = dataUrl;
-
-                document.getElementById('chantBgImageStatus').innerText = "✅ 佛像圖片已載入並最佳化（支援雲端同步）";
-
-                btn.innerText = "💾 儲存並加入常用選單";
+                if (statusEl) statusEl.innerText = "✅ 佛像圖片已載入並最佳化（支援雲端同步）";
                 btn.disabled = false;
             };
-
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     }
-  
+
         let hasNewChantBgSelected = false;
 
     const _origOpenNewChantPresetModal = openNewChantPresetModal;
@@ -5388,6 +5387,7 @@ async function sendToGas(dataOrList) {
                 title,
                 ytUrl,
                 dedication,
+                bgMeta: pendingChantBgMeta,
                 bgImage: hasNewChantBgSelected ? pendingChantBgBase64 : '',
                 clearBg: hasNewChantBgSelected && !pendingChantBgBase64
             })
