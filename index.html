@@ -1962,7 +1962,97 @@ main.card {
     transform: scale(0.97);
     background: #dbeafe;
 }
+/* ✨ 全站時尚果凍立體微光圖標按鈕系統（純圖標・活潑Q彈） */
+.jelly-icon-btn {
+    border: none;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.55), 0 3px 8px rgba(0, 0, 0, 0.14);
+}
+.jelly-icon-btn:active {
+    transform: scale(0.88);
+}
+/* 1. 反白加粗大＋新增鈕（琉璃寶藍） */
+.jelly-add {
+    background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+    color: #ffffff;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65), 0 4px 10px rgba(37, 99, 235, 0.32);
+}
+.jelly-add-gold {
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    color: #ffffff;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65), 0 4px 10px rgba(217, 119, 6, 0.32);
+}
+/* 2. 修改／編輯鈕（晴空湖水藍） */
+.jelly-edit {
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    color: #ffffff;
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.6), 0 3px 8px rgba(2, 132, 199, 0.28);
+}
+/* 3. 刪除鈕（珊瑚蜜桃紅） */
+.jelly-delete {
+    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+    color: #ffffff;
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.6), 0 3px 8px rgba(225, 29, 72, 0.28);
+}
+/* 4. 儲存／同步鈕（翡翠薄荷綠 & 琥珀金） */
+.jelly-save {
+    background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+    color: #ffffff;
+    box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65), 0 4px 10px rgba(5, 150, 105, 0.3);
+}
+.jelly-save-gold {
+    background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+    color: #ffffff;
+    box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65), 0 4px 10px rgba(180, 83, 9, 0.32);
+}
+/* 5. 上移／下移箭頭鈕（夢幻薰衣草紫） */
+.jelly-move {
+    background: linear-gradient(135deg, #c084fc 0%, #7c3aed 100%);
+    color: #ffffff;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 2px 6px rgba(124, 58, 237, 0.25);
+}
+.jelly-move:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+    box-shadow: none;
+    cursor: default;
+    transform: none;
+}
+/* 6. 全站統一重設恢復預設樣式按鈕 */
+.btn-unified-reset {
+    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 3px 8px rgba(71, 85, 105, 0.25);
+    transition: transform 0.16s ease;
+}
+.btn-unified-reset:active {
+    transform: scale(0.95);
+}
     </style>
+
 </head>
 <body>
 <div class="phone-container">
@@ -2263,15 +2353,15 @@ main.card {
                 <div id="statsMonthGrid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;"></div>
             </div>
         </div>
-         <!-- 月支出與年支出總計（緊湊上移、左右邊緣對齊） -->
+         <!-- 月支出與年支出總計（置中對齊＋支援版面色塊字級顏色自訂） -->
         <div class="stats-summary-grid">
-            <div class="stat-box" style="padding: 7px 12px !important; gap: 2px; border-radius: 12px !important;">
-                <span class="stat-label" style="font-size: 0.76rem;"><i class="fa-regular fa-calendar"></i> 選定月份總支出</span>
-                <span class="stat-value" id="month-total" style="font-size: 1.28rem; line-height: 1.15;">$0</span>
+            <div class="stat-box" id="statBoxMonth" style="padding: 8px 12px !important; gap: 3px; border-radius: 14px !important; align-items: center; text-align: center;">
+                <span class="stat-label" id="statLabelMonth" style="font-size: 0.9rem; font-weight: 800; color: #35393d;"><i class="fa-regular fa-calendar"></i> 選定月份總支出</span>
+                <span class="stat-value" id="month-total" style="font-size: 1.32rem; line-height: 1.2;">$0</span>
             </div>
-            <div class="stat-box" style="padding: 7px 12px !important; gap: 2px; border-radius: 12px !important;">
-                <span class="stat-label" style="font-size: 0.76rem;"><i class="fa-solid fa-coins"></i> 該年度累計總支出</span>
-                <span class="stat-value" id="year-total" style="font-size: 1.28rem; line-height: 1.15;">$0</span>
+            <div class="stat-box" id="statBoxYear" style="padding: 8px 12px !important; gap: 3px; border-radius: 14px !important; align-items: center; text-align: center;">
+                <span class="stat-label" id="statLabelYear" style="font-size: 0.9rem; font-weight: 800; color: #35393d;"><i class="fa-solid fa-coins"></i> 該年度累計總支出</span>
+                <span class="stat-value" id="year-total" style="font-size: 1.32rem; line-height: 1.2;">$0</span>
             </div>
         </div>
         <!-- 圓餅圖與分類佔比（預設收合，點擊標題才展開） -->
@@ -2575,7 +2665,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz80MLDDc-frO8xRweu992HU2y2dRwdjDLNqMH5Yn0OKA8imSts3tnzTo7XZzQajgV9dw/exec";   
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxUrvu99eYwzO3hTc8nONIXjEcnAPy-6S_7FLDIGTJQW9OX7IhTH3Wwuowgq_9nQwEYZg/exec";   
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -3677,8 +3767,8 @@ function closeFullscreenVision() {
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; margin-left:8px;">
                         <span style="color:${amountTextColor}; font-size:${amountFontSize}; font-weight:500; white-space:nowrap;">$${Number(it.amount).toLocaleString()}</span>
-                        <button type="button" onclick="openExpenseEditModal(${it._globalIdx})" title="編輯此筆明細" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
-                            <i class="fa-solid fa-pen" style="font-size: 0.76rem;"></i>
+                                                <button type="button" class="jelly-icon-btn jelly-edit" onclick="openExpenseEditModal(${it._globalIdx})" title="編輯此筆明細" style="width: 30px; height: 30px; border-radius: 10px;">
+                          <i class="fa-solid fa-pen" style="font-size: 0.78rem;"></i>
                         </button>
                     </div>
                 </div>`;
@@ -5030,7 +5120,7 @@ async function sendToGas(dataOrList) {
         renderChantDrawerList();
     }
 
-    function renderChantDrawerList() {
+        function renderChantDrawerList() {
         const listEl = document.getElementById('chantDrawerPresetList');
         if (!listEl) return;
         const curTitle = (document.getElementById('chantNameInput').value || '').trim();
@@ -5041,9 +5131,13 @@ async function sendToGas(dataOrList) {
                 <div onclick="selectChantFromDrawer(${idx})" style="flex:1; cursor:pointer; font-size:0.88rem; font-weight:800; color:#78350f; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                     ${isCurrent ? '✅' : '📿'} ${escapeHtml(item.title)}
                 </div>
-                <div style="display:flex; gap:4px; flex-shrink:0;">
-                    <button type="button" onclick="editChantPresetFromDrawer(${idx})" style="background:#fffbeb; border:1px solid #f59e0b; color:#b45309; padding:3px 7px; border-radius:7px; font-size:0.74rem; font-weight:700; cursor:pointer;">編輯</button>
-                    <button type="button" onclick="deleteChantPresetFromDrawer(${idx})" style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:3px 7px; border-radius:7px; font-size:0.74rem; font-weight:700; cursor:pointer;">刪除</button>
+                <div style="display:flex; gap:6px; flex-shrink:0;">
+                    <button type="button" class="jelly-icon-btn jelly-edit" onclick="editChantPresetFromDrawer(${idx})" title="編輯經咒" style="width:28px; height:28px; border-radius:9px;">
+                        <i class="fa-solid fa-pen" style="font-size:0.75rem;"></i>
+                    </button>
+                    <button type="button" class="jelly-icon-btn jelly-delete" onclick="deleteChantPresetFromDrawer(${idx})" title="刪除經咒" style="width:28px; height:28px; border-radius:9px;">
+                        <i class="fa-solid fa-trash-can" style="font-size:0.75rem;"></i>
+                    </button>
                 </div>
             </div>`;
         });
@@ -5186,6 +5280,79 @@ async function sendToGas(dataOrList) {
         reader.readAsDataURL(file);
     }
   
+        let hasNewChantBgSelected = false;
+
+    const _origOpenNewChantPresetModal = openNewChantPresetModal;
+    openNewChantPresetModal = function() {
+        hasNewChantBgSelected = false;
+        _origOpenNewChantPresetModal();
+    };
+
+    const _origOpenChantPresetModal = openChantPresetModal;
+    openChantPresetModal = function() {
+        hasNewChantBgSelected = false;
+        _origOpenChantPresetModal();
+    };
+
+    const _origHandleChantBgImageSelect = handleChantBgImageSelect;
+    handleChantBgImageSelect = async function(event) {
+        hasNewChantBgSelected = true;
+        await _origHandleChantBgImageSelect(event);
+    };
+
+    const _origClearChantBgImage = clearChantBgImage;
+    clearChantBgImage = function() {
+        hasNewChantBgSelected = true;
+        _origClearChantBgImage();
+    };
+
+    function saveChantTextOnlyFromModal() {
+        const oldTitle = document.getElementById('editChantOldTitle').value.trim();
+        const title = document.getElementById('modalChantTitleInput').value.trim();
+        const ytUrl = document.getElementById('modalChantUrlInput').value.trim();
+        const dedication = document.getElementById('modalChantDedicationInput').value.trim();
+        if (!title) { alert("請輸入經咒或佛號名稱喔！"); return; }
+
+        const idx = chantPresetsList.findIndex(p => p.title === oldTitle || p.title === title);
+        const keepBg = idx >= 0 ? (chantPresetsList[idx].bgImage || "") : (pendingChantBgBase64 || "");
+        const updatedPreset = { title, ytUrl, dedication, bgImage: keepBg };
+
+        if (idx >= 0) chantPresetsList[idx] = updatedPreset;
+        else chantPresetsList.unshift(updatedPreset);
+
+        localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
+        applyChantObject(updatedPreset);
+
+        const btn = document.getElementById('btnSaveChantTextOnly');
+        if (btn) btn.disabled = true;
+
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                mode: 'saveChantPreset',
+                textOnly: true,
+                oldTitle,
+                title,
+                ytUrl,
+                dedication
+            })
+        })
+        .then(res => res.json())
+        .then(resJson => {
+            if (btn) btn.disabled = false;
+            if (resJson && resJson.status === 'success') {
+                document.getElementById('editChantOldTitle').value = title;
+                alert(idx >= 0 ? "✅ 雲端更新成功、已完成手機桌機同步！" : "✅ 雲端儲存成功、已完成手機桌機同步！");
+            } else {
+                alert(`⚠️ 雲端存檔異常：${(resJson && resJson.msg) || '未知錯誤'}`);
+            }
+        })
+        .catch(err => {
+            if (btn) btn.disabled = false;
+            alert(`❌ 網路連線失敗：${err}`);
+        });
+    }
     function saveChantPresetFromModal() {
         const oldTitle = document.getElementById('editChantOldTitle').value.trim();
         const title = document.getElementById('modalChantTitleInput').value.trim();
@@ -5201,45 +5368,49 @@ async function sendToGas(dataOrList) {
         localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
         setLocalChantBgForTitle(title, pendingChantBgBase64);
         applyChantObject(newPreset);
+
         const saveBtn = document.getElementById('btnSaveChantPresetModal');
-        if (saveBtn) {
-            saveBtn.innerText = "⏳ 正在上傳佛像至雲端硬碟...";
-            saveBtn.disabled = true;
+        const statusEl = document.getElementById('chantBgImageStatus');
+        const isUploadingNew = hasNewChantBgSelected && Boolean(pendingChantBgBase64);
+
+        if (saveBtn) saveBtn.disabled = true;
+        if (statusEl && isUploadingNew) {
+            statusEl.innerText = "⏳ 正在上傳圖像至雲端硬碟...";
         }
+
         fetch(GAS_WEB_APP_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
                 mode: 'saveChantPreset',
+                textOnly: !hasNewChantBgSelected,
                 oldTitle,
                 title,
                 ytUrl,
                 dedication,
-                bgImage: pendingChantBgBase64,
-                clearBg: !pendingChantBgBase64
+                bgImage: hasNewChantBgSelected ? pendingChantBgBase64 : '',
+                clearBg: hasNewChantBgSelected && !pendingChantBgBase64
             })
         })
         .then(res => res.json())
         .then(resJson => {
-            if (saveBtn) {
-                saveBtn.innerText = "💾 儲存並加入常用選單";
-                saveBtn.disabled = false;
-            }
+            if (saveBtn) saveBtn.disabled = false;
+            hasNewChantBgSelected = false;
             if (resJson && resJson.status === 'success') {
                 closeModal('chantPresetEditModal');
-                alert(`✅ 雲端存檔成功！「${title}」已完成手機與桌機同步！`);
+                if (resJson.isUpdate) {
+                    alert("✅ 雲端更新成功、已完成手機桌機同步！");
+                } else {
+                    alert("✅ 雲端儲存成功、已完成手機桌機同步！");
+                }
             } else {
                 alert(`⚠️ 雲端存檔異常：${(resJson && resJson.msg) || '未知錯誤'}`);
             }
         })
         .catch(err => {
-            if (saveBtn) {
-                saveBtn.innerText = "💾 儲存並加入常用選單";
-                saveBtn.disabled = false;
-            }
+            if (saveBtn) saveBtn.disabled = false;
             alert(`❌ 網路連線失敗：${err}`);
         });
-
     }
 
     function loadSavedChantPrefs() {
@@ -5654,10 +5825,14 @@ async function sendToGas(dataOrList) {
                             關鍵字：${escapeHtml(cat.keywords || '（預設兜底分類）')}
                         </div>
                     </div>
-                    ${!isOther ? `
+                                      ${!isOther ? `
                     <div style="display: flex; gap: 6px;">
-                        <button type="button" onclick="openCategoryModal(${idx})" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; padding: 4px 8px; border-radius: 8px; font-size: 0.78rem; cursor: pointer;">編輯</button>
-                        <button type="button" onclick="deleteCategoryItem(${idx})" style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 4px 8px; border-radius: 8px; font-size: 0.78rem; cursor: pointer;">刪除</button>
+                        <button type="button" class="jelly-icon-btn jelly-edit" onclick="openCategoryModal(${idx})" title="編輯分類" style="width: 30px; height: 30px; border-radius: 9px;">
+                            <i class="fa-solid fa-pen" style="font-size: 0.78rem;"></i>
+                        </button>
+                        <button type="button" class="jelly-icon-btn jelly-delete" onclick="deleteCategoryItem(${idx})" title="刪除分類" style="width: 30px; height: 30px; border-radius: 9px;">
+                            <i class="fa-solid fa-trash-can" style="font-size: 0.78rem;"></i>
+                        </button>
                     </div>` : ''}
                 </div>
             `;
@@ -5814,14 +5989,18 @@ async function sendToGas(dataOrList) {
            <span style="font-weight:800; color:#1e40af; font-size:0.9rem; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word;">${escapeHtml(gName)}</span>
                     <span style="font-size:0.7rem; background:#dbeafe; color:#1d4ed8; padding:1px 6px; border-radius:8px; font-weight:700; flex-shrink:0;">${groupCounts[gName]}則</span>
                 </div>
-                <div style="display:flex; gap:4px; flex-shrink:0; align-items:center;">
-                    <div style="display:flex; flex-direction:column; gap:3px;">
-                        <button type="button" ${canUp ? '' : 'disabled'} onclick="moveMemoGroup(${idx}, -1)" title="上移標題" style="background:#ffffff; border:1px solid #93c5fd; color:${canUp ? '#1d4ed8' : '#cbd5e1'}; padding:1px 6px; border-radius:6px; font-size:0.68rem; font-weight:800; line-height:1.25; cursor:${canUp ? 'pointer' : 'default'};">▲</button>
-                        <button type="button" ${canDown ? '' : 'disabled'} onclick="moveMemoGroup(${idx}, 1)" title="下移標題" style="background:#ffffff; border:1px solid #93c5fd; color:${canDown ? '#1d4ed8' : '#cbd5e1'}; padding:1px 6px; border-radius:6px; font-size:0.68rem; font-weight:800; line-height:1.25; cursor:${canDown ? 'pointer' : 'default'};">▼</button>
+                               <div style="display:flex; gap:6px; flex-shrink:0; align-items:center;">
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                        <button type="button" class="jelly-icon-btn jelly-move" ${canUp ? '' : 'disabled'} onclick="moveMemoGroup(${idx}, -1)" title="上移標題" style="width:28px; height:24px; border-radius:7px; font-size:0.72rem;">▲</button>
+                        <button type="button" class="jelly-icon-btn jelly-move" ${canDown ? '' : 'disabled'} onclick="moveMemoGroup(${idx}, 1)" title="下移標題" style="width:28px; height:24px; border-radius:7px; font-size:0.72rem;">▼</button>
                     </div>
-                    <div style="display:flex; flex-direction:column; gap:3px;">
-                        <button type="button" onclick="openMemoGroupModal(${idx})" style="background:#ffffff; border:1px solid #93c5fd; color:#2563eb; padding:1px 7px; border-radius:6px; font-size:0.7rem; font-weight:700; line-height:1.25; cursor:pointer;">修改</button>
-                        <button type="button" onclick="deleteMemoGroup(${idx})" style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:1px 7px; border-radius:6px; font-size:0.7rem; font-weight:700; line-height:1.25; cursor:pointer;">刪除</button>
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                        <button type="button" class="jelly-icon-btn jelly-edit" onclick="openMemoGroupModal(${idx})" title="修改標題" style="width:28px; height:24px; border-radius:7px;">
+                            <i class="fa-solid fa-pen" style="font-size:0.72rem;"></i>
+                        </button>
+                        <button type="button" class="jelly-icon-btn jelly-delete" onclick="deleteMemoGroup(${idx})" title="刪除標題" style="width:28px; height:24px; border-radius:7px;">
+                            <i class="fa-solid fa-trash-can" style="font-size:0.72rem;"></i>
+                        </button>
                     </div>
                 </div>
             </div>`;
@@ -5905,17 +6084,21 @@ async function sendToGas(dataOrList) {
             const nextRealIdx = canDown ? filtered[pos + 1]._realIdx : -1;
 
             html += `<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:13px; padding:11px 13px; display:flex; flex-direction:column; gap:6px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                    <div style="display:flex; gap:5px;">
-                        <button type="button" ${canUp ? '' : 'disabled'} onclick="swapVoiceTipItems(${item._realIdx}, ${prevRealIdx})" title="上移此則" style="background:#ffffff; border:1px solid #93c5fd; color:${canUp ? '#1d4ed8' : '#cbd5e1'}; padding:3px 8px; border-radius:7px; font-size:0.76rem; font-weight:800; cursor:${canUp ? 'pointer' : 'default'};">▲ 上移</button>
-                        <button type="button" ${canDown ? '' : 'disabled'} onclick="swapVoiceTipItems(${item._realIdx}, ${nextRealIdx})" title="下移此則" style="background:#ffffff; border:1px solid #93c5fd; color:${canDown ? '#1d4ed8' : '#cbd5e1'}; padding:3px 8px; border-radius:7px; font-size:0.76rem; font-weight:800; cursor:${canDown ? 'pointer' : 'default'};">▼ 下移</button>
+                               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="jelly-icon-btn jelly-move" ${canUp ? '' : 'disabled'} onclick="swapVoiceTipItems(${item._realIdx}, ${prevRealIdx})" title="上移此則" style="width:34px; height:30px; border-radius:9px; font-size:0.85rem;">▲</button>
+                        <button type="button" class="jelly-icon-btn jelly-move" ${canDown ? '' : 'disabled'} onclick="swapVoiceTipItems(${item._realIdx}, ${nextRealIdx})" title="下移此則" style="width:34px; height:30px; border-radius:9px; font-size:0.85rem;">▼</button>
                     </div>
-                    <div style="display:flex; gap:6px;">
-                        <button type="button" onclick="openVoiceTipForm(${item._realIdx})" style="background:#ffffff; border:1px solid #93c5fd; color:#2563eb; padding:3px 9px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">✏️ 修改</button>
-                        <button type="button" onclick="deleteVoiceTipItem(${item._realIdx})" style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:3px 9px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">🗑️ 刪除</button>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="jelly-icon-btn jelly-edit" onclick="openVoiceTipForm(${item._realIdx})" title="修改此則" style="width:34px; height:30px; border-radius:9px;">
+                            <i class="fa-solid fa-pen" style="font-size:0.84rem;"></i>
+                        </button>
+                        <button type="button" class="jelly-icon-btn jelly-delete" onclick="deleteVoiceTipItem(${item._realIdx})" title="刪除此則" style="width:34px; height:30px; border-radius:9px;">
+                            <i class="fa-solid fa-trash-can" style="font-size:0.84rem;"></i>
+                        </button>
                     </div>
                 </div>
-                <div style="font-size:0.92rem; color:#1e3a8a; line-height:1.55; white-space:pre-wrap; word-break:break-word;">${escapeHtml(item.text)}</div>
+                 <div style="font-size:0.92rem; color:#1e3a8a; line-height:1.55; white-space:pre-wrap; word-break:break-word;">${escapeHtml(item.text)}</div>
             </div>`;
         });
         container.innerHTML = html;
@@ -6594,11 +6777,14 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
     }
 
     // ✨ 新增：前端語音同音錯字預處理（解決 Web Speech API 辨識怪字）
-       function normalizeVoiceText(rawText) {
+              function normalizeVoiceText(rawText) {
         if (!rawText) return "";
         let text = String(rawText);
-        // 0. 語音標點符號讀音轉寫（「逗號」➔「，」、「頓號」➔「、」）與常見同音字校正
+        // 0. 語音標點符號讀音轉寫與常見同音字校正
         text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥');
+
+        // 0-B. 非動物品項量詞「隻」自動校正為「支」（如：玉米2隻 ➔ 玉米2支）
+        text = text.replace(/(玉米|牙刷|原子筆|鉛筆|鋼筆|毛筆|筆|雨傘|傘|筷子|湯匙|叉子|冰棒|香腸|熱狗|甘蔗|竹筍|茭白筍|蔥|青蔥|花|玫瑰|百合|康乃馨)\s*([一二兩三四五六七八九十]|\d+)\s*隻/g, '$1$2支');
 
         // 1. 修正「今年」誤判為「今嚴/金年/今黏」
         text = text.replace(/今嚴|金年|今黏/g, '今年');
@@ -7484,8 +7670,14 @@ window.addEventListener('DOMContentLoaded', () => {
             forceRefreshStatsFromCloud();
         }, 4000);
     }
-// ==================== 📊 統計側邊選單、明細字級顏色自訂、發票對帳與報表匯出 ====================
+// ==================== 📊 統計側邊選單、版面標題文字色塊自訂、發票對帳與報表匯出 ====================
 const DEFAULT_EXPENSE_DETAIL_STYLE = {
+    monthBoxBg:    '#eff6ff',
+    monthBoxSize:  '0.9rem',
+    monthBoxColor: '#35393d',
+    yearBoxBg:     '#eff6ff',
+    yearBoxSize:   '0.9rem',
+    yearBoxColor:  '#35393d',
     todayHdrSize:  '0.9rem',
     todayHdrColor: '#ffffff',
     todayHdrBg:    '#058ef7',
@@ -7514,9 +7706,39 @@ function getExpenseCustomStyle() {
     }
 }
 
+function applySummaryBoxesStyle() {
+    const s = getExpenseCustomStyle();
+    const mBox = document.getElementById('statBoxMonth');
+    const mLbl = document.getElementById('statLabelMonth');
+    const mVal = document.getElementById('month-total');
+    const yBox = document.getElementById('statBoxYear');
+    const yLbl = document.getElementById('statLabelYear');
+    const yVal = document.getElementById('year-total');
+
+    if (mBox) mBox.style.setProperty('background', s.monthBoxBg, 'important');
+    if (mLbl) {
+        mLbl.style.fontSize = s.monthBoxSize;
+        mLbl.style.color = s.monthBoxColor;
+    }
+    if (mVal) mVal.style.color = s.monthBoxColor;
+
+    if (yBox) yBox.style.setProperty('background', s.yearBoxBg, 'important');
+    if (yLbl) {
+        yLbl.style.fontSize = s.yearBoxSize;
+        yLbl.style.color = s.yearBoxColor;
+    }
+    if (yVal) yVal.style.color = s.yearBoxColor;
+}
+
 function loadExpenseStyleToForm() {
     const s = getExpenseCustomStyle();
     const map = {
+        stMonthBoxSize:  s.monthBoxSize,
+        stMonthBoxColor: s.monthBoxColor,
+        stMonthBoxBg:    s.monthBoxBg,
+        stYearBoxSize:   s.yearBoxSize,
+        stYearBoxColor:  s.yearBoxColor,
+        stYearBoxBg:     s.yearBoxBg,
         stTodayHdrSize:  s.todayHdrSize,
         stTodayHdrColor: s.todayHdrColor,
         stTodayHdrBg:    s.todayHdrBg,
@@ -7536,6 +7758,7 @@ function loadExpenseStyleToForm() {
         const el = document.getElementById(id);
         if (el) el.value = val;
     });
+    applySummaryBoxesStyle();
 }
 
 function toggleExpenseStylePanel() {
@@ -7550,6 +7773,12 @@ function toggleExpenseStylePanel() {
 
 function applyExpenseCustomStyle() {
     const newStyle = {
+        monthBoxSize:  document.getElementById('stMonthBoxSize').value,
+        monthBoxColor: document.getElementById('stMonthBoxColor').value,
+        monthBoxBg:    document.getElementById('stMonthBoxBg').value,
+        yearBoxSize:   document.getElementById('stYearBoxSize').value,
+        yearBoxColor:  document.getElementById('stYearBoxColor').value,
+        yearBoxBg:     document.getElementById('stYearBoxBg').value,
         todayHdrSize:  document.getElementById('stTodayHdrSize').value,
         todayHdrColor: document.getElementById('stTodayHdrColor').value,
         todayHdrBg:    document.getElementById('stTodayHdrBg').value,
@@ -7570,11 +7799,12 @@ function applyExpenseCustomStyle() {
         homeCustomConfig.expenseStyle = newStyle;
         saveHomeCustomConfig(false, false);
     }
+    applySummaryBoxesStyle();
     renderStatsForSelectedMonth();
 }
 
 function resetExpenseCustomStyle() {
-    if (!confirm("確定要將明細字級與顏色恢復為目前預設樣式嗎？")) return;
+    if (!confirm("確定要重設恢復預設樣式嗎？")) return;
     localStorage.removeItem('ai_expense_detail_style_v1');
     if (typeof homeCustomConfig !== 'undefined') {
         delete homeCustomConfig.expenseStyle;
@@ -7583,7 +7813,6 @@ function resetExpenseCustomStyle() {
     loadExpenseStyleToForm();
     renderStatsForSelectedMonth();
 }
-
 
 function openStatsDrawer() {
     loadExpenseStyleToForm();
@@ -8541,38 +8770,29 @@ window.addEventListener('DOMContentLoaded', () => {
         <button type="button" class="action-btn" style="background: #d97706; padding: 10px;" onclick="closeModal('almanacModal')">知道了，平安順心 🙏</button>
     </div>
 </div>
-<!-- 彈出視窗 7：語音小提示與操作說明（支援新增/編輯/刪除 + 捲軸滑動 + 試算表同步） -->
+<!-- 彈出視窗 7：語音小提示與操作說明（反白加粗大＋新增） -->
 <div class="modal-backdrop" id="voiceTipsModal" onclick="closeModal('voiceTipsModal')">
     <div class="modal-card" style="max-height: 85vh;" onclick="event.stopPropagation()">
         <div class="modal-title">
             <span>📌 語音小提示與操作說明</span>
-            <button class="modal-close" onclick="closeModal('voiceTipsModal')">✕</button>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" class="jelly-icon-btn jelly-add" onclick="openVoiceTipForm(-1)" title="新增提示" style="width: 34px; height: 34px; font-size: 1.35rem;">＋</button>
+                <button class="modal-close" onclick="closeModal('voiceTipsModal')">✕</button>
+            </div>
         </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-            <span style="font-size: 0.8rem; color: #64748b;">可自訂指令範例並同步至試算表</span>
-            <button type="button" onclick="openVoiceTipForm(-1)" style="background: #2563eb; color: white; border: none; padding: 6px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap;">
-                ➕ 新增提示
-            </button>
-        </div>
-
-        <!-- 內嵌新增 / 修改表單（預設隱藏，點擊新增或編輯時展開） -->
         <div id="voiceTipEditorBox" style="display: none; background: #f8fafc; border: 1.5px solid #93c5fd; border-radius: 14px; padding: 12px; flex-direction: column; gap: 8px;">
             <input type="hidden" id="editVoiceTipIndex" value="-1">
             <div style="font-size: 0.86rem; font-weight: 800; color: #1e40af;" id="voiceTipFormHeading">➕ 新增語音操作提示</div>
-            <input type="text" id="voiceTipLabelInput" class="chant-input" style="margin-top: 0; border-color: #bfdbfe; color: #1e3a8a;" placeholder="標題分類（例如：記帳範例、唸佛範例）">
+            <input type="text" id="voiceTipLabelInput" class="chant-input" style="margin-top: 0; border-color: #bfdbfe; color: #1e3a8a;" placeholder="標題分類">
             <textarea id="voiceTipTextInput" class="wish-textarea" style="min-height: 68px; border-color: #bfdbfe;" placeholder="輸入語音指令範例或操作說明..."></textarea>
-            <div style="display: flex; gap: 8px;">
-                <button type="button" onclick="cancelVoiceTipForm()" style="flex: 0.45; padding: 8px; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-weight: 700; cursor: pointer;">取消</button>
-                <button type="button" id="btnSaveVoiceTip" onclick="saveVoiceTipItem()" style="flex: 1; padding: 8px; border-radius: 10px; border: none; background: #2563eb; color: #ffffff; font-weight: 700; cursor: pointer;">💾 儲存並同步雲端</button>
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                <button type="button" onclick="cancelVoiceTipForm()" title="取消" style="padding: 8px 14px; border-radius: 11px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-weight: 700; cursor: pointer;">✕</button>
+                <button type="button" id="btnSaveVoiceTip" class="jelly-icon-btn jelly-save" onclick="saveVoiceTipItem()" title="儲存並同步雲端" style="flex: 1; height: 38px; font-size: 1.05rem;"><i class="fa-solid fa-floppy-disk"></i></button>
             </div>
         </div>
-
-        <!-- 可上下滑動的捲軸清單容器 -->
-        <div id="voiceTipsScrollList" style="max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 4px;">
+        <div id="voiceTipsScrollList" style="max-height: 48vh; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 4px;">
             <p style="text-align: center; color: #64748b; font-size: 0.9rem; padding: 12px 0;">正在同步雲端提示文字...</p>
         </div>
-
         <button type="button" class="action-btn" onclick="closeModal('voiceTipsModal')">完成關閉 👍</button>
     </div>
 </div>
@@ -8584,33 +8804,29 @@ window.addEventListener('DOMContentLoaded', () => {
             <span>🛡️ 農民曆避沖生肖設定</span>
             <button class="modal-close" onclick="closeModal('zodiacModal')">✕</button>
         </div>
-        <p style="font-size: 0.86rem; color: #b45309; line-height: 1.5;">
-            點擊勾選要避開的生肖（預設已勾選「龍」與「豬」），查詢吉日與首頁日曆會自動同步提醒喔！
-        </p>
+        <p style="font-size: 0.86rem; color: #b45309; line-height: 1.5;">點擊勾選要避開的生肖（預設已勾選「龍」與「豬」），查詢吉日與首頁日曆會自動同步提醒喔！</p>
         <div class="zodiac-grid" id="zodiacSelectorGrid"></div>
         <button type="button" class="action-btn" style="background: #d97706;" onclick="closeModal('zodiacModal')">完成設定 ✨</button>
     </div>
 </div>
 
-<!-- 彈出視窗 9：記帳分類管理清單 -->
+<!-- 彈出視窗 9：記帳分類管理清單（反白加粗大＋新增） -->
 <div class="modal-backdrop" id="categoryManagerModal" onclick="closeModal('categoryManagerModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
         <div class="modal-title">
             <span>🏷️ 記帳分類管理</span>
-            <button class="modal-close" onclick="closeModal('categoryManagerModal')">✕</button>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" class="jelly-icon-btn jelly-add" onclick="openCategoryModal()" title="新增分類" style="width: 34px; height: 34px; font-size: 1.35rem;">＋</button>
+                <button class="modal-close" onclick="closeModal('categoryManagerModal')">✕</button>
+            </div>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-            <span style="font-size: 0.82rem; color: #64748b;">依關鍵字自動歸類並寫入試算表</span>
-            <button type="button" onclick="openCategoryModal()" style="background: #3b82f6; color: white; border: none; padding: 6px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap;">
-                ➕ 新增分類
-            </button>
-        </div>
-        <div id="settings-category-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto;">
+        <div id="settings-category-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 54vh; overflow-y: auto;">
             <span style="font-size: 0.85rem; color: #94a3b8;">正在載入分類設定...</span>
         </div>
     </div>
 </div>
-<!-- 彈出視窗 10：常用經咒新增／修改設定視窗（含佛像背景圖片） -->
+
+<!-- 彈出視窗 10：常用經咒與佛像背景設定視窗（文字獨立儲存 ＋ 佛像 MD5 防重覆上傳） -->
 <div class="modal-backdrop" id="chantPresetEditModal" onclick="closeModal('chantPresetEditModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
         <div class="modal-title">
@@ -8618,33 +8834,34 @@ window.addEventListener('DOMContentLoaded', () => {
             <button class="modal-close" onclick="closeModal('chantPresetEditModal')">✕</button>
         </div>
         <input type="hidden" id="editChantOldTitle" value="">
-        <div>
-            <label style="font-size: 0.85rem; font-weight: 800; color: #92400e; display: block; margin-bottom: 4px;">1. 經咒／佛號名稱：</label>
-            <input type="text" id="modalChantTitleInput" class="chant-input" style="margin-top: 0;" placeholder="例如：大悲咒、心經、南無阿彌陀佛">
-        </div>
-        <div>
-            <label style="font-size: 0.85rem; font-weight: 800; color: #92400e; display: block; margin-bottom: 4px;">2. 唱誦影音連結（YouTube 或 Google Drive）：</label>
-            <input type="text" id="modalChantUrlInput" class="chant-input" style="margin-top: 0;" placeholder="貼上連結（可留空）">
-        </div>
-        <div>
-            <label style="font-size: 0.85rem; font-weight: 800; color: #92400e; display: block; margin-bottom: 4px;">3. 專屬迴向文：</label>
-            <textarea id="modalChantDedicationInput" class="wish-textarea" style="min-height: 76px; border-color: #fcd34d; background: #fffbeb;"></textarea>
-        </div>
-        <div>
-            <label style="font-size: 0.85rem; font-weight: 800; color: #92400e; display: block; margin-bottom: 4px;">4. 背景佛像圖片（選取後滿版呈現，未設則維持淡金黃底色）：</label>
-            <input type="file" id="chantBgImageInput" accept="image/*,.heic,.heif" style="font-size: 0.86rem; width: 100%;" onchange="handleChantBgImageSelect(event)">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
-                <span id="chantBgImageStatus" style="font-size: 0.78rem; color: #b45309;">目前：預設淡金黃底色</span>
-                <button type="button" onclick="clearChantBgImage()" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; padding: 3px 8px; border-radius: 8px; font-size: 0.76rem; cursor: pointer;">清除圖片</button>
+        <div style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
+            <div>
+                <label style="font-size: 0.85rem; font-weight: 800; color: #92400e; display: block; margin-bottom: 4px;">1. 經咒／佛號名稱：</label>
+                <input type="text" id="modalChantTitleInput" class="chant-input" style="margin-top: 0;" placeholder="例如：大悲咒、心經、南無阿彌陀佛">
             </div>
+            <div>
+                <label style="font-size: 0.85rem; font-weight: 800; color: #92400e; display: block; margin-bottom: 4px;">2. 唱誦影音連結（YouTube 或 Google Drive）：</label>
+                <input type="text" id="modalChantUrlInput" class="chant-input" style="margin-top: 0;" placeholder="貼上連結（可留空）">
+            </div>
+            <div>
+                <label style="font-size: 0.85rem; font-weight: 800; color: #92400e; display: block; margin-bottom: 4px;">3. 專屬迴向文：</label>
+                <textarea id="modalChantDedicationInput" class="wish-textarea" style="min-height: 70px; border-color: #fcd34d; background: #ffffff;"></textarea>
+            </div>
+            <button type="button" id="btnSaveChantTextOnly" class="jelly-icon-btn jelly-save" onclick="saveChantTextOnlyFromModal()" title="僅儲存文字並同步雲端" style="width: 100%; height: 40px; font-size: 1.1rem;"><i class="fa-solid fa-floppy-disk"></i></button>
         </div>
-        <button type="button" id="btnSaveChantPresetModal" class="action-btn" style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%);" onclick="saveChantPresetFromModal()">
-            💾 儲存並加入常用選單
-        </button>
+        <div style="background: #fef3c7; border: 1.5px solid #fcd34d; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
+            <label style="font-size: 0.85rem; font-weight: 800; color: #92400e; display: block;">4. 背景佛像圖片（自動比對防重複存檔）：</label>
+            <input type="file" id="chantBgImageInput" accept="image/*,.heic,.heif" style="font-size: 0.86rem; width: 100%;" onchange="handleChantBgImageSelect(event)">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span id="chantBgImageStatus" style="font-size: 0.78rem; color: #b45309; font-weight: 700;">目前：預設淡金黃底色</span>
+                <button type="button" class="jelly-icon-btn jelly-delete" onclick="clearChantBgImage()" title="清除背景圖片" style="width: 30px; height: 28px; border-radius: 8px;"><i class="fa-solid fa-trash-can" style="font-size: 0.78rem;"></i></button>
+            </div>
+            <button type="button" id="btnSaveChantPresetModal" class="jelly-icon-btn jelly-save-gold" onclick="saveChantPresetFromModal()" title="儲存完整設定與佛像背景" style="width: 100%; height: 42px; font-size: 1.12rem;"><i class="fa-solid fa-cloud-arrow-up"></i></button>
+        </div>
     </div>
 </div>
 
-<!-- 彈出視窗 11：今日持誦紀錄 ＆ 歷史持誦紀錄大字統計視窗（含 LINE 推播勾選方框） -->
+<!-- 彈出視窗 11：今日持誦紀錄 ＆ 歷史持誦紀錄大字統計視窗 -->
 <div class="modal-backdrop" id="chantStatsPopupModal" onclick="closeModal('chantStatsPopupModal')">
     <div class="modal-card" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 2px solid #f59e0b; max-height: 84vh;" onclick="event.stopPropagation()">
         <div class="modal-title" style="color: #92400e;">
@@ -8673,35 +8890,33 @@ window.addEventListener('DOMContentLoaded', () => {
         </div>
         <input type="hidden" id="editMemoGroupOldTitle" value="">
         <div>
-            <label style="font-size: 0.88rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 6px;">標題名稱（例如：首頁操作提示、待辦提示、採買清單）：</label>
+            <label style="font-size: 0.88rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 6px;">標題名稱：</label>
             <input type="text" id="memoGroupTitleInput" class="chant-input" style="margin-top: 0; border-color: #93c5fd; color: #1e3a8a;" placeholder="請輸入標題名稱...">
         </div>
-        <button type="button" class="action-btn" onclick="saveMemoGroupTitle()">💾 儲存標題</button>
+        <button type="button" class="jelly-icon-btn jelly-save" onclick="saveMemoGroupTitle()" title="儲存標題" style="width: 100%; height: 42px; font-size: 1.15rem;"><i class="fa-solid fa-floppy-disk"></i></button>
     </div>
 </div>
-<!-- 彈出視窗 13：感恩分頁背景圖片設定（支援清除與手機/桌機同步） -->
+
+<!-- 彈出視窗 13：感恩分頁背景圖片設定 -->
 <div class="modal-backdrop" id="gratitudeBgModal" onclick="closeModal('gratitudeBgModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
         <div class="modal-title">
             <span>🖼️ 設定感恩日記背景圖片</span>
             <button class="modal-close" onclick="closeModal('gratitudeBgModal')">✕</button>
         </div>
-        <p style="font-size: 0.84rem; color: #92400e; line-height: 1.5;">
-            選取溫馨的照片作為感恩分頁背景（支援手機與桌機雲端同步），或點擊清除恢復預設淡暖黃底色。
-        </p>
+        <p style="font-size: 0.84rem; color: #92400e; line-height: 1.5;">選取溫馨的照片作為感恩分頁背景，或點擊垃圾桶清除恢復預設淡暖黃底色。</p>
         <div>
             <input type="file" id="gratitudeBgFileInput" accept="image/*,.heic,.heif" style="font-size: 0.88rem; width: 100%;" onchange="handleGratitudeBgSelect(event)">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
                 <span id="gratitudeBgStatusText" style="font-size: 0.8rem; color: #b45309; font-weight: 700;">目前：預設淡暖黃底色</span>
-                <button type="button" onclick="clearGratitudeBgImage()" style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">🗑️ 清除背景圖</button>
+                <button type="button" class="jelly-icon-btn jelly-delete" onclick="clearGratitudeBgImage()" title="清除背景圖" style="width: 30px; height: 28px; border-radius: 8px;"><i class="fa-solid fa-trash-can" style="font-size: 0.78rem;"></i></button>
             </div>
         </div>
-        <button type="button" id="btnSaveGratitudeBg" class="action-btn" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);" onclick="saveGratitudeBgSettings()">
-            💾 儲存並同步雲端
-        </button>
+        <button type="button" id="btnSaveGratitudeBg" class="jelly-icon-btn jelly-save-gold" onclick="saveGratitudeBgSettings()" title="儲存並同步雲端" style="width: 100%; height: 42px; font-size: 1.15rem;"><i class="fa-solid fa-floppy-disk"></i></button>
     </div>
 </div>
-<!-- 彈出視窗 14：新增 / 編輯 / 刪除消費明細（支援同步至我與家人的 Google 日曆） -->
+
+<!-- 彈出視窗 14：新增 / 編輯 / 刪除消費明細（支出分類右側反白加粗大＋） -->
 <div class="modal-backdrop" id="expenseEditModal" style="z-index: 1100;" onclick="closeModal('expenseEditModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
         <div class="modal-title">
@@ -8722,16 +8937,13 @@ window.addEventListener('DOMContentLoaded', () => {
             <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 4px;">3. 金額（元）：</label>
             <input type="number" id="editExpenseAmountInput" class="chant-input" style="margin-top: 0; border-color: #93c5fd; color: #1e3a8a; font-size: 1.05rem; font-weight: 800;" placeholder="請輸入純數字金額">
         </div>
-          <div>
+        <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                 <label style="font-size: 0.86rem; font-weight: 700; color: #1e3a8a;">4. 支出分類：</label>
-                <button type="button" onclick="openCategoryManagerFromExpense()" style="background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; padding: 2px 9px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer;">
-                    🏷️ 新增／管理分類
-                </button>
+                <button type="button" class="jelly-icon-btn jelly-add" onclick="openCategoryManagerFromExpense()" title="新增／管理分類" style="width: 30px; height: 30px; border-radius: 10px; font-size: 1.25rem;">＋</button>
             </div>
             <select id="editExpenseCategorySelect" class="chant-input" style="margin-top: 0; border-color: #93c5fd; color: #1e3a8a; font-size: 0.95rem; font-weight: 700; cursor: pointer;"></select>
         </div>
-
         <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 13px; padding: 10px 12px;">
             <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 800; color: #0369a1; cursor: pointer;">
                 <input type="checkbox" id="editExpenseSyncCalCheck" style="width: 17px; height: 17px; accent-color: #2563eb;">
@@ -8739,11 +8951,12 @@ window.addEventListener('DOMContentLoaded', () => {
             </label>
         </div>
         <div style="display: flex; gap: 8px; margin-top: 2px;">
-            <button type="button" id="btnDeleteExpense" class="action-btn" style="background: #ef4444; flex: 0.45;" onclick="deleteExpenseRecord()">🗑️ 刪除</button>
-            <button type="button" id="btnSaveExpense" class="action-btn" style="background: #2563eb; flex: 1;" onclick="saveExpenseRecord()">💾 儲存並同步</button>
+            <button type="button" id="btnDeleteExpense" class="jelly-icon-btn jelly-delete" onclick="deleteExpenseRecord()" title="刪除" style="flex: 0.38; height: 42px; font-size: 1.05rem;"><i class="fa-solid fa-trash-can"></i></button>
+            <button type="button" id="btnSaveExpense" class="jelly-icon-btn jelly-save" onclick="saveExpenseRecord()" title="儲存並同步" style="flex: 1; height: 42px; font-size: 1.15rem;"><i class="fa-solid fa-floppy-disk"></i></button>
         </div>
     </div>
 </div>
+
 <!-- 左側滑出長條選單（統計分頁專屬） -->
 <div class="stats-drawer-backdrop" id="statsDrawerBackdrop" onclick="closeStatsDrawer()"></div>
 <div class="stats-drawer-panel" id="statsDrawerPanel">
@@ -8773,10 +8986,27 @@ window.addEventListener('DOMContentLoaded', () => {
     <div style="margin-top: 4px; border-top: 1.5px dashed #bfdbfe; padding-top: 10px;">
         <div class="drawer-menu-item" onclick="toggleExpenseStylePanel()" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-color: #93c5fd;">
             <i class="fa-solid fa-palette" style="color: #2563eb; width: 20px;"></i>
-            <span style="flex: 1;">明細字級與顏色</span>
+            <span style="flex: 1;">版面標題文字色塊設定</span>
             <i id="expStylePanelArrow" class="fa-solid fa-chevron-down" style="color: #2563eb; font-size: 0.82rem;"></i>
         </div>
-       <div id="expenseStyleSettingsBody" style="display: none; margin-top: 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px 10px 24px 10px; flex-direction: column; gap: 9px; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 0.78rem; color: #1e293b;">
+        <div id="expenseStyleSettingsBody" style="display: none; margin-top: 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px 10px 24px 10px; flex-direction: column; gap: 9px; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 0.78rem; color: #1e293b;">
+            <div style="background: #eff6ff; border: 1px solid #93c5fd; border-radius: 10px; padding: 7px;">
+                <div style="font-weight: 800; color: #1d4ed8; margin-bottom: 5px;">0-1. 選定月份總支出色塊</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                    <span>字級:<select id="stMonthBoxSize" onchange="applyExpenseCustomStyle()" style="border:1px solid #cbd5e1; border-radius:6px; padding:2px; font-size:0.75rem;"><option value="0.82rem">小</option><option value="0.9rem">標準</option><option value="1rem">大</option><option value="1.1rem">特大</option></select></span>
+                    <label style="display:flex; align-items:center; gap:2px;">字色<input type="color" id="stMonthBoxColor" onchange="applyExpenseCustomStyle()" style="width:24px; height:22px; border:none; background:none;"></label>
+                    <label style="display:flex; align-items:center; gap:2px;">底色<input type="color" id="stMonthBoxBg" onchange="applyExpenseCustomStyle()" style="width:24px; height:22px; border:none; background:none;"></label>
+                </div>
+            </div>
+            <div style="background: #eff6ff; border: 1px solid #93c5fd; border-radius: 10px; padding: 7px;">
+                <div style="font-weight: 800; color: #1d4ed8; margin-bottom: 5px;">0-2. 該年度累計總支出色塊</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                    <span>字級:<select id="stYearBoxSize" onchange="applyExpenseCustomStyle()" style="border:1px solid #cbd5e1; border-radius:6px; padding:2px; font-size:0.75rem;"><option value="0.82rem">小</option><option value="0.9rem">標準</option><option value="1rem">大</option><option value="1.1rem">特大</option></select></span>
+                    <label style="display:flex; align-items:center; gap:2px;">字色<input type="color" id="stYearBoxColor" onchange="applyExpenseCustomStyle()" style="width:24px; height:22px; border:none; background:none;"></label>
+                    <label style="display:flex; align-items:center; gap:2px;">底色<input type="color" id="stYearBoxBg" onchange="applyExpenseCustomStyle()" style="width:24px; height:22px; border:none; background:none;"></label>
+                </div>
+            </div>
+
 
             <!-- 1-1 當日日期小計橫條列 -->
             <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 7px;">
@@ -8865,9 +9095,8 @@ window.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <!-- 重設鍵 -->
-            <button type="button" onclick="resetExpenseCustomStyle()" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: #ffffff; border: none; border-radius: 10px; padding: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; margin-top: 2px;">
-                🔄 重設（恢復目前預設樣式）
-            </button>
+          <button type="button" class="btn-unified-reset" onclick="resetExpenseCustomStyle()">🔄 重設恢復預設樣式</button>
+
         </div>
     </div>
 </div>
@@ -8946,7 +9175,7 @@ window.addEventListener('DOMContentLoaded', () => {
             </select></span>
             <label style="display:flex; align-items:center; gap:4px; background:#f8fafc; padding:3px 7px; border-radius:6px;">副字色 <input type="color" id="cfgGreetSubColor" value="#2563eb"></label>
         </div>
-        <button type="button" onclick="saveGreetingConfigFromForm()" style="background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 6px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">套用此問候語</button>
+          <button type="button" class="jelly-icon-btn jelly-save" onclick="saveGreetingConfigFromForm()" title="套用並儲存此問候語" style="width: 100%; height: 38px; font-size: 1.05rem;"><i class="fa-solid fa-floppy-disk"></i></button>
     </div>
 
     <!-- b. 四大卡片底色與 5 顆膠囊按鈕（底色＋文字色） -->
@@ -9029,9 +9258,7 @@ window.addEventListener('DOMContentLoaded', () => {
         ☁️ 已自動同步至雲端
     </div>
     <!-- 一鍵恢復系統預設配色與設定 -->
-    <button type="button" onclick="resetAllHomeCustomizations()" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: #ffffff; border: none; border-radius: 12px; padding: 10px; font-size: 0.86rem; font-weight: 800; cursor: pointer; margin-top: 4px;">
-        🔄 恢復預設所有配色與設定
-    </button>
+        <button type="button" class="btn-unified-reset" onclick="resetAllHomeCustomizations()" style="margin-top: 4px;">🔄 重設恢復預設樣式</button>
 </div>
 <!-- 彈出視窗 16：常用語音指令一鍵收藏捷徑管理（同步至雲端「首頁設定」） -->
 <div class="modal-backdrop" id="voiceShortcutModal" onclick="closeModal('voiceShortcutModal')">
@@ -9064,7 +9291,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <div style="background: rgba(255,255,255,0.88); border: 1.5px solid #fcd34d; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <span style="font-size: 0.88rem; font-weight: 800; color: #92400e;">📖 常用經咒與背景</span>
-            <button type="button" onclick="openNewChantPresetModal()" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; border: none; padding: 4px 10px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer;">➕ 新增</button>
+                       <button type="button" class="jelly-icon-btn jelly-add-gold" onclick="openNewChantPresetModal()" title="新增經咒" style="width: 30px; height: 30px; border-radius: 9px; font-size: 1.25rem;">＋</button>
         </div>
         <div id="chantDrawerPresetList" style="display: flex; flex-direction: column; gap: 6px; max-height: 44vh; overflow-y: auto;"></div>
     </div>
