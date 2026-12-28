@@ -2665,7 +2665,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxUrvu99eYwzO3hTc8nONIXjEcnAPy-6S_7FLDIGTJQW9OX7IhTH3Wwuowgq_9nQwEYZg/exec";   
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbybGR1PVpGk743dyWWihCHaM49PzG5z8b6WITWfVOgyNGB_tva2jvJiQ0jvnMATfOIbcA/exec";   
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -5240,10 +5240,11 @@ async function sendToGas(dataOrList) {
     }
     let pendingChantBgMeta = "";
 
-    async function handleChantBgImageSelect(event) {
+        async function handleChantBgImageSelect(event) {
         let file = event.target.files[0];
         if (!file) return;
-        pendingChantBgMeta = `${file.name}_${file.size}`;
+        pendingChantBgMeta = String(file.size);
+
         const btn = document.getElementById('btnSaveChantPresetModal');
         const statusEl = document.getElementById('chantBgImageStatus');
         const isHeic = /\.heic$|\.heif$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif';
