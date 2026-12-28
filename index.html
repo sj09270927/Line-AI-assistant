@@ -7457,14 +7457,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
             if (resJson && resJson.status === 'success' && Array.isArray(resJson.data)) {
                 const merged = resJson.data.length > 0 ? [...resJson.data] : [...DEFAULT_CHANT_PRESETS];
-                const oldBgMap = getLocalChantBgMap();
-                merged.forEach(p => {
-                    if (p.bgImage) {
-                        setLocalChantBgForTitle(p.title, p.bgImage);
-                    } else if (oldBgMap[p.title]) {
-                        p.bgImage = oldBgMap[p.title];
-                    }
+                 merged.forEach(p => {
+                    setLocalChantBgForTitle(p.title, p.bgImage || "");
                 });
+
                 chantPresetsList = merged;
 
                 localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
