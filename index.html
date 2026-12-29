@@ -8995,10 +8995,10 @@ window.addEventListener('DOMContentLoaded', () => {
     <div style="margin-top: 4px; border-top: 1.5px dashed #bfdbfe; padding-top: 10px;">
         <div class="drawer-menu-item" onclick="toggleExpenseStylePanel()" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-color: #93c5fd;">
             <i class="fa-solid fa-palette" style="color: #2563eb; width: 20px;"></i>
-            <span style="flex: 1;">版面標題文字色塊設定</span>
+            <span style="flex: 1;">標題文字色塊設定</span>
             <i id="expStylePanelArrow" class="fa-solid fa-chevron-down" style="color: #2563eb; font-size: 0.82rem;"></i>
         </div>
-        <div id="expenseStyleSettingsBody" style="display: none; margin-top: 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px 10px 24px 10px; flex-direction: column; gap: 9px; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 0.78rem; color: #1e293b;">
+        <div id="expenseStyleSettingsBody" style="display: none; margin-top: 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px 10px 24px 10px; flex-direction: column; gap: 9px; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 0.88rem; color: #1e293b;">
             <div style="background: #eff6ff; border: 1px solid #93c5fd; border-radius: 10px; padding: 7px;">
                 <div style="font-weight: 800; color: #1d4ed8; margin-bottom: 5px;">0-1. 選定月份總支出色塊</div>
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
@@ -9315,98 +9315,102 @@ window.addEventListener('DOMContentLoaded', () => {
             📜 歷史持誦紀錄
         </button>
     </div>
-
-        <!-- (3) 版面文字字級、顏色與色塊透明度設定 -->
-    <div style="background: #ffffff; border: 1.5px solid #fde68a; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 0.78rem; color: #451a03;">
-        <div style="font-size: 0.86rem; font-weight: 800; color: #92400e;">🎨 版面文字與色塊透明度</div>
-
-        <!-- 色塊底色與透明度 -->
-        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-weight: 800;">控制面板色塊底色</span>
-                <input type="color" id="chPanelBgColor" value="#ffffff" oninput="saveAndApplyChantCustomStyle()" style="width: 28px; height: 24px; border: none; background: none;">
-            </div>
-            <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="white-space: nowrap;">透明度：<strong id="chPanelOpacityLabel">75%</strong></span>
-                <input type="range" id="chPanelOpacityRange" min="10" max="100" value="75" oninput="saveAndApplyChantCustomStyle()" style="flex: 1; accent-color: #f59e0b;">
-            </div>
+            <!-- (3) 版面文字字級、顏色與色塊透明度設定（可點擊收合） -->
+    <div style="margin-top: 2px; border-top: 1.5px dashed #fcd34d; padding-top: 8px;">
+                <div class="drawer-menu-item" onclick="toggleChantStylePanel()" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: #f59e0b; color: #92400e;">
+            <i class="fa-solid fa-palette" style="color: #d97706; width: 20px;"></i>
+            <span style="flex: 1;">標題文字色塊設定</span>
+            <i id="chStylePanelArrow" class="fa-solid fa-chevron-down" style="color: #d97706; font-size: 0.82rem;"></i>
         </div>
 
-        <!-- 1. 持誦經咒標題列 -->
-        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
-            <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">1. 持誦經咒標題文字</div>
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                <span>字級:<select id="chTitleSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
-                    <option value="0.92rem">小</option>
-                    <option value="1.02rem">標準</option>
-                    <option value="1.15rem">大</option>
-                    <option value="1.28rem">特大</option>
-                </select></span>
-                <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chTitleColor" value="#78350f" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+        <div id="chantStyleSettingsBody" style="display: none; margin-top: 8px; background: #ffffff; border: 1.5px solid #fde68a; border-radius: 14px; padding: 10px 10px 24px 10px; flex-direction: column; gap: 8px; max-height: 44vh; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 0.88rem; color: #451a03;">
+            <!-- 色塊底色與透明度 -->
+            <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 800;">控制面板色塊底色</span>
+                    <input type="color" id="chPanelBgColor" value="#ffffff" oninput="saveAndApplyChantCustomStyle()" style="width: 28px; height: 24px; border: none; background: none;">
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span style="white-space: nowrap;">透明度：<strong id="chPanelOpacityLabel">75%</strong></span>
+                    <input type="range" id="chPanelOpacityRange" min="10" max="100" value="75" oninput="saveAndApplyChantCustomStyle()" style="flex: 1; accent-color: #f59e0b;">
+                </div>
             </div>
-        </div>
 
-        <!-- 2. 計時器與計數器標題 -->
-        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
-            <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">2. 計時器與計數器標題</div>
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                <span>字級:<select id="chSubLabelSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
-                    <option value="0.72rem">小</option>
-                    <option value="0.78rem">標準</option>
-                    <option value="0.88rem">大</option>
-                    <option value="0.98rem">特大</option>
-                </select></span>
-                <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chSubLabelColor" value="#92400e" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+            <!-- 1. 持誦經咒標題列 -->
+            <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
+                <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">1. 持誦經咒標題文字</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <span>字級:<select id="chTitleSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
+                        <option value="0.92rem">小</option>
+                        <option value="1.02rem">標準</option>
+                        <option value="1.15rem">大</option>
+                        <option value="1.28rem">特大</option>
+                    </select></span>
+                    <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chTitleColor" value="#78350f" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+                </div>
             </div>
-        </div>
-        <!-- 3. 計時與遍數數字 -->
-        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
-            <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">3. 計時與遍數數字</div>
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                <span>字級:<select id="chStatSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
-                    <option value="1.15rem">小</option>
-                    <option value="1.3rem">標準</option>
-                    <option value="1.48rem">大</option>
-                    <option value="1.65rem">特大</option>
-                </select></span>
-                <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chStatColor" value="#78350f" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
-            </div>
-        </div>
 
-        <!-- 4. 播放器圖標 -->
-        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
-            <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">4. 播放器圖標大小與顏色</div>
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                <span>大小:<select id="chMediaSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
-                    <option value="0.92rem">小</option>
-                    <option value="1.05rem">標準</option>
-                    <option value="1.2rem">大</option>
-                    <option value="1.35rem">特大</option>
-                </select></span>
-                <label style="display:flex; align-items:center; gap:4px;">圖標色<input type="color" id="chMediaColor" value="#0284c7" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+            <!-- 2. 計時器與計數器標題 -->
+            <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
+                <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">2. 計時器與計數器標題</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <span>字級:<select id="chSubLabelSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
+                        <option value="0.72rem">小</option>
+                        <option value="0.78rem">標準</option>
+                        <option value="0.88rem">大</option>
+                        <option value="0.98rem">特大</option>
+                    </select></span>
+                    <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chSubLabelColor" value="#92400e" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+                </div>
             </div>
-        </div>
 
-        <!-- 5. 儲存按鈕文字 -->
-        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
-            <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">5. 儲存按鈕文字</div>
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                <span>字級:<select id="chBtnSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
-                    <option value="0.78rem">小</option>
-                    <option value="0.88rem">標準</option>
-                    <option value="0.98rem">大</option>
-                    <option value="1.08rem">特大</option>
-                </select></span>
-                <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chBtnColor" value="#78350f" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+            <!-- 3. 計時與遍數數字 -->
+            <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
+                <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">3. 計時與遍數數字</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <span>字級:<select id="chStatSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
+                        <option value="1.15rem">小</option>
+                        <option value="1.3rem">標準</option>
+                        <option value="1.48rem">大</option>
+                        <option value="1.65rem">特大</option>
+                    </select></span>
+                    <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chStatColor" value="#78350f" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+                </div>
             </div>
-        </div>
+            <!-- 4. 播放器圖標 -->
+            <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
+                <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">4. 播放器圖標大小與顏色</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <span>大小:<select id="chMediaSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
+                        <option value="0.92rem">小</option>
+                        <option value="1.05rem">標準</option>
+                        <option value="1.2rem">大</option>
+                        <option value="1.35rem">特大</option>
+                    </select></span>
+                    <label style="display:flex; align-items:center; gap:4px;">圖標色<input type="color" id="chMediaColor" value="#0284c7" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+                </div>
+            </div>
 
-        <button type="button" class="btn-unified-reset" onclick="resetChantCustomStyle()">
-            🔄 重設恢復預設樣式
-        </button>
+            <!-- 5. 儲存按鈕文字 -->
+            <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
+                <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">5. 儲存按鈕文字</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <span>字級:<select id="chBtnSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
+                        <option value="0.78rem">小</option>
+                        <option value="0.88rem">標準</option>
+                        <option value="0.98rem">大</option>
+                        <option value="1.08rem">特大</option>
+                    </select></span>
+                    <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chBtnColor" value="#78350f" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+                </div>
+            </div>
+
+            <button type="button" class="btn-unified-reset" onclick="resetChantCustomStyle()">
+                🔄 重設恢復預設樣式
+            </button>
+        </div>
     </div>
 </div>
-
 <!-- 感恩左側滑出選單（背景圖片設定 ＋ 微光卡片底色、透明度與文字樣式） -->
 <div class="stats-drawer-backdrop" id="gratitudeDrawerBackdrop" onclick="closeGratitudeDrawer()"></div>
 <div class="stats-drawer-panel" id="gratitudeDrawerPanel" style="width: 285px; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); overflow-y: auto; padding-bottom: 40px;">
@@ -9645,9 +9649,23 @@ function resetChantCustomStyle() {
     applyChantCustomStyle();
 }
 
+function toggleChantStylePanel() {
+    const body = document.getElementById('chantStyleSettingsBody');
+    const arrow = document.getElementById('chStylePanelArrow');
+    if (!body) return;
+    const isOpen = body.style.display === 'flex';
+    body.style.display = isOpen ? 'none' : 'flex';
+    if (arrow) arrow.className = isOpen ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
+    if (!isOpen) loadChantStyleToForm();
+}
+
 const _origOpenChantDrawer = openChantDrawer;
 openChantDrawer = function() {
     loadChantStyleToForm();
+    const body = document.getElementById('chantStyleSettingsBody');
+    const arrow = document.getElementById('chStylePanelArrow');
+    if (body) body.style.display = 'none';
+    if (arrow) arrow.className = 'fa-solid fa-chevron-down';
     _origOpenChantDrawer();
 };
 
