@@ -4600,6 +4600,30 @@ async function parseCommand(rawText) {
     statusText.innerText = "AI 正在分析語意...";
     resultText.classList.remove('almanac-scroll');
 
+    // 0-A. 優先判斷「追加／補寫入長照交通車至現有醫療日程」
+    const isAppendShuttleCmd = /(?:後面|後方|日程裡|行程裡|日程內|行程內)?\s*(?:加上|補上|補排入|補寫入|補記錄|補記入|加入|寫入)/.test(text)
+        && /(?:亞捷|小驢駒|小李|小黃|長照|交通車|接|去|回|自回)/.test(text);
+    if (isAppendShuttleCmd) {
+        await handleAppendShuttleToSchedule(text);
+        return;
+    }
+
+    // 0-B. 優先判斷「查詢待預約長照車的醫療日程」
+    const isQueryPendingShuttle = /待預約長照車|還沒約長照車|未預約長照車|尚未預約長照車|哪些.*(?:要|需|須)約長照車/.test(text);
+    if (isQueryPendingShuttle) {
+        await handlePendingShuttleQuery();
+        return;
+    }
+
+    // 0-C. 優先判斷「查詢處方藥領取時間（起迄日期）」
+    const isQueryPrescription = /(?:處方藥|處方箋|慢箋|領藥)/.test(text)
+        && /(?:下次|最近|近期|何時|哪一天|哪天|幾月幾號|幾月幾日|什麼時候|查詢|查一下|從哪|到哪)/.test(text)
+        && !/(?:提醒|叫我|通知|寫入日曆|排入日程|花了|買了|\d+\s*元|\d+\s*塊)/.test(text);
+    if (isQueryPrescription) {
+        await handlePrescriptionQuery(text);
+        return;
+    }
+
     // 1. 優先判斷農民曆與節日查詢（包含聖誕節、元旦、兒童節、端午、中秋、元宵等所有中西節日）
     const hasAlmanacKeyword = /農民曆|農曆|黃曆|陰曆|適合|不適合|吉日|吉時|好日子|禁忌|忌諱|節氣|沖煞|幾月幾號|幾月幾日|何月何日|哪一天|哪天|初幾|聖誕|耶誕|聖誕夜|平安夜|元旦|跨年|二二八|228|婦女節|兒童節|勞動節|母親節|父親節|教師節|國慶|雙十|光復節|行憲紀念日|萬聖節|感恩節|情人節|千秋|得道|成道|出家|佛誕|浴佛|媽祖|觀音|觀世音|土地公|福德正神|關公|關聖帝君|地藏|彌勒|阿彌陀佛|藥師佛|釋迦|文殊|普賢|準提|玄天上帝|帝爺公|保生大帝|大道公|三太子|哪吒|城隍|月老|財神|文昌|玉皇|天公|王母|瑤池金母|註生娘娘|除夕|春節|過年|元宵|端午|中秋|重陽|七夕|中元|臘八|尾牙|立春|雨水|驚蟄|春分|清明|穀雨|立夏|小滿|芒種|夏至|小暑|大暑|立秋|處暑|白露|秋分|寒露|霜降|立冬|小雪|大雪|冬至|小寒|大寒/.test(text);
 
@@ -4610,13 +4634,14 @@ async function parseCommand(rawText) {
     }
 
     // 1-B. 優先判斷「語音查帳」查詢（問花了多少錢、各分類或品項花費統計）
-    const isAskExpenseQuery = /(?:花|消費|支出|用|開銷).*(?:多少|幾元|幾塊|總共|合計|統計)|(?:多少|幾元|幾塊).*(?:花|消費|支出)|查.*(?:記帳|花費|支出|消費)/.test(text)
+    const isAskExpenseQuery = /(?:花|消費|支出|用|開銷).*(?:多少|幾元|幾塊|總共|合計|一共|統計)|(?:多少|幾元|幾塊).*(?:花|消費|支出)|查.*(?:記帳|花費|支出|消費)/.test(text)
         && !/提醒|叫我|通知|寫入日曆|排入日程/.test(text);
 
     if (isAskExpenseQuery) {
         await handleExpenseVoiceQuery(text);
         return;
     }
+
     // 2. 優先呼叫後端 Gemini 智慧拆解，若雲端未回傳則自動啟用本地複合解析備援
     statusText.innerText = "🧠 Gemini AI 正在理解您的指令...";
     let items = [];
@@ -4856,10 +4881,8 @@ async function handleExpenseVoiceQuery(text) {
 
 // ==================== ⭐ 常用語音指令一鍵收藏捷徑（同步至雲端「首頁設定」） ====================
 const DEFAULT_VOICE_SHORTCUTS = [
-    { label: '💰 本月花費', cmd: '這個月總共花了多少錢？' },
-    { label: '🍱 本月餐飲', cmd: '這個月餐飲花了多少錢？' },
-    { label: '📅 今日農民曆', cmd: '今天農民曆適合做什麼？' },
-    { label: '🕯️ 祭祀吉日', cmd: '最近一個月祭祀吉日' }
+    { label: '💊 近期處方藥', cmd: '查詢近期處方藥領取時間' },
+    { label: '🚐 待預約長照車', cmd: '查詢最近一個月待預約長照車的醫療日程' }
 ];
 
 function getActiveVoiceShortcuts() {
@@ -4930,6 +4953,15 @@ function deleteVoiceShortcutItem(idx) {
     renderVoiceShortcutsBar();
     renderVoiceShortcutManageList();
 }
+
+function resetVoiceShortcutsToDefault() {
+    homeCustomConfig.shortcuts = JSON.parse(JSON.stringify(DEFAULT_VOICE_SHORTCUTS));
+    saveHomeCustomConfig(false, true);
+    renderVoiceShortcutsBar();
+    renderVoiceShortcutManageList();
+    alert("✅ 已更新為最新預設捷徑（近期處方藥、待預約長照車）！");
+}
+
 function handleConfirmation(text) {
 resultText.innerText = "您的確認回答：" + text;
 if (text.includes("不") || text.includes("錯") || text.includes("取消") || text.includes("改")) {
@@ -6824,26 +6856,260 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
 
     // ✨ 新增：前端語音同音錯字預處理（解決 Web Speech API 辨識怪字）
        function normalizeVoiceText(rawText) {
-        if (!rawText) return "";
-        let text = String(rawText);
-        // 0. 語音標點符號讀音轉寫與常見同音字校正
-        text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥');
-        text = text.replace(/(?:於生|余生|餘生|宇生|雨生)(?=耳鼻喉|診所|醫院|看診|掛號|門診)/g, '予生');
-
-        // 0-B. 非動物品項量詞「隻」自動校正為「支」（如：玉米2隻 ➔ 玉米2支）
-        text = text.replace(/(玉米|牙刷|原子筆|鉛筆|鋼筆|毛筆|筆|雨傘|傘|筷子|湯匙|叉子|冰棒|香腸|熱狗|甘蔗|竹筍|茭白筍|蔥|青蔥|花|玫瑰|百合|康乃馨)\s*([一二兩三四五六七八九十]|\d+)\s*隻/g, '$1$2支');
-
-        // 1. 修正「今年」誤判為「今嚴/金年/今黏」
-        text = text.replace(/今嚴|金年|今黏/g, '今年');
-
-        // 2. 若語境包含農民曆相關字眼，強制將「記事/寄四/祭司/騎士/記私/季四」轉為「祭祀」
-        if (/農民曆|農曆|黃曆|陰曆|適合|吉日|好日子|日子|拜拜|祖先/.test(text)) {
-            text = text.replace(/記事|寄四|祭司|騎士|記私|季四|既四/g, '祭祀');
-            text = text.replace(/理法|禮法|里法/g, '理髮');
-            text = text.replace(/休善|修扇|修善/g, '修繕');
-        }
-        return text;
+    if (!rawText) return "";
+    let text = String(rawText);
+    text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥');
+    text = text.replace(/(?:於生|余生|餘生|宇生|雨生)(?=耳鼻喉|診所|醫院|看診|掛號|門診)/g, '予生');
+    text = text.replace(/補排路|補牌路|捕排入|補寫路|補記路/g, '補排入');
+    text = text.replace(/亞結|雅捷|雅結|亞杰/g, '亞捷');
+    text = text.replace(/小驢居|小旅居|小綠駒|小呂駒/g, '小驢駒');
+    text = text.replace(/(玉米|牙刷|原子筆|鉛筆|鋼筆|毛筆|筆|雨傘|傘|筷子|湯匙|叉子|冰棒|香腸|熱狗|甘蔗|竹筍|茭白筍|蔥|青蔥|花|玫瑰|百合|康乃馨)\s*([一二兩三四五六七八九十]|\d+)\s*隻/g, '$1$2支');
+    text = text.replace(/今嚴|金年|今黏/g, '今年');
+    if (/農民曆|農曆|黃曆|陰曆|適合|吉日|好日子|日子|拜拜|祖先/.test(text)) {
+        text = text.replace(/記事|寄四|祭司|騎士|記私|季四|既四/g, '祭祀');
+        text = text.replace(/理法|禮法|里法/g, '理髮');
+        text = text.replace(/休善|修扇|修善/g, '修繕');
     }
+    return text;
+}
+async function handleAppendShuttleToSchedule(text) {
+    statusText.innerText = "🚐 正在搜尋符合的醫療日程...";
+    if ((!currentTodosList || currentTodosList.length === 0) && (!upcomingTodosList || upcomingTodosList.length === 0)) {
+        await fetchAndRenderTodos();
+    }
+
+    const now = new Date();
+    let targetDateStr = "";
+    const mdMatch = text.match(/(\d{1,2})月(\d{1,2})[號日]?/);
+    if (mdMatch) {
+        const m = parseInt(mdMatch[1], 10);
+        const d = parseInt(mdMatch[2], 10);
+        let y = now.getFullYear();
+        if (new Date(y, m - 1, d) < new Date(y, now.getMonth(), now.getDate())) y += 1;
+        targetDateStr = y + "-" + String(m).padStart(2, '0') + "-" + String(d).padStart(2, '0');
+    } else if (/明天|明日/.test(text)) {
+        const d = new Date(now); d.setDate(d.getDate() + 1);
+        targetDateStr = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
+    } else if (/後天/.test(text)) {
+        const d = new Date(now); d.setDate(d.getDate() + 2);
+        targetDateStr = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
+    } else if (/今天|今日/.test(text)) {
+        targetDateStr = getTodayDateString();
+    }
+
+    const splitMatch = text.match(/(?:加上|補上|補排入|補寫入|補記錄|補記入|加入|寫入)\s*(.+)$/);
+    const rawShuttle = splitMatch ? splitMatch[1].trim() : text;
+    const brandMatch = rawShuttle.match(/(亞捷|小驢駒|小李|小黃)/);
+    const brandName = brandMatch ? brandMatch[1] : "";
+
+    const formattedTimes = rawShuttle
+        .replace(/長照交通車|長照車|交通車/g, '')
+        .replace(/(亞捷|小驢駒|小李|小黃)/g, '')
+        .replace(/(\d{1,2})[點時](\d{1,2}|半)?分?\s*(?:接|去)/g, function(_, h, m) {
+            const min = m ? (m === '半' ? '30' : String(m).padStart(2, '0')) : '00';
+            return String(h).padStart(2, '0') + ":" + min + "去";
+        })
+        .replace(/(\d{1,2})[點時](\d{1,2}|半)?分?\s*回/g, function(_, h, m) {
+            const min = m ? (m === '半' ? '30' : String(m).padStart(2, '0')) : '00';
+            return "/" + String(h).padStart(2, '0') + ":" + min + "回";
+        })
+        .replace(/\s*自回/g, '/自回')
+        .replace(/[，,、\s]+/g, '')
+        .replace(/^\//, '');
+
+    const cleanShuttleNote = (brandName + formattedTimes).trim();
+    const allCandidates = (currentTodosList || []).concat(upcomingTodosList || []);
+    const beforeAddPart = splitMatch ? text.slice(0, splitMatch.index) : text;
+    const hospitalMatch = beforeAddPart.match(/([^\s的去往前往]{2,6}(?:醫院|診所|衛生所))/);
+    const hospitalKw = hospitalMatch ? hospitalMatch[1] : "";
+
+    let matchedEvent = null;
+    if (targetDateStr) {
+        const sameDayList = allCandidates.filter(ev => ev.date === targetDateStr);
+        matchedEvent = sameDayList.find(ev => hospitalKw && (ev.title || '').includes(hospitalKw)) || sameDayList[0] || null;
+    } else if (hospitalKw) {
+        matchedEvent = allCandidates.find(ev => (ev.title || '').includes(hospitalKw)) || null;
+    }
+
+    if (!matchedEvent) {
+        const msg = "找不到 " + (targetDateStr || hospitalKw || "該日期") + " 的醫療日程，請確認日期或先建立看診行程喔！";
+        statusText.innerText = "⚠️ 找不到對應的醫療日程";
+        resultText.innerText = "⚠️ " + msg;
+        speak(msg);
+        return;
+    }
+
+    const baseTitle = (matchedEvent.title || '').replace(/[，,]\s*(?:亞捷|小驢駒|小李|小黃|長照|交通車).*$/, '').trim();
+    const mergedTitle = baseTitle + "，" + cleanShuttleNote;
+
+    savedPendingData = [{
+        mode: 'updateTodo',
+        rowNum: matchedEvent.rowNum || '',
+        gcalEventId: matchedEvent.gcalEventId || '',
+        date: matchedEvent.date,
+        time: matchedEvent.time || '08:00',
+        title: mergedTitle,
+        syncCalendar: true,
+        pushEnabled: matchedEvent.pushEnabled !== false,
+        notifyTiming: matchedEvent.notifyTiming || '前一天19:00'
+    }];
+
+    isConfirmStage = true;
+    statusText.innerText = "🔊 正在語音確認追加內容...";
+    voiceHint.innerText = "請回答「對」或「不對」";
+    const dp = matchedEvent.date.split('-');
+    const askMsg = "確認內容，請問是要在 " + parseInt(dp[1], 10) + "月" + parseInt(dp[2], 10) + "日「" + baseTitle + "」後面加上「" + cleanShuttleNote + "」，對嗎？";
+    resultText.innerText = "🤖 " + askMsg + "\n➡️ 合併預覽：" + mergedTitle;
+    speak(askMsg, function() {
+        if (!isRecording && recognition) {
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            try { recognition.start(); } catch (e) {}
+        }
+    });
+}
+async function handlePrescriptionQuery(text) {
+    statusText.innerText = "💊 正在查詢處方藥領取日程...";
+    if ((!currentTodosList || currentTodosList.length === 0) && (!upcomingTodosList || upcomingTodosList.length === 0)) {
+        await fetchAndRenderTodos();
+    }
+
+    const allFuture = (currentTodosList || []).concat(upcomingTodosList || [])
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+    const rxEvents = allFuture.filter(ev => {
+        const t = ev.title || '';
+        if (!/處方藥|處方箋|慢箋|領藥/.test(t)) return false;
+        if (/網路預約|線上預約/.test(t)) return false;
+        return true;
+    });
+
+    const rawFilterKw = text
+        .replace(/請幫我查詢|幫我查詢|請查詢|查詢|請問|日程中|行程中|下次|最近一次|最近|近期|須要|需要|要|領取|領|處方藥|處方箋|慢箋|是從哪一天起到哪一天為止|從哪一天到哪一天|哪一天|哪天|幾月幾號|幾月幾日|何時|什麼時候|是|的|[？?！!。，,\s]/g, '')
+        .replace(/醫院/g, '')
+        .trim();
+
+    let matchedList = rxEvents;
+    if (rawFilterKw) {
+        matchedList = rxEvents.filter(ev => (ev.title || '').replace(/醫院/g, '').includes(rawFilterKw));
+    }
+
+    if (matchedList.length === 0) {
+        const emptyMsg = rawFilterKw
+            ? "目前未來日程中，沒有找到「" + rawFilterKw + "」相關的處方藥領藥紀錄喔！"
+            : "目前未來日程中，沒有找到待領取的處方藥紀錄喔！";
+        statusText.innerText = "💊 查無處方藥日程";
+        resultText.innerText = "💊 " + emptyMsg;
+        speak(emptyMsg);
+        return;
+    }
+
+    if (!rawFilterKw && /近期/.test(text)) {
+        const limitDate = new Date();
+        limitDate.setDate(limitDate.getDate() + 40);
+        const limitIso = limitDate.getFullYear() + "-" + String(limitDate.getMonth() + 1).padStart(2, '0') + "-" + String(limitDate.getDate()).padStart(2, '0');
+        const recentList = matchedList.filter(ev => ev.date <= limitIso);
+        const showList = recentList.length > 0 ? recentList : matchedList.slice(0, 3);
+
+        const lines = showList.map(ev => {
+            const dp = ev.date.split('-');
+            const startStr = parseInt(dp[1], 10) + "月" + parseInt(dp[2], 10) + "日";
+            const rangeMatch = (ev.title || '').match(/(\d{1,2}[\/月]\d{1,2}日?)\s*[~～至到-]\s*(\d{1,2}[\/月]\d{1,2}日?)/);
+            const periodText = rangeMatch ? "（領藥期間：" + rangeMatch[1] + "～" + rangeMatch[2] + "）" : "（起始日：國曆" + startStr + "）";
+            return "• " + ev.title + " " + periodText;
+        });
+
+        const firstRange = (showList[0].title || '').match(/(\d{1,2})[\/月](\d{1,2})日?\s*[~～至到-]\s*(\d{1,2})[\/月](\d{1,2})日?/);
+        const firstSpoken = firstRange
+            ? "從國曆" + parseInt(firstRange[1], 10) + "月" + parseInt(firstRange[2], 10) + "日起到" + parseInt(firstRange[3], 10) + "月" + parseInt(firstRange[4], 10) + "日為止"
+            : "從國曆" + parseInt(showList[0].date.split('-')[1], 10) + "月" + parseInt(showList[0].date.split('-')[2], 10) + "日起";
+
+        const cleanFirstTitle = (showList[0].title || '').replace(/[\(（].*?[\)）]|\d{1,2}[\/月]\d{1,2}日?\s*[~～至到-]\s*\d{1,2}[\/月]\d{1,2}日?/g, '').trim();
+        const spokenSummary = "近期共有 " + showList.length + " 筆處方藥要領，最近一筆是 " + cleanFirstTitle + "，領取期間是" + firstSpoken + "。";
+        statusText.innerText = "💊 共找到 " + showList.length + " 筆近期處方藥";
+        resultText.innerHTML = "💊 <strong>近期處方藥領取清單：</strong><br>" + lines.map(l => escapeHtml(l)).join('<br>');
+        speak(spokenSummary);
+        return;
+    }
+
+    const target = matchedList[0];
+    const title = target.title || '';
+    const dp = target.date.split('-');
+    const startMonth = parseInt(dp[1], 10);
+    const startDay = parseInt(dp[2], 10);
+
+    const fullRangeMatch = title.match(/(\d{1,2})[\/月](\d{1,2})日?\s*[~～至到-]\s*(\d{1,2})[\/月](\d{1,2})日?/);
+    const endOnlyMatch = title.match(/(?:[~～至到]|截止|止)\s*(\d{1,2})[\/月](\d{1,2})日?/);
+
+    const deptClean = title
+        .replace(/老公|老婆|領取|領|處方藥|處方箋|慢箋|第[一二三四五六七八九十\d]+次|[\(（].*?[\)）]|\d{1,2}[\/月]\d{1,2}日?\s*[~～至到-]?\s*(\d{1,2}[\/月]\d{1,2}日?)?/g, '')
+        .trim() || rawFilterKw;
+
+    let replyMsg = "";
+    if (fullRangeMatch) {
+        replyMsg = "下次須要領取" + deptClean + "處方藥是從國曆" + parseInt(fullRangeMatch[1], 10) + "月" + parseInt(fullRangeMatch[2], 10) + "日起，到" + parseInt(fullRangeMatch[3], 10) + "月" + parseInt(fullRangeMatch[4], 10) + "日為止。";
+    } else if (endOnlyMatch) {
+        replyMsg = "下次須要領取" + deptClean + "處方藥是從國曆" + startMonth + "月" + startDay + "日起，到" + parseInt(endOnlyMatch[1], 10) + "月" + parseInt(endOnlyMatch[2], 10) + "日為止。";
+    } else {
+        replyMsg = "下次須要領取" + deptClean + "處方藥是從國曆" + startMonth + "月" + startDay + "日起（日程標題尚未標註截止日，請留意藥單期限喔）。";
+    }
+
+    statusText.innerText = "💊 處方藥領取時間查詢完成";
+    resultText.innerText = "💊 " + replyMsg;
+    voiceHint.innerText = "請點擊麥克風開始";
+    speak(replyMsg);
+}
+
+async function handlePendingShuttleQuery() {
+    statusText.innerText = "🚐 正在掃描未來 1 個月醫療日程...";
+    if ((!currentTodosList || currentTodosList.length === 0) && (!upcomingTodosList || upcomingTodosList.length === 0)) {
+        await fetchAndRenderTodos();
+    }
+
+    const todayStr = getTodayDateString();
+    const limitDate = new Date();
+    limitDate.setDate(limitDate.getDate() + 30);
+    const limitStr = limitDate.getFullYear() + "-" + String(limitDate.getMonth() + 1).padStart(2, '0') + "-" + String(limitDate.getDate()).padStart(2, '0');
+
+    const allWithinMonth = (currentTodosList || []).concat(upcomingTodosList || [])
+        .filter(ev => ev.date >= todayStr && ev.date <= limitStr)
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+    const medicalPattern = /醫院|診所|衛生所|門診|回診|看診|掛號|檢查|抽血|照[xXｘＸ]光|[xXｘＸ]光|心電圖|驗尿|指尖血|超音波|斷層|內視鏡|胃鏡|大腸鏡|復健|治療|第\d+診|第\d+號/;
+    const excludeRxOnlyPattern = /^(?!.*(?:門診|回診|看診|掛號|檢查|抽血|照[xXｘＸ]光|[xXｘＸ]光|心電圖|驗尿|指尖血)).*(?:處方藥|處方箋|慢箋|領藥)/;
+    const bookedShuttlePattern = /亞捷|小驢駒|小李|小黃|長照車|長照交通車|交通車|自回|\d{1,2}:\d{2}去/;
+
+    const pendingEvents = allWithinMonth.filter(ev => {
+        const t = ev.title || '';
+        if (!medicalPattern.test(t)) return false;
+        if (excludeRxOnlyPattern.test(t)) return false;
+        if (bookedShuttlePattern.test(t)) return false;
+        return true;
+    });
+
+    if (pendingEvents.length === 0) {
+        const okMsg = "太棒了！未來一個月內的就醫與檢查日程都已經安排好長照車囉！";
+        statusText.innerText = "✅ 無待預約長照車行程";
+        resultText.innerText = "✅ " + okMsg;
+        speak(okMsg);
+        return;
+    }
+
+    const wNames = ['日', '一', '二', '三', '四', '五', '六'];
+    const listHtml = pendingEvents.map(ev => {
+        const dp = ev.date.split('-');
+        const dObj = new Date(ev.date + 'T00:00:00');
+        return "• <strong>" + parseInt(dp[1], 10) + "/" + parseInt(dp[2], 10) + "（週" + wNames[dObj.getDay()] + "）" + (ev.time || '') + "</strong> " + escapeHtml(ev.title);
+    }).join('<br>');
+
+    const firstDp = pendingEvents[0].date.split('-');
+    const spokenMsg = "未來一個月內共有 " + pendingEvents.length + " 筆醫療日程尚未預約長照車，最近一筆是 " + parseInt(firstDp[1], 10) + "月" + parseInt(firstDp[2], 10) + "日的「" + pendingEvents[0].title + "」，請您參閱列表。";
+
+    statusText.innerText = "🚐 共 " + pendingEvents.length + " 筆待預約長照車";
+    resultText.innerHTML = "🚐 <strong>未來 30 天尚未預約長照車的日程（共 " + pendingEvents.length + " 筆）：</strong><br>" + listHtml;
+    voiceHint.innerText = "請點擊麥克風開始";
+    speak(spokenMsg);
+}
 
     // ✨ 生活口語詞對應農民曆標準術語表（已補齊所有同音誤判字）
     function mapActionToAlmanacTerms(rawText) {
@@ -9348,8 +9614,8 @@ window.addEventListener('DOMContentLoaded', () => {
             <input type="text" id="newShortcutCmdInput" class="chant-input" style="margin-top: 0; border-color: #bfdbfe; color: #1e3a8a; font-size: 0.86rem;" placeholder="完整指令（例如：這個月總共花了多少錢？）">
             <button type="button" onclick="addVoiceShortcutItem()" class="action-btn" style="padding: 8px; font-size: 0.85rem;">➕ 新增捷徑並同步雲端</button>
         </div>
-        <div id="voiceShortcutManageList" style="display: flex; flex-direction: column; gap: 7px; max-height: 40vh; overflow-y: auto; padding-right: 4px;"></div>
-    </div>
+                <div id="voiceShortcutManageList" style="display: flex; flex-direction: column; gap: 7px; max-height: 40vh; overflow-y: auto; padding-right: 4px;"></div>
+        <button type="button" class="btn-unified-reset" onclick="resetVoiceShortcutsToDefault()" style="margin-top: 4px;">🔄回復最新預設捷徑（處方藥/長照車）</button>
 </div>
 
 <!-- 唸佛左側滑出選單（常用經咒與佛像背景設定 ＋ 持誦紀錄 ＋ 版面文字色塊樣式） -->
