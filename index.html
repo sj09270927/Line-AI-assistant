@@ -6784,11 +6784,12 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
     }
 
     // ✨ 新增：前端語音同音錯字預處理（解決 Web Speech API 辨識怪字）
-              function normalizeVoiceText(rawText) {
+       function normalizeVoiceText(rawText) {
         if (!rawText) return "";
         let text = String(rawText);
         // 0. 語音標點符號讀音轉寫與常見同音字校正
         text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥');
+        text = text.replace(/(?:於生|余生|餘生|宇生|雨生)(?=耳鼻喉|診所|醫院|看診|掛號|門診)/g, '予生');
 
         // 0-B. 非動物品項量詞「隻」自動校正為「支」（如：玉米2隻 ➔ 玉米2支）
         text = text.replace(/(玉米|牙刷|原子筆|鉛筆|鋼筆|毛筆|筆|雨傘|傘|筷子|湯匙|叉子|冰棒|香腸|熱狗|甘蔗|竹筍|茭白筍|蔥|青蔥|花|玫瑰|百合|康乃馨)\s*([一二兩三四五六七八九十]|\d+)\s*隻/g, '$1$2支');
@@ -7436,8 +7437,8 @@ window.addEventListener('DOMContentLoaded', () => {
         applyGratitudeBackground(cloudBg);
     };
 
-// ==================== ✨ 修正：唸佛常用經咒同步（自動帶出前次持誦經咒與佛像背景） ====================
-        async function loadChantPresets() {
+// ==================== ✨ 修正：唸佛常用經咒同步（消除舊底圖閃爍抖動） ====================
+    async function loadChantPresets() {
         const cached = localStorage.getItem('ai_chant_presets_v1');
         if (cached) {
             try {
@@ -7446,11 +7447,6 @@ window.addEventListener('DOMContentLoaded', () => {
             } catch (e) {}
         }
         renderChantDrawerList();
-        const initialSaved = localStorage.getItem('ai_chant_name');
-        if (initialSaved) {
-            const initPreset = chantPresetsList.find(p => p.title === initialSaved);
-            if (initPreset) applyChantObject(initPreset);
-        }
 
         try {
             const response = await fetch(`${GAS_WEB_APP_URL}?action=getChantPresets&_t=${Date.now()}`);
@@ -7458,12 +7454,11 @@ window.addEventListener('DOMContentLoaded', () => {
 
             if (resJson && resJson.status === 'success' && Array.isArray(resJson.data)) {
                 const merged = resJson.data.length > 0 ? [...resJson.data] : [...DEFAULT_CHANT_PRESETS];
-                 merged.forEach(p => {
+                merged.forEach(p => {
                     setLocalChantBgForTitle(p.title, p.bgImage || "");
                 });
 
                 chantPresetsList = merged;
-
                 localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
                 renderChantDrawerList();
 
@@ -7474,7 +7469,14 @@ window.addEventListener('DOMContentLoaded', () => {
                     if (targetPreset) applyChantObject(targetPreset);
                 }
             }
-        } catch (err) {}
+        } catch (err) {
+            const fallbackSaved = localStorage.getItem('ai_chant_name');
+            if (fallbackSaved) {
+                const initPreset = chantPresetsList.find(p => p.title === fallbackSaved);
+                if (initPreset) applyChantObject(initPreset);
+            }
+        }
+        if (typeof applyChantCustomStyle === 'function') applyChantCustomStyle();
     }
 
  // ✨ 網頁載入後立即執行一次常用經咒同步，並先載入本機快取讓雙曆與待辦秒開
@@ -8075,16 +8077,18 @@ function mergeWithDefaultHomeConfig(parsed) {
     ['morning', 'afternoon', 'evening', 'night'].forEach(k => {
         mergedGreetings[k] = { ...DEFAULT_HOME_CONFIG.greetings[k], ...((parsed.greetings && parsed.greetings[k]) || {}) };
     });
-       return {
+    return {
         greetings: mergedGreetings,
         colors: { ...DEFAULT_HOME_CONFIG.colors, ...(parsed.colors || {}) },
         backgrounds: { ...DEFAULT_HOME_CONFIG.backgrounds, ...(parsed.backgrounds || {}) },
         mediaUrl: parsed.mediaUrl || '',
         shortcuts: Array.isArray(parsed.shortcuts) ? parsed.shortcuts : null,
         expenseStyle: parsed.expenseStyle || null,
-        gratitudeStyle: parsed.gratitudeStyle || null
+        gratitudeStyle: parsed.gratitudeStyle || null,
+        chantStyle: parsed.chantStyle || null
     };
 }
+
 async function loadHomeCustomConfig() {
     const saved = localStorage.getItem('ai_home_custom_cfg_v1');
     if (saved) {
@@ -9279,9 +9283,9 @@ window.addEventListener('DOMContentLoaded', () => {
     </div>
 </div>
 
-<!-- 唸佛左側滑出選單（常用經咒與佛像背景設定 ＋ 持誦紀錄） -->
+<!-- 唸佛左側滑出選單（常用經咒與佛像背景設定 ＋ 持誦紀錄 ＋ 版面文字色塊樣式） -->
 <div class="stats-drawer-backdrop" id="chantDrawerBackdrop" onclick="closeChantDrawer()"></div>
-<div class="stats-drawer-panel" id="chantDrawerPanel" style="width: 280px; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); overflow-y: auto;">
+<div class="stats-drawer-panel" id="chantDrawerPanel" style="width: 285px; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); overflow-y: auto; padding-bottom: 40px;">
     <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1.5px solid #fcd34d;">
         <span style="font-size: 1.05rem; font-weight: 900; color: #92400e;">📿 唸佛設定與紀錄</span>
         <button type="button" onclick="closeChantDrawer()" style="background: #ffffff; border: 1px solid #fcd34d; width: 30px; height: 30px; border-radius: 50%; color: #b45309; font-weight: 900; cursor: pointer;">✕</button>
@@ -9291,22 +9295,86 @@ window.addEventListener('DOMContentLoaded', () => {
     <div style="background: rgba(255,255,255,0.88); border: 1.5px solid #fcd34d; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <span style="font-size: 0.88rem; font-weight: 800; color: #92400e;">📖 常用經咒與背景</span>
-                       <button type="button" class="jelly-icon-btn jelly-add-gold" onclick="openNewChantPresetModal()" title="新增經咒" style="width: 30px; height: 30px; border-radius: 9px; font-size: 1.25rem;">＋</button>
+            <button type="button" class="jelly-icon-btn jelly-add-gold" onclick="openNewChantPresetModal()" title="新增經咒" style="width: 30px; height: 30px; border-radius: 9px; font-size: 1.25rem;">＋</button>
         </div>
-        <div id="chantDrawerPresetList" style="display: flex; flex-direction: column; gap: 6px; max-height: 44vh; overflow-y: auto;"></div>
+        <div id="chantDrawerPresetList" style="display: flex; flex-direction: column; gap: 6px; max-height: 36vh; overflow-y: auto;"></div>
     </div>
 
     <!-- (2) 持誦紀錄選單：當日與歷史兩個按鈕 -->
     <div style="background: rgba(255,255,255,0.88); border: 1.5px solid #fcd34d; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
         <div style="font-size: 0.88rem; font-weight: 800; color: #92400e;">📊 持誦紀錄查詢</div>
-        <button type="button" onclick="closeChantDrawer(); openChantStatsModal('today');" style="background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); border: 1.5px solid #c084fc; color: #581c87; padding: 11px; border-radius: 12px; font-size: 0.9rem; font-weight: 800; cursor: pointer; text-align: left;">
+        <button type="button" onclick="closeChantDrawer(); openChantStatsModal('today');" style="background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); border: 1.5px solid #c084fc; color: #581c87; padding: 10px; border-radius: 12px; font-size: 0.88rem; font-weight: 800; cursor: pointer; text-align: left;">
             📊 當日持誦紀錄
         </button>
-        <button type="button" onclick="closeChantDrawer(); openChantStatsModal('history');" style="background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border: 1.5px solid #38bdf8; color: #0c4a6e; padding: 11px; border-radius: 12px; font-size: 0.9rem; font-weight: 800; cursor: pointer; text-align: left;">
+        <button type="button" onclick="closeChantDrawer(); openChantStatsModal('history');" style="background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border: 1.5px solid #38bdf8; color: #0c4a6e; padding: 10px; border-radius: 12px; font-size: 0.88rem; font-weight: 800; cursor: pointer; text-align: left;">
             📜 歷史持誦紀錄
         </button>
     </div>
+
+    <!-- (3) 版面文字字級、顏色與色塊透明度設定 -->
+    <div style="background: #ffffff; border: 1.5px solid #fde68a; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 0.78rem; color: #451a03;">
+        <div style="font-size: 0.86rem; font-weight: 800; color: #92400e;">🎨 版面文字與色塊透明度</div>
+
+        <!-- 色塊底色與透明度 -->
+        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: 800;">控制面板色塊底色</span>
+                <input type="color" id="chPanelBgColor" value="#ffffff" oninput="saveAndApplyChantCustomStyle()" style="width: 28px; height: 24px; border: none; background: none;">
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="white-space: nowrap;">透明度：<strong id="chPanelOpacityLabel">75%</strong></span>
+                <input type="range" id="chPanelOpacityRange" min="10" max="100" value="75" oninput="saveAndApplyChantCustomStyle()" style="flex: 1; accent-color: #f59e0b;">
+            </div>
+        </div>
+
+        <!-- 1. 持誦經咒標題列 -->
+        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
+            <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">1. 持誦經咒標題文字</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                <span>字級:<select id="chTitleSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
+                    <option value="0.92rem">小</option>
+                    <option value="1.02rem">標準</option>
+                    <option value="1.15rem">大</option>
+                    <option value="1.28rem">特大</option>
+                </select></span>
+                <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chTitleColor" value="#78350f" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+            </div>
+        </div>
+
+        <!-- 2. 計時與遍數數字 -->
+        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
+            <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">2. 計時與遍數數字</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                <span>字級:<select id="chStatSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
+                    <option value="1.15rem">小</option>
+                    <option value="1.3rem">標準</option>
+                    <option value="1.48rem">大</option>
+                    <option value="1.65rem">特大</option>
+                </select></span>
+                <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chStatColor" value="#78350f" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+            </div>
+        </div>
+
+        <!-- 3. 儲存按鈕文字 -->
+        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
+            <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">3. 儲存按鈕文字</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                <span>字級:<select id="chBtnSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
+                    <option value="0.78rem">小</option>
+                    <option value="0.88rem">標準</option>
+                    <option value="0.98rem">大</option>
+                    <option value="1.08rem">特大</option>
+                </select></span>
+                <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chBtnColor" value="#78350f" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
+            </div>
+        </div>
+
+        <button type="button" class="btn-unified-reset" onclick="resetChantCustomStyle()">
+            🔄 重設恢復預設樣式
+        </button>
+    </div>
 </div>
+
 <!-- 感恩左側滑出選單（背景圖片設定 ＋ 微光卡片底色、透明度與文字樣式） -->
 <div class="stats-drawer-backdrop" id="gratitudeDrawerBackdrop" onclick="closeGratitudeDrawer()"></div>
 <div class="stats-drawer-panel" id="gratitudeDrawerPanel" style="width: 285px; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); overflow-y: auto; padding-bottom: 40px;">
@@ -9400,6 +9468,133 @@ window.addEventListener('DOMContentLoaded', () => {
         <span>全螢幕沉浸賞圖模式</span>
     </div>
 </div>
+<script>
+// ==================== 📿 唸佛版面文字字級、顏色與色塊透明度自訂 ====================
+const DEFAULT_CHANT_STYLE = {
+    panelBg: '#ffffff',
+    panelOpacity: 75,
+    titleSize: '1.02rem',
+    titleColor: '#78350f',
+    statSize: '1.3rem',
+    statColor: '#78350f',
+    btnSize: '0.88rem',
+    btnColor: '#78350f'
+};
 
+function getChantCustomStyle() {
+    if (typeof homeCustomConfig !== 'undefined' && homeCustomConfig.chantStyle) {
+        return { ...DEFAULT_CHANT_STYLE, ...homeCustomConfig.chantStyle };
+    }
+    try {
+        const saved = JSON.parse(localStorage.getItem('ai_chant_style_v1') || '{}');
+        return { ...DEFAULT_CHANT_STYLE, ...saved };
+    } catch (e) {
+        return { ...DEFAULT_CHANT_STYLE };
+    }
+}
+
+function applyChantCustomStyle() {
+    const s = getChantCustomStyle();
+    const rgbaBg = hexToRgba(s.panelBg, s.panelOpacity);
+
+    document.querySelectorAll('#page-chant .chant-glass-panel').forEach(el => {
+        el.style.setProperty('background', rgbaBg, 'important');
+    });
+    document.querySelectorAll('#page-chant .chant-media-btn').forEach(el => {
+        if (!el.classList.contains('media-btn-is-playing') && !el.classList.contains('media-btn-is-paused')) {
+            el.style.setProperty('background', rgbaBg, 'important');
+        }
+    });
+
+    const titleBadge = document.getElementById('chantCurrentTitleBadge');
+    if (titleBadge) {
+        titleBadge.style.fontSize = s.titleSize;
+        titleBadge.style.color = s.titleColor;
+        if (titleBadge.previousElementSibling) titleBadge.previousElementSibling.style.color = s.titleColor;
+    }
+
+    const timerEl = document.getElementById('chantTimerDisplay');
+    const countEl = document.getElementById('chantCountDisplay');
+    if (timerEl) {
+        timerEl.style.fontSize = s.statSize;
+        timerEl.style.color = s.statColor;
+    }
+    if (countEl && countEl.parentElement) {
+        countEl.parentElement.style.fontSize = s.statSize;
+        countEl.parentElement.style.color = s.statColor;
+    }
+
+    const saveBtn = document.getElementById('saveChantBtn');
+    if (saveBtn) {
+        saveBtn.style.setProperty('font-size', s.btnSize, 'important');
+        saveBtn.style.setProperty('color', s.btnColor, 'important');
+    }
+}
+
+function loadChantStyleToForm() {
+    const s = getChantCustomStyle();
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal('chPanelBgColor', s.panelBg);
+    setVal('chPanelOpacityRange', s.panelOpacity);
+    const lbl = document.getElementById('chPanelOpacityLabel');
+    if (lbl) lbl.innerText = s.panelOpacity + '%';
+    setVal('chTitleSize', s.titleSize);
+    setVal('chTitleColor', s.titleColor);
+    setVal('chStatSize', s.statSize);
+    setVal('chStatColor', s.statColor);
+    setVal('chBtnSize', s.btnSize);
+    setVal('chBtnColor', s.btnColor);
+}
+
+function saveAndApplyChantCustomStyle() {
+    const opVal = document.getElementById('chPanelOpacityRange').value;
+    const lbl = document.getElementById('chPanelOpacityLabel');
+    if (lbl) lbl.innerText = opVal + '%';
+
+    const newStyle = {
+        panelBg: document.getElementById('chPanelBgColor').value,
+        panelOpacity: Number(opVal),
+        titleSize: document.getElementById('chTitleSize').value,
+        titleColor: document.getElementById('chTitleColor').value,
+        statSize: document.getElementById('chStatSize').value,
+        statColor: document.getElementById('chStatColor').value,
+        btnSize: document.getElementById('chBtnSize').value,
+        btnColor: document.getElementById('chBtnColor').value
+    };
+    localStorage.setItem('ai_chant_style_v1', JSON.stringify(newStyle));
+    if (typeof homeCustomConfig !== 'undefined') {
+        homeCustomConfig.chantStyle = newStyle;
+        saveHomeCustomConfig(false, false);
+    }
+    applyChantCustomStyle();
+}
+
+function resetChantCustomStyle() {
+    if (!confirm("確定要將唸佛分頁文字與色塊恢復為預設樣式嗎？")) return;
+    localStorage.removeItem('ai_chant_style_v1');
+    if (typeof homeCustomConfig !== 'undefined') {
+        delete homeCustomConfig.chantStyle;
+        saveHomeCustomConfig(false, true);
+    }
+    loadChantStyleToForm();
+    applyChantCustomStyle();
+}
+
+const _origOpenChantDrawer = openChantDrawer;
+openChantDrawer = function() {
+    loadChantStyleToForm();
+    _origOpenChantDrawer();
+};
+
+const _origApplyChantBackground = applyChantBackground;
+applyChantBackground = function(bgImage) {
+    _origApplyChantBackground(bgImage);
+    applyChantCustomStyle();
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+    applyChantCustomStyle();
+});
+</script>
 </body>
 </html>
