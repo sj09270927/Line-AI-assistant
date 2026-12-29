@@ -2670,7 +2670,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbybGR1PVpGk743dyWWihCHaM49PzG5z8b6WITWfVOgyNGB_tva2jvJiQ0jvnMATfOIbcA/exec";   
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw614HGCgL2xpIPYLGiwTQyf35LYFNCbb76klnQA0VhAtUqRnm9JBbtIaIwwkHCo8sHdw/exec";   
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -5104,29 +5104,63 @@ async function sendToGas(dataOrList) {
         renderChantDrawerList();
     }
 
-        function renderChantDrawerList() {
+            function renderChantDrawerList() {
         const listEl = document.getElementById('chantDrawerPresetList');
         if (!listEl) return;
         const curTitle = (document.getElementById('chantNameInput').value || '').trim();
         let html = '';
         chantPresetsList.forEach((item, idx) => {
             const isCurrent = item.title === curTitle;
-            html += `<div style="background:${isCurrent ? '#fef3c7' : '#ffffff'}; border:1.5px solid ${isCurrent ? '#f59e0b' : '#fde68a'}; border-radius:12px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                <div onclick="selectChantFromDrawer(${idx})" style="flex:1; cursor:pointer; font-size:0.88rem; font-weight:800; color:#78350f; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            const canUp = idx > 0;
+            const canDown = idx < chantPresetsList.length - 1;
+            html += `<div style="background:${isCurrent ? '#fef3c7' : '#ffffff'}; border:1.5px solid ${isCurrent ? '#f59e0b' : '#fde68a'}; border-radius:12px; padding:7px 9px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <div onclick="selectChantFromDrawer(${idx})" style="flex:1; cursor:pointer; font-size:0.88rem; font-weight:800; color:#78350f; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word;">
                     ${isCurrent ? '✅' : '📿'} ${escapeHtml(item.title)}
                 </div>
-                <div style="display:flex; gap:6px; flex-shrink:0;">
-                    <button type="button" class="jelly-icon-btn jelly-edit" onclick="editChantPresetFromDrawer(${idx})" title="編輯經咒" style="width:28px; height:28px; border-radius:9px;">
-                        <i class="fa-solid fa-pen" style="font-size:0.75rem;"></i>
-                    </button>
-                    <button type="button" class="jelly-icon-btn jelly-delete" onclick="deleteChantPresetFromDrawer(${idx})" title="刪除經咒" style="width:28px; height:28px; border-radius:9px;">
-                        <i class="fa-solid fa-trash-can" style="font-size:0.75rem;"></i>
-                    </button>
+                <div style="display:flex; gap:5px; flex-shrink:0; align-items:center;">
+                    <div style="display:flex; flex-direction:column; gap:3px;">
+                        <button type="button" class="jelly-icon-btn jelly-move" ${canUp ? '' : 'disabled'} onclick="moveChantPresetOrder(${idx}, -1)" title="上移" style="width:25px; height:21px; border-radius:6px; font-size:0.68rem;">▲</button>
+                        <button type="button" class="jelly-icon-btn jelly-move" ${canDown ? '' : 'disabled'} onclick="moveChantPresetOrder(${idx}, 1)" title="下移" style="width:25px; height:21px; border-radius:6px; font-size:0.68rem;">▼</button>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:3px;">
+                        <button type="button" class="jelly-icon-btn jelly-edit" onclick="editChantPresetFromDrawer(${idx})" title="編輯經咒" style="width:25px; height:21px; border-radius:6px;">
+                            <i class="fa-solid fa-pen" style="font-size:0.68rem;"></i>
+                        </button>
+                        <button type="button" class="jelly-icon-btn jelly-delete" onclick="deleteChantPresetFromDrawer(${idx})" title="刪除經咒" style="width:25px; height:21px; border-radius:6px;">
+                            <i class="fa-solid fa-trash-can" style="font-size:0.68rem;"></i>
+                        </button>
+                    </div>
                 </div>
             </div>`;
         });
         listEl.innerHTML = html;
     }
+
+    let chantOrderSyncTimer = null;
+    function moveChantPresetOrder(idx, delta) {
+        const targetIdx = idx + delta;
+        if (targetIdx < 0 || targetIdx >= chantPresetsList.length) return;
+        const temp = chantPresetsList[idx];
+        chantPresetsList[idx] = chantPresetsList[targetIdx];
+        chantPresetsList[targetIdx] = temp;
+
+        localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
+        renderChantDrawerList();
+
+        clearTimeout(chantOrderSyncTimer);
+        chantOrderSyncTimer = setTimeout(() => {
+            const orderedTitles = chantPresetsList.map(p => p.title);
+            fetch(GAS_WEB_APP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    mode: 'reorderChantPresets',
+                    titles: orderedTitles
+                })
+            }).catch(err => console.error("排序同步失敗:", err));
+        }, 450);
+    }
+
 
     function selectChantFromDrawer(idx) {
         const preset = chantPresetsList[idx];
