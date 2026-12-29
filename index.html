@@ -6903,7 +6903,7 @@ async function handleAppendShuttleToSchedule(text) {
     const brandName = brandMatch ? brandMatch[1] : "";
 
     const formattedTimes = rawShuttle
-        .replace(/長照交通車|長照車|交通車/g, '')
+        .replace(/長照交通車|長照車|交通車|長照/g, '')
         .replace(/(亞捷|小驢駒|小李|小黃)/g, '')
         .replace(/(\d{1,2})[點時](\d{1,2}|半)?分?\s*(?:接|去)/g, function(_, h, m) {
             const min = m ? (m === '半' ? '30' : String(m).padStart(2, '0')) : '00';
@@ -7079,11 +7079,23 @@ async function handlePendingShuttleQuery() {
     const excludeRxOnlyPattern = /^(?!.*(?:門診|回診|看診|掛號|檢查|抽血|照[xXｘＸ]光|[xXｘＸ]光|心電圖|驗尿|指尖血)).*(?:處方藥|處方箋|慢箋|領藥)/;
     const bookedShuttlePattern = /亞捷|小驢駒|小李|小黃|長照車|長照交通車|交通車|自回|\d{1,2}:\d{2}去/;
 
-    const pendingEvents = allWithinMonth.filter(ev => {
+        const pendingEvents = allWithinMonth.filter(ev => {
         const t = ev.title || '';
         if (!medicalPattern.test(t)) return false;
         if (excludeRxOnlyPattern.test(t)) return false;
         if (bookedShuttlePattern.test(t)) return false;
+
+        // 檢查同一天同一家醫院（如「台大」），是否已有其他日程寫入長照車
+        const hospMatch = t.match(/(台大|三重|榮總|長庚|馬偕|亞東|慈濟|新光|國泰|萬芳|雙和|北醫|聯合|耕莘|恩主公|輔大|振興|三總)/);
+        const hospKey = hospMatch ? hospMatch[1] : '';
+        const hasSameDayHospitalShuttle = allWithinMonth.some(other => {
+            if (other.date !== ev.date) return false;
+            const ot = other.title || '';
+            if (!bookedShuttlePattern.test(ot)) return false;
+            return hospKey ? ot.includes(hospKey) : true;
+        });
+        if (hasSameDayHospitalShuttle) return false;
+
         return true;
     });
 
