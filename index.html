@@ -2476,26 +2476,24 @@ main.card {
                     <span id="chantCurrentTitleBadge" style="font-size: 1.02rem; font-weight: 900; color: #78350f;">南無阿彌陀佛</span>
                 </div>
 
-                 <!-- 第二排：左側(計時器 00:00:00) ＋ 右側(計數器) -->
+               <!-- 第二排：左側(計時器 00:00:00) ＋ 右側(計數器) -->
                 <div style="display: flex; gap: 8px;">
                     <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.82); padding: 6px;">
                         <div id="chantTimerLabel" style="font-size: 0.78rem; color: #92400e; font-weight: 800;">⏱️ 計時器</div>
                         <div id="chantTimerDisplay" style="font-size: 1.3rem; font-weight: 900; color: #78350f; margin: 1px 0;">00:00:00</div>
                         <div style="display: flex; gap: 8px; justify-content: center; margin-top: 3px;">
                             <button type="button" id="chantTimerToggleBtn" onclick="toggleChantTimer()" title="開始/暫停計時" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none; color: #ffffff; width: 32px; height: 24px; border-radius: 8px; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(217, 119, 6, 0.28);"><i class="fa-solid fa-play"></i></button>
-                            <button type="button" onclick="resetChantTimerOnly()" title="計時歸零" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); border: none; color: #ffffff; width: 32px; height: 24px; border-radius: 8px; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(71, 85, 105, 0.25);"><i class="fa-solid fa-rotate-left"></i></button>
+                            <button type="button" onclick="resetChantTimerOnly()" title="計時歸零" style="background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%); border: none; color: #ffffff; width: 32px; height: 24px; border-radius: 8px; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(100, 116, 139, 0.25);"><i class="fa-solid fa-rotate-left"></i></button>
                         </div>
                     </div>
                     <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.82); padding: 6px;">
                         <div id="chantCountLabel" style="font-size: 0.78rem; color: #92400e; font-weight: 800;">🔢 計數器</div>
                         <div style="font-size: 1.3rem; font-weight: 900; color: #b45309; margin: 1px 0;"><span id="chantCountDisplay">0</span> 遍</div>
                         <div style="display: flex; justify-content: center; margin-top: 3px;">
-                            <button type="button" onclick="resetChantCountOnly()" title="遍數歸零" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); border: none; color: #ffffff; width: 36px; height: 24px; border-radius: 8px; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(71, 85, 105, 0.25);"><i class="fa-solid fa-rotate-left"></i></button>
+                            <button type="button" onclick="resetChantCountOnly()" title="遍數歸零" style="background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%); border: none; color: #ffffff; width: 36px; height: 24px; border-radius: 8px; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(100, 116, 139, 0.25);"><i class="fa-solid fa-rotate-left"></i></button>
                         </div>
                     </div>
                 </div>
-
-
                 <!-- 第三排：左側(純圖標放大播放器) ＋ 中間(佛珠) ＋ 右側(儲存本次持誦) -->
                 <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;">
                     <!-- 左側：直排三鍵純圖標播放器 -->
