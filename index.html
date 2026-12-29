@@ -1947,8 +1947,8 @@ main.card {
 .drawer-menu-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 13px 14px;
+    gap: 6px;
+    padding: 12px 14px;
     border-radius: 14px;
     background: #ffffff;
     border: 1px solid #dbeafe;
@@ -1958,10 +1958,18 @@ main.card {
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(59, 130, 246, 0.08);
 }
+.drawer-menu-item > i:first-child {
+    width: auto !important;
+    margin-right: 2px;
+}
+#expenseStyleSettingsBody label {
+    white-space: nowrap;
+}
 .drawer-menu-item:active {
     transform: scale(0.97);
     background: #dbeafe;
 }
+
 /* ✨ 全站時尚果凍立體微光圖標按鈕系統（純圖標・活潑Q彈） */
 .jelly-icon-btn {
     border: none;
