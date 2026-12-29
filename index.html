@@ -530,18 +530,18 @@
         .action-btn:active {
             transform: scale(0.98);
         }
-        .bottom-nav {
+                .bottom-nav {
             position: fixed;
             bottom: 0;
             left: 50%;
             transform: translateX(-50%);
             width: 100%;
             max-width: 480px;
-            height: 68px;
+            height: 54px;
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(12px);
             border-top: 1px solid rgba(255, 255, 255, 0.7);
-            border-radius: 24px 24px 0 0;
+            border-radius: 20px 20px 0 0;
             display: flex;
             justify-content: space-around;
             align-items: center;
@@ -552,7 +552,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: 2px;
             color: #64748b;
             text-decoration: none;
             font-size: 0.78rem;
@@ -561,6 +561,7 @@
             flex: 1;
             transition: color 0.2s;
         }
+
         .nav-item i {
             font-size: 1.22rem;
         }
@@ -1712,14 +1713,15 @@ main.card {
 /* ✨ 願想分頁：一進頁面即滿版 + 練習時肯定語自動淡化 60% */
 #page-wish {
     position: relative;
-    min-height: calc(100vh - 96px);
+    min-height: calc(100vh - 70px);
 }
 #page-wish .vision-board-full {
     flex: 1;
-    min-height: calc(100vh - 104px) !important;
+    min-height: calc(100vh - 70px) !important;
     background-position: center 20% !important;
     background-size: cover !important;
 }
+
 #page-wish .vision-affirmation-text {
     opacity: 1;
     transition: opacity 0.3s ease;
@@ -2192,7 +2194,7 @@ main.card {
 
     <!-- 分頁 2：待辦總覽 -->
     <div id="page-todo" class="page-section" style="display: none;">
-        <div class="card" style="min-height: calc(100vh - 108px); display: flex; flex-direction: column;">
+        <div class="card" style="min-height: calc(100vh - 70px); display: flex; flex-direction: column;">
      <div class="card-header" style="margin-bottom: 10px;">
           <div class="card-title">
                     <i class="fa-regular fa-square-check" style="color: #3b82f6; font-size: 1.25rem;"></i>
@@ -2224,7 +2226,7 @@ main.card {
     </div>
           <!-- ✨ 分頁 3：每日感恩紀錄（左上角漢堡選單 ＋ 卡片透明度與字級顏色自訂） -->
     <div id="page-gratitude" class="page-section" style="display: none;">
-        <div class="card" id="gratitudeMainCard" style="background-color: rgba(255, 253, 245, 0.94); background-size: cover; background-position: center; position: relative; overflow: hidden; min-height: calc(100vh - 108px);">
+        <div class="card" id="gratitudeMainCard" style="background-color: rgba(255, 253, 245, 0.94); background-size: cover; background-position: center; position: relative; overflow: hidden; min-height: calc(100vh - 70px);">
             <div id="gratitudeBgOverlay" style="position: absolute; inset: 0; background: rgba(255, 253, 245, 0.88); pointer-events: none; transition: background 0.3s;"></div>
             <div style="position: relative; z-index: 2;">
                 <div class="card-header">
@@ -2459,7 +2461,7 @@ main.card {
     </div>
         <!-- ✨ 分頁 7：唸佛計數與經咒學習（左上角漢堡選單 ＋ 佛像最大化露出） -->
     <div id="page-chant" class="page-section" style="display: none; padding-bottom: 0;">
-        <div class="card chant-card" id="chantMainCard" style="background-size: cover; background-position: center top; position: relative; overflow: hidden; min-height: calc(100vh - 86px); padding: 12px 12px 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;">
+        <div class="card chant-card" id="chantMainCard" style="background-size: cover; background-position: center top; position: relative; overflow: hidden; min-height: calc(100vh - 70px); padding: 12px 12px 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;">
             <div id="chantBgOverlay" style="position: absolute; inset: 0; background: rgba(255, 251, 235, 0.86); pointer-events: none; transition: background 0.3s;"></div>
 
             <!-- 左上角三條線漢堡選單按鈕 -->
