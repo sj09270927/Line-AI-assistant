@@ -2470,20 +2470,19 @@ main.card {
             </div>
 
             <!-- 上方大留白區：完整展現佛菩薩聖像面容 -->
-            <div style="flex: 1; min-height: 210px; pointer-events: none;"></div>
+            <div style="flex: 1; min-height: 210px; pointer-events: none;"></div>       
 
-            <!-- 下方三排控制區 -->
+                        <!-- 下方三排控制區 -->
             <div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px;">
-                <input type="hidden" id="chantNameInput" value="南無阿彌陀佛">
+                <input type="hidden" id="chantNameInput" value="">
                 <input type="hidden" id="chantYtUrlInput" value="">
                 <textarea id="chantDedicationInput" style="display: none;">願以此功德，莊嚴佛淨土，上報四重恩，下濟三塗苦。若有見聞者，悉發菩提心，盡此一報身，同生極樂國。</textarea>
 
                 <!-- 第一排居中：目前持誦經咒名稱 -->
                 <div class="chant-glass-panel" style="background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(5px); border: 1.5px solid rgba(245, 158, 11, 0.65); border-radius: 14px; padding: 6px 12px; text-align: center;">
                     <span style="font-size: 0.84rem; font-weight: 800; color: #92400e;">📿 持誦經咒：</span>
-                    <span id="chantCurrentTitleBadge" style="font-size: 1.02rem; font-weight: 900; color: #78350f;">南無阿彌陀佛</span>
+                    <span id="chantCurrentTitleBadge" style="font-size: 1.02rem; font-weight: 900; color: #78350f;">載入經咒中...</span>
                 </div>
-
                <!-- 第二排：左側(計時器 00:00:00) ＋ 右側(計數器) -->
                 <div style="display: flex; gap: 8px;">
                     <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.82); padding: 6px;">
@@ -7450,7 +7449,28 @@ window.addEventListener('DOMContentLoaded', () => {
         applyGratitudeBackground(cloudBg);
     };
 
-// ==================== ✨ 修正：唸佛常用經咒同步（消除舊底圖閃爍抖動） ====================
+// ==================== ✨ 修正：唸佛常用經咒同步（0秒秒開本機快取＋雲端靜默比對） ====================
+    function renderInstantChantFromCache() {
+        const savedTitle = (localStorage.getItem('ai_chant_name') || '').trim();
+        const savedYt = localStorage.getItem('ai_chant_yt') || '';
+        const savedDed = localStorage.getItem('ai_chant_dedication') || '';
+        const bgMap = getLocalChantBgMap();
+        const savedBg = (savedTitle && bgMap[savedTitle]) ? bgMap[savedTitle] : (localStorage.getItem('ai_chant_bg') || '');
+
+        const matchedPreset = savedTitle ? chantPresetsList.find(p => p.title === savedTitle) : chantPresetsList[0];
+        const initTitle = savedTitle || (matchedPreset ? matchedPreset.title : '載入經咒中...');
+        const initYt = savedTitle ? savedYt : (matchedPreset ? (matchedPreset.ytUrl || '') : '');
+        const initDed = savedTitle ? savedDed : (matchedPreset ? (matchedPreset.dedication || '') : '');
+        const initBg = savedBg || (matchedPreset ? (matchedPreset.bgImage || '') : '');
+
+        document.getElementById('chantNameInput').value = initTitle === '載入經咒中...' ? '' : initTitle;
+        const badge = document.getElementById('chantCurrentTitleBadge');
+        if (badge) badge.innerText = initTitle;
+        document.getElementById('chantYtUrlInput').value = initYt;
+        if (initDed) document.getElementById('chantDedicationInput').value = initDed;
+        if (initBg) applyChantBackground(initBg);
+    }
+
     async function loadChantPresets() {
         const cached = localStorage.getItem('ai_chant_presets_v1');
         if (cached) {
@@ -7459,6 +7479,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 if (Array.isArray(parsed) && parsed.length > 0) chantPresetsList = parsed;
             } catch (e) {}
         }
+        renderInstantChantFromCache();
         renderChantDrawerList();
 
         try {
@@ -7476,18 +7497,25 @@ window.addEventListener('DOMContentLoaded', () => {
                 renderChantDrawerList();
 
                 const cloudLastTitle = (resJson.lastChantTitle || '').trim();
-                const targetTitle = cloudLastTitle || localStorage.getItem('ai_chant_name') || (chantPresetsList[0] ? chantPresetsList[0].title : '');
+                const currentDisplayedTitle = (document.getElementById('chantNameInput').value || '').trim();
+                const targetTitle = cloudLastTitle || currentDisplayedTitle || (chantPresetsList[0] ? chantPresetsList[0].title : '');
+
                 if (targetTitle) {
-                    const targetPreset = chantPresetsList.find(p => p.title === targetTitle);
-                    if (targetPreset) applyChantObject(targetPreset);
+                    const targetPreset = chantPresetsList.find(p => p.title === targetTitle) || chantPresetsList[0];
+                    if (targetPreset) {
+                        const curYt = document.getElementById('chantYtUrlInput').value.trim();
+                        const curBg = localStorage.getItem('ai_chant_bg') || '';
+                        const nextBg = targetPreset.bgImage || getLocalChantBgMap()[targetPreset.title] || '';
+                        const isSame = (targetPreset.title === currentDisplayedTitle) && ((targetPreset.ytUrl || '') === curYt) && (nextBg === curBg);
+
+                        if (!isSame) {
+                            applyChantObject(targetPreset);
+                        }
+                    }
                 }
             }
         } catch (err) {
-            const fallbackSaved = localStorage.getItem('ai_chant_name');
-            if (fallbackSaved) {
-                const initPreset = chantPresetsList.find(p => p.title === fallbackSaved);
-                if (initPreset) applyChantObject(initPreset);
-            }
+            renderInstantChantFromCache();
         }
         if (typeof applyChantCustomStyle === 'function') applyChantCustomStyle();
     }
@@ -7495,6 +7523,7 @@ window.addEventListener('DOMContentLoaded', () => {
  // ✨ 網頁載入後立即執行一次常用經咒同步，並先載入本機快取讓雙曆與待辦秒開
     loadCachedTodos();
     loadChantPresets();
+
 // ==================== 💰 記帳明細：新增 / 編輯 / 刪除 / 雙人日曆同步 ====================
     function populateExpenseCategoryDropdown(selectedCat) {
         const sel = document.getElementById('editExpenseCategorySelect');
