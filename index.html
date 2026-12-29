@@ -5093,6 +5093,18 @@ async function sendToGas(dataOrList) {
         renderChantDrawerList();
         document.getElementById('chantDrawerBackdrop').style.display = 'block';
         setTimeout(() => document.getElementById('chantDrawerPanel').classList.add('open'), 10);
+
+        fetch(`${GAS_WEB_APP_URL}?action=getChantPresets&_t=${Date.now()}`)
+            .then(res => res.json())
+            .then(resJson => {
+                if (resJson && resJson.status === 'success' && Array.isArray(resJson.data) && resJson.data.length > 0) {
+                    resJson.data.forEach(p => setLocalChantBgForTitle(p.title, p.bgImage || ""));
+                    chantPresetsList = resJson.data;
+                    localStorage.setItem('ai_chant_presets_v1', JSON.stringify(chantPresetsList));
+                    renderChantDrawerList();
+                }
+            })
+            .catch(() => {});
     }
 
     function closeChantDrawer() {
@@ -5104,7 +5116,7 @@ async function sendToGas(dataOrList) {
         renderChantDrawerList();
     }
 
-            function renderChantDrawerList() {
+                function renderChantDrawerList() {
         const listEl = document.getElementById('chantDrawerPresetList');
         if (!listEl) return;
         const curTitle = (document.getElementById('chantNameInput').value || '').trim();
@@ -5113,21 +5125,21 @@ async function sendToGas(dataOrList) {
             const isCurrent = item.title === curTitle;
             const canUp = idx > 0;
             const canDown = idx < chantPresetsList.length - 1;
-            html += `<div style="background:${isCurrent ? '#fef3c7' : '#ffffff'}; border:1.5px solid ${isCurrent ? '#f59e0b' : '#fde68a'}; border-radius:12px; padding:7px 9px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                <div onclick="selectChantFromDrawer(${idx})" style="flex:1; cursor:pointer; font-size:0.88rem; font-weight:800; color:#78350f; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word;">
+            html += `<div style="background:${isCurrent ? '#fef3c7' : '#ffffff'}; border:1.5px solid ${isCurrent ? '#f59e0b' : '#fde68a'}; border-radius:13px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div onclick="selectChantFromDrawer(${idx})" style="flex:1; cursor:pointer; font-size:0.94rem; font-weight:800; color:#78350f; line-height:1.38; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word;">
                     ${isCurrent ? '✅' : '📿'} ${escapeHtml(item.title)}
                 </div>
-                <div style="display:flex; gap:5px; flex-shrink:0; align-items:center;">
-                    <div style="display:flex; flex-direction:column; gap:3px;">
-                        <button type="button" class="jelly-icon-btn jelly-move" ${canUp ? '' : 'disabled'} onclick="moveChantPresetOrder(${idx}, -1)" title="上移" style="width:25px; height:21px; border-radius:6px; font-size:0.68rem;">▲</button>
-                        <button type="button" class="jelly-icon-btn jelly-move" ${canDown ? '' : 'disabled'} onclick="moveChantPresetOrder(${idx}, 1)" title="下移" style="width:25px; height:21px; border-radius:6px; font-size:0.68rem;">▼</button>
+                <div style="display:flex; gap:9px; flex-shrink:0; align-items:center;">
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <button type="button" class="jelly-icon-btn jelly-move" ${canUp ? '' : 'disabled'} onclick="moveChantPresetOrder(${idx}, -1)" title="上移" style="width:29px; height:25px; border-radius:7px; font-size:0.78rem;">▲</button>
+                        <button type="button" class="jelly-icon-btn jelly-move" ${canDown ? '' : 'disabled'} onclick="moveChantPresetOrder(${idx}, 1)" title="下移" style="width:29px; height:25px; border-radius:7px; font-size:0.78rem;">▼</button>
                     </div>
-                    <div style="display:flex; flex-direction:column; gap:3px;">
-                        <button type="button" class="jelly-icon-btn jelly-edit" onclick="editChantPresetFromDrawer(${idx})" title="編輯經咒" style="width:25px; height:21px; border-radius:6px;">
-                            <i class="fa-solid fa-pen" style="font-size:0.68rem;"></i>
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <button type="button" class="jelly-icon-btn jelly-edit" onclick="editChantPresetFromDrawer(${idx})" title="編輯經咒" style="width:29px; height:25px; border-radius:7px;">
+                            <i class="fa-solid fa-pen" style="font-size:0.76rem;"></i>
                         </button>
-                        <button type="button" class="jelly-icon-btn jelly-delete" onclick="deleteChantPresetFromDrawer(${idx})" title="刪除經咒" style="width:25px; height:21px; border-radius:6px;">
-                            <i class="fa-solid fa-trash-can" style="font-size:0.68rem;"></i>
+                        <button type="button" class="jelly-icon-btn jelly-delete" onclick="deleteChantPresetFromDrawer(${idx})" title="刪除經咒" style="width:29px; height:25px; border-radius:7px;">
+                            <i class="fa-solid fa-trash-can" style="font-size:0.76rem;"></i>
                         </button>
                     </div>
                 </div>
