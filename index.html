@@ -2752,8 +2752,12 @@ main.card {
             fetchSoulData();
         }
 
-        if (tabName === 'chant') {
-            loadChantPresets(); // ⬅️ 新增這行：每次切到唸佛分頁就自動從雲端同步最新經咒與背景
+                if (tabName === 'chant') {
+            if (chantPresetsList.length === 0) {
+                loadChantPresets();
+            } else {
+                renderInstantChantFromCache();
+            }
             fetchChantStats();
         }
 
@@ -5065,33 +5069,8 @@ async function sendToGas(dataOrList) {
     let isChantTiming = false;
     let pendingChantBgBase64 = "";
 
-    const DEFAULT_CHANT_PRESETS = [
-        {
-            title: "梵音 心經咒",
-            ytUrl: "https://youtube.com",
-            dedication: "願以此持誦心經之功德，開啟無上智慧，照見五蘊皆空，度一切苦厄，迴向法界眾生與家人身心安樂、福慧增長。",
-            bgImage: ""
-        },
-        {
-            title: "梵音 地藏王菩薩滅定業真言",
-            ytUrl: "https://youtube.com",
-            dedication: "願以此持誦地藏王菩薩滅定業真言之功德，懺悔宿世業障，消除病苦災厄，迴向冤親債主離苦得樂，闔家平安吉祥。",
-            bgImage: ""
-        },
-        {
-            title: "南無阿彌陀佛",
-            ytUrl: "",
-            dedication: "願以此念佛功德，莊嚴佛淨土，上報四重恩，下濟三塗苦。若有見聞者，悉發菩提心，盡此一報身，同生極樂國。",
-            bgImage: ""
-        },
-        {
-            title: "大悲咒",
-            ytUrl: "",
-            dedication: "願以此持誦大悲神咒之功德，祈求觀世音菩薩慈悲加被，消災免難、身心康泰，迴向十方法界一切有情眾生同證菩提。",
-            bgImage: ""
-        }
-    ];
-    let chantPresetsList = [...DEFAULT_CHANT_PRESETS];
+        const DEFAULT_CHANT_PRESETS = [];
+    let chantPresetsList = [];
 
  function applyChantBackground(bgImage) {
      const card = document.getElementById('chantMainCard');
