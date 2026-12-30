@@ -1573,6 +1573,24 @@
     transform: scale(0.93);
 }
 
+/* ✨ 迷你全身換裝酷比（感恩金黃衣／願想夢幻紫衣） */
+.mini-kubi-box {
+    position: relative;
+    flex-shrink: 0;
+    width: 64px;
+    height: 76px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
+    transition: transform 0.2s ease;
+    user-select: none;
+}
+.mini-kubi-box:active {
+    transform: scale(0.92);
+}
+
 /* 狀態 1：站崗待機動態 */
 .kubi-float {
     animation: kubiFloat 2.8s ease-in-out infinite;
@@ -2388,10 +2406,14 @@ body {
                 </div>
             </div>
         </div>
-        <!-- 369 語音引導進行中面板（點擊早/午/晚練習時自動浮現） -->
+     <!-- 369 語音引導進行中面板（點擊早/午/晚練習時自動浮現） -->
         <div class="practice-active-panel" id="practiceActivePanel" style="display: none;">
             <div style="font-size: 0.92rem; font-weight: 800; color: #6d28d9;" id="practiceStageTitle">🌅 早間顯化練習</div>
-            <div class="breath-ring" id="practiceCounterRing">1 / 3</div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 16px; margin: 8px 0;">
+                <div class="robot-wrapper mini-kubi-box" id="wishKubiAvatar" title="酷比陪您一起 369 顯化練習"></div>
+                <div class="breath-ring" id="practiceCounterRing" style="margin: 0;">1 / 3</div>
+            </div>
+
             <div id="practiceGuideHint" style="font-size: 0.92rem; color: #334155; font-weight: 600; margin-bottom: 6px;">請聆聽 AI 示範，聽到「叮」聲後跟著大聲唸出願想...</div>
             <div id="practiceSpeechHeard" style="font-size: 0.85rem; color: #7c3aed; background: #f3e8ff; padding: 6px 10px; border-radius: 10px; margin-bottom: 10px;">等待您的聲音...</div>
             <div style="display: flex; gap: 8px;">
@@ -2651,9 +2673,12 @@ body {
             <label style="font-size: 0.85rem; font-weight: 700; color: #92400e; display: block; margin-bottom: 5px;">感恩內容（可直接修正語音辨識文字）：</label>
             <textarea id="modalGratitudeTextarea" class="wish-textarea" style="background: #fffbeb; border-color: #fcd34d;" placeholder="寫下今天值得感謝的人事物..."></textarea>
         </div>
-        <div id="modalGratitudeAiWrap">
-            <div style="font-size: 0.82rem; font-weight: 700; color: #b45309; margin-bottom: 4px;">✨ AI 暖心迴響：</div>
-            <div id="modalGratitudeAiReply" class="ai-warm-box" style="font-size: 0.9rem;"></div>
+         <div id="modalGratitudeAiWrap">
+            <div style="font-size: 0.82rem; font-weight: 700; color: #b45309; margin-bottom: 4px;">✨ AI 暖心迴響（點擊酷比可朗讀）：</div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="robot-wrapper mini-kubi-box" id="gratitudeKubiAvatar" onclick="speakGratitudeAiReply()" title="點擊讓酷比朗讀暖心迴響"></div>
+                <div id="modalGratitudeAiReply" class="ai-warm-box" onclick="speakGratitudeAiReply()" style="font-size: 0.9rem; flex: 1; cursor: pointer;"></div>
+            </div>
         </div>
         <div style="display: flex; gap: 8px; margin-top: 4px;">
             <button type="button" id="btnDeleteGratitude" class="action-btn" style="background: #ef4444; flex: 0.45;" onclick="deleteGratitudeRecord()">
@@ -2810,17 +2835,105 @@ body {
             '</svg>'
         ].join('');
     }
-    renderKubiSvgAvatar();
+  renderKubiSvgAvatar();
+    
+     function createDressedKubiSvg(idPrefix, suitLight, suitDark, bodyTop, bodyBottom) {
+        return [
+            '<svg viewBox="0 -18 100 142" width="100%" height="100%" overflow="visible">',
+            '<defs>',
+            `<linearGradient id="${idPrefix}Body" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${bodyTop}"/><stop offset="100%" stop-color="${bodyBottom}"/></linearGradient>`,
+            `<linearGradient id="${idPrefix}Suit" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${suitLight}"/><stop offset="100%" stop-color="${suitDark}"/></linearGradient>`,
+            '</defs>',
+            '<g class="kubi-float">',
+            '<g class="kubi-antenna-group">',
+            '<g class="kubi-antenna-ripples"><circle class="kubi-ripple-circle" cx="50" cy="2" r="8"/><circle class="kubi-ripple-circle r2" cx="50" cy="2" r="8"/><circle class="kubi-ripple-circle r3" cx="50" cy="2" r="8"/></g>',
+            `<line class="kubi-antenna-stem" x1="50" y1="18" x2="50" y2="5" stroke="${suitDark}" stroke-width="3.5" stroke-linecap="round"/>`,
+            `<circle class="kubi-antenna-glow" cx="50" cy="3" r="5.2" fill="${suitLight}"/>`,
+            '</g>',
+            `<rect class="kubi-ear-left" x="12" y="34" width="10" height="20" rx="5" fill="url(#${idPrefix}Suit)"/>`,
+            `<rect class="kubi-ear-right" x="78" y="34" width="10" height="20" rx="5" fill="url(#${idPrefix}Suit)"/>`,
+            `<rect x="20" y="18" width="60" height="46" rx="22" fill="url(#${idPrefix}Body)" stroke="${suitLight}" stroke-width="2"/>`,
+            '<rect x="26" y="25" width="48" height="33" rx="15" fill="#1e293b"/>',
+            '<ellipse cx="32" cy="49" rx="4" ry="2.2" fill="#f472b6" opacity="0.75"/><ellipse cx="68" cy="49" rx="4" ry="2.2" fill="#f472b6" opacity="0.75"/>',
+            '<g class="kubi-eye-group"><circle cx="38" cy="41" r="4.8" fill="#38bdf8"/><circle cx="39.5" cy="39.5" r="1.8" fill="#ffffff"/><circle cx="62" cy="41" r="4.8" fill="#38bdf8"/><circle cx="63.5" cy="39.5" r="1.8" fill="#ffffff"/></g>',
+            '<path class="kubi-mouth-smile" d="M 44 50 Q 50 55 56 50" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>',
+            '<ellipse class="kubi-mouth-talk" cx="50" cy="51.5" rx="5.5" ry="4" fill="#fb7185"/>',
+            `<rect x="28" y="66" width="44" height="32" rx="15" fill="url(#${idPrefix}Suit)" stroke="${suitLight}" stroke-width="2"/>`,
+            '<circle cx="50" cy="82" r="9" fill="#ffffff" opacity="0.92"/>',
+            `<path d="M50 77.5a2.2 2.2 0 0 0-2.2 2.2v3a2.2 2.2 0 0 0 4.4 0v-3a2.2 2.2 0 0 0-2.2-2.2zm3.8 5.2a3.8 3.8 0 0 1-7.6 0h-1.2a5 5 0 0 0 4.4 4.9v2.2h1.2v-2.2a5 5 0 0 0 4.4-4.9h-1.2z" fill="${suitDark}"/>`,
+            `<rect x="16" y="68" width="10" height="22" rx="5" fill="url(#${idPrefix}Suit)" transform="rotate(12 21 68)"/>`,
+            `<g class="kubi-arm-wave"><rect x="74" y="52" width="10" height="22" rx="5" fill="url(#${idPrefix}Suit)" transform="rotate(28 76 68)"/></g>`,
+            `<rect x="34" y="96" width="12" height="14" rx="6" fill="url(#${idPrefix}Suit)"/><rect x="54" y="96" width="12" height="14" rx="6" fill="url(#${idPrefix}Suit)"/>`,
+            '</g>',
+            `<ellipse class="kubi-shadow" cx="50" cy="118" rx="24" ry="4" fill="${suitDark}"/>`,
+            '</svg>'
+        ].join('');
+    }
 
     function setKubiVisualState(state) {
-        const el = document.getElementById('kubiRobotAvatar');
-        if (!el) return;
-        el.classList.remove('is-speaking', 'is-listening');
-        if (state === 'speaking') el.classList.add('is-speaking');
-        else if (state === 'listening') el.classList.add('is-listening');
+        ['kubiRobotAvatar', 'gratitudeKubiAvatar', 'wishKubiAvatar'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('is-speaking', 'is-listening');
+            if (state === 'speaking') el.classList.add('is-speaking');
+            else if (state === 'listening') el.classList.add('is-listening');
+        });
     }
+
+    (function initDressedSubKubis() {
+        const gEl = document.getElementById('gratitudeKubiAvatar');
+        if (gEl) gEl.innerHTML = createDressedKubiSvg('kubiGold', '#fbbf24', '#d97706', '#fffbeb', '#fef3c7');
+        const wEl = document.getElementById('wishKubiAvatar');
+        if (wEl) wEl.innerHTML = createDressedKubiSvg('kubiPurple', '#c084fc', '#7c3aed', '#faf5ff', '#f3e8ff');
+    })();
+
+     window.addEventListener('DOMContentLoaded', () => {
+        if (typeof playDingSound === 'function') {
+            const _origPlayDing = playDingSound;
+            playDingSound = function() {
+                _origPlayDing();
+                setKubiVisualState('listening');
+            };
+        }
+    });
+
     let isSchedulePromptStage = false;
-    let pendingScheduleDateStr = "";    
+    let pendingScheduleDateStr = "";
+    let isPoliteThanksStage = false;
+    let politeThanksTimer = null;
+
+    function startPoliteThanksWindow() {
+        if (!recognition || isRecording || isConfirmStage || isSchedulePromptStage) return;
+        isPoliteThanksStage = true;
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        try {
+            recognition.start();
+            clearTimeout(politeThanksTimer);
+            politeThanksTimer = setTimeout(() => {
+                if (isPoliteThanksStage && isRecording) {
+                    try { recognition.stop(); } catch (e) {}
+                }
+            }, 2800);
+        } catch (e) {
+            isPoliteThanksStage = false;
+        }
+    }
+
+    function handlePoliteThanksAnswer(spoken) {
+        const clean = (spoken || '').replace(/[？?！!。，,\s啊呀哦喔呢吧嘛]/g, '');
+        if (/謝謝|感謝|辛苦|太棒|真棒|好棒/.test(clean)) {
+            const reply = "不客氣喔！";
+            statusText.innerText = "😊 " + reply;
+            resultText.innerText = "🤖 酷比：" + reply;
+            voiceHint.innerText = "— 酷比開心為您服務喔 —";
+            speak(reply);
+            return;
+        }
+        statusText.innerText = "準備就緒";
+        voiceHint.innerText = "— 酷比開心為您服務喔 —";
+    }
+ 
     let recognition = null; 
     let isRecording = false; 
     let isConfirmStage = false; 
@@ -2864,6 +2977,10 @@ body {
         
     // ==================== 底部選單秒切分頁邏輯 ====================
     function switchTab(tabName, navElement) {
+        if (isPoliteThanksStage) { isPoliteThanksStage = false; clearTimeout(politeThanksTimer);         if (isRecording && recognition) 
+           try { recognition.stop(); 
+        } catch (e) {} 
+        }
         if (practiceState.active && tabName !== 'wish') {
             stop369Practice();
         }
@@ -4312,7 +4429,7 @@ function initSpeechRecognition() {
     recognition = new SpeechRecognition();
     recognition.lang = 'zh-TW';
 
-    recognition.onstart = () => {
+        recognition.onstart = () => {
         isRecording = true;
         finalTranscriptBuffer = "";
         if (practiceState.active || practiceState.justFinished) return;
@@ -4323,6 +4440,9 @@ function initSpeechRecognition() {
         } else if (isSchedulePromptStage) {
             statusText.innerText = "👂 酷比正在聽您回答是否安排行程...";
             voiceHint.innerText = "— 酷比認真聆聽中 —";
+        } else if (isPoliteThanksStage) {
+            statusText.innerText = "👂 酷比仍在聆聽中...";
+            voiceHint.innerText = "— 酷比聆聽中 —";
         } else {
             statusText.innerText = "👂 酷比正在認真聆聽（說完請再點一下酷比，或停頓 8 秒自動結束）...";
             voiceHint.innerText = "— 酷比認真聆聽中（再點一下可結束） —";
@@ -4347,6 +4467,13 @@ function initSpeechRecognition() {
             if (displaySpeech) { recognition.stop(); handleConfirmation(displaySpeech); }
             return;
         }
+        if (isPoliteThanksStage) {
+            if (displaySpeech) {
+                clearTimeout(politeThanksTimer);
+                recognition.stop();
+            }
+            return;
+        }
         if (displaySpeech) {
             resultText.innerText = "🎙️ 即時字幕：" + normalizeVoiceText(displaySpeech);
         }
@@ -4357,9 +4484,16 @@ function initSpeechRecognition() {
     recognition.onend = () => {
         isRecording = false;
         clearTimeout(silenceTimer);
+        clearTimeout(politeThanksTimer);
         if (!isVoiceCurrentlySpeaking) setKubiVisualState('idle');
         if (practiceState.active || practiceState.justFinished) return;
 
+        if (isPoliteThanksStage) {
+            const thanksHeard = finalTranscriptBuffer.trim();
+            isPoliteThanksStage = false;
+            handlePoliteThanksAnswer(thanksHeard);
+            return;
+        }
         if (isSchedulePromptStage) {
             const ansText = finalTranscriptBuffer.trim() || resultText.innerText.replace("🎙️ 即時字幕：", "").trim();
             isSchedulePromptStage = false;
@@ -4508,13 +4642,21 @@ function speakCurrentGreeting() {
 
 // 酷比SVG**語音說話時同步動嘴巴 ＋ 點擊大字朗讀問候語 //
 
+function speakGratitudeAiReply() {
+    const replyEl = document.getElementById('modalGratitudeAiReply');
+    const txt = replyEl ? replyEl.innerText.trim() : '';
+    if (txt) speak(txt);
+}
+
 function updateVoiceIconButtons(isPlaying) {
     isVoiceCurrentlySpeaking = isPlaying;
-    const robotEl = document.getElementById('kubiRobotAvatar');
-    if (robotEl) {
+    ['kubiRobotAvatar', 'gratitudeKubiAvatar', 'wishKubiAvatar'].forEach(id => {
+        const robotEl = document.getElementById(id);
+        if (!robotEl) return;
         if (isPlaying) robotEl.classList.add('is-speaking');
         else robotEl.classList.remove('is-speaking');
-    }
+    });
+
     ['stopSpeakBtn', 'modalStopSpeakBtn', 'almanacStopSpeakBtn'].forEach(id => {
         const btn = document.getElementById(id);
         if (!btn) return;
@@ -4861,7 +5003,7 @@ async function handleSmartScheduleQuery(text) {
         const reply = `幫您查到了！下次${label}行程是在國曆${parseInt(dp[1], 10)}月${parseInt(dp[2], 10)}日星期${wNames[dObj.getDay()]}${spokenTime}，內容是：${first.title}。`;
         statusText.innerText = `📅 已查到 ${matched.length} 筆相關日程`;
         resultText.innerHTML = `📅 <strong>下次${escapeHtml(label)}日程：</strong><br>• ${parseInt(dp[1], 10)}/${parseInt(dp[2], 10)}（週${wNames[dObj.getDay()]}）${first.time || ''} ${escapeHtml(first.title)}`;
-        speak(reply);
+        speak(reply, startPoliteThanksWindow);
         return true;
     }
 
@@ -4893,7 +5035,7 @@ async function handleSmartScheduleQuery(text) {
         const reply = spokenItems.join('；另外，') + '！';
         statusText.innerText = `📅 ${dayLabel}共有 ${dayEvents.length} 項行程`;
         resultText.innerHTML = `📅 <strong>${dayLabel}（${parseInt(m, 10)}/${parseInt(d, 10)}）行程：</strong><br>` + dayEvents.map(ev => `• ${ev.time || ''} ${escapeHtml(ev.title)}`).join('<br>');
-        speak(reply);
+        speak(reply, startPoliteThanksWindow);
         return true;
     }
     return false;
