@@ -1444,26 +1444,49 @@
             font-weight: 800;
             letter-spacing: 0.3px;
         }
-/* ==================== ✨ 首頁視覺全面升級樣式 ==================== */
+/* ==================== ✨ 首頁視覺全面升級樣式（酷比舞台中央版） ==================== */
 
-/* 1. 頂部三欄並排：左(雙曆) - 中(問候語) - 右(動態機器人) */
+/* 1. 頂部三欄並排：左(三條線選單) - 中(問候語居中) - 右(雙曆小方卡) */
 .header-section {
     display: flex !important;
-    align-items: center;
-    justify-content: space-between;
+    align-items: center !important;
+    justify-content: space-between !important;
     gap: 8px;
-    padding-top: 4px;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    margin-bottom: 0 !important;
     min-height: auto !important;
     position: relative;
 }
 
-/* 左側：雙曆小方卡（取消原本的 absolute 定位，改為左側正常排列） */
+.home-hamburger-btn {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(6px);
+    border: 1.5px solid #93c5fd;
+    color: #1d4ed8;
+    font-size: 1.2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
+    transition: transform 0.16s ease;
+}
+.home-hamburger-btn:active {
+    transform: scale(0.92);
+}
+
+/* 右側：雙曆小方卡 */
 .mini-lunar-card {
     position: relative !important;
     top: auto !important;
     right: auto !important;
     flex-shrink: 0;
-    width: 78px !important;
+    width: 76px !important;
     background: rgba(255, 255, 255, 0.96);
     border-radius: 16px;
     box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
@@ -1483,11 +1506,11 @@
     padding: 3px 0 !important;
 }
 .mini-lunar-day {
-    font-size: 1.65rem !important;
+    font-size: 1.62rem !important;
     font-weight: 900;
     color: #1e3a8a;
-    line-height: 1.2 !important;
-    padding: 4px 0 2px 0 !important;
+    line-height: 1.18 !important;
+    padding: 3px 0 2px 0 !important;
 }
 .mini-lunar-sub {
     font-size: 0.72rem !important;
@@ -1499,46 +1522,65 @@
     white-space: nowrap;
 }
 
-/* 中間：問候語區塊 */
+/* 中間：問候語區塊（橫向居中對齊） */
 .greeting-box {
     flex: 1;
     max-width: none !important;
     text-align: center;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 .greeting-title {
-    font-size: 1.55rem !important;
+    font-size: 1.52rem !important;
     justify-content: center;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
 }
 .greeting-sub {
     font-size: 0.82rem !important;
-    line-height: 1.4;
+    line-height: 1.38;
+    text-align: center;
 }
 
-/* ✨ 酷比動態 SVG 機器人（0毫秒秒開・揮手・眨眼・說話嘴型同步） */
+/* ✨ 2. 酷比舞台正中央三大動態 SVG 機器人（站崗／說話／認真聆聽） */
+.kubi-stage-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 0 2px 0;
+    gap: 2px;
+    position: relative;
+    z-index: 20;
+}
 .robot-wrapper {
     position: relative;
     flex-shrink: 0;
-    width: 84px;
-    height: 104px;
-    filter: drop-shadow(0 5px 10px rgba(37, 99, 235, 0.22));
+    width: 112px;
+    height: 132px;
+    filter: drop-shadow(0 6px 14px rgba(37, 99, 235, 0.24));
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 .robot-wrapper:active {
-    transform: scale(0.92);
+    transform: scale(0.93);
 }
+
+/* 狀態 1：站崗待機動態 */
 .kubi-float {
     animation: kubiFloat 2.8s ease-in-out infinite;
     transform-origin: center center;
 }
 .kubi-shadow {
     animation: kubiShadowPulse 2.8s ease-in-out infinite;
-    transform-origin: 50px 108px;
+    transform-origin: 50px 118px;
 }
 .kubi-arm-wave {
     transform-origin: 76px 66px;
@@ -1548,26 +1590,75 @@
     animation: kubiAntennaBreath 2s ease-in-out infinite;
 }
 .kubi-eye-group {
-    transform-origin: 50px 44px;
+    transform-origin: 50px 41px;
     animation: kubiBlink 4.2s infinite;
 }
 .kubi-mouth-talk {
     display: none;
-    transform-origin: 50px 54px;
+    transform-origin: 50px 51.5px;
 }
+.kubi-antenna-ripples {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* 狀態 2：開口說話／問候／覆述確認動態 */
 .robot-wrapper.is-speaking .kubi-mouth-smile {
     display: none;
 }
 .robot-wrapper.is-speaking .kubi-mouth-talk {
     display: block;
-    animation: kubiMouthTalk 0.26s ease-in-out infinite alternate;
+    animation: kubiMouthTalk 0.24s ease-in-out infinite alternate;
 }
 .robot-wrapper.is-speaking .kubi-antenna-glow {
     fill: #fb7185 !important;
-    animation: kubiAntennaTalk 0.4s ease-in-out infinite alternate;
+    animation: kubiAntennaTalk 0.38s ease-in-out infinite alternate;
 }
 .robot-wrapper.is-speaking .kubi-float {
-    animation: kubiTalkBounce 0.45s ease-in-out infinite alternate;
+    animation: kubiTalkBounce 0.42s ease-in-out infinite alternate;
+}
+
+/* 狀態 3：認真聆聽動態（左手放下＋雙耳放大紅黃閃爍＋天線伸長閃爍＋頂端波紋擴散） */
+.robot-wrapper.is-listening .kubi-arm-wave {
+    animation: none !important;
+    transform: rotate(-16deg) translate(2px, 14px) !important;
+    transition: transform 0.28s ease;
+}
+.robot-wrapper.is-listening .kubi-ear-left {
+    transform-origin: 20px 44px;
+    animation: kubiEarListen 0.7s ease-in-out infinite alternate;
+}
+.robot-wrapper.is-listening .kubi-ear-right {
+    transform-origin: 80px 44px;
+    animation: kubiEarListen 0.7s ease-in-out infinite alternate;
+}
+.robot-wrapper.is-listening .kubi-antenna-group {
+    transform: translateY(-6px);
+    transition: transform 0.28s ease;
+}
+.robot-wrapper.is-listening .kubi-antenna-stem {
+    stroke: #f59e0b !important;
+}
+.robot-wrapper.is-listening .kubi-antenna-glow {
+    animation: kubiListenFlash 0.65s ease-in-out infinite alternate !important;
+}
+.robot-wrapper.is-listening .kubi-antenna-ripples {
+    opacity: 1;
+}
+.kubi-ripple-circle {
+    fill: none;
+    stroke: #f59e0b;
+    stroke-width: 2.2;
+    transform-origin: 50px 2px;
+    animation: kubiAntennaWave 1.6s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.kubi-ripple-circle.r2 {
+    stroke: #ef4444;
+    animation-delay: 0.53s;
+}
+.kubi-ripple-circle.r3 {
+    stroke: #fbbf24;
+    animation-delay: 1.06s;
 }
 
 @keyframes kubiFloat {
@@ -1605,8 +1696,20 @@
     0% { transform: translateY(0px) rotate(-1.5deg); }
     100% { transform: translateY(-3px) rotate(1.5deg); }
 }
+@keyframes kubiEarListen {
+    0% { transform: scale(1.18); fill: #ef4444; }
+    100% { transform: scale(1.36); fill: #facc15; }
+}
+@keyframes kubiListenFlash {
+    0% { fill: #ef4444; transform: scale(1.15); }
+    100% { fill: #facc15; transform: scale(1.42); }
+}
+@keyframes kubiAntennaWave {
+    0% { transform: scale(0.4); opacity: 0.95; }
+    100% { transform: scale(2.4); opacity: 0; }
+}
 
-/* 2. 「感恩、願想、待辦」統一鮮明膠囊徽章與一致字級（1.05rem） */
+/* 3. 「感恩、願想、待辦」統一鮮明膠囊徽章與一致字級 */
 .soul-preview-title,
 .card-title {
     font-size: 1.05rem !important;
@@ -1624,43 +1727,16 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
 }
 .pill-gratitude {
-    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); /* 暖陽活潑亮橘 */
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
 }
 .pill-wish {
-    background: linear-gradient(135deg, #9333ea 0%, #db2777 100%); /* 朝氣夢幻紫桃 */
+    background: linear-gradient(135deg, #9333ea 0%, #db2777 100%);
 }
 .pill-todo {
-    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); /* 活力晴空亮藍 */
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
 }
 
-/* 3. 底部麥克風：改法 C（原位精緻縮小，省下空間且保留波紋） */
-.voice-section {
-    margin: 4px 0 8px 0 !important;
-    gap: 8px !important;
-}
-.mic-wrapper {
-    width: 86px !important;
-    height: 86px !important;
-}
-.mic-ripple {
-    width: 62px !important;
-    height: 62px !important;
-}
-.mic-btn {
-    width: 62px !important;
-    height: 62px !important;
-    border-width: 3px !important;
-}
-.mic-icon {
-    width: 28px !important;
-    height: 28px !important;
-}
-.voice-hint-text {
-    font-size: 0.82rem !important;
-}
-
-/* 四層無縫拼貼排版 */
-
+/* 4. 四層無縫拼貼排版（緊湊對齊、消除卡片間隙） */
 #page-home {
   gap: 0 !important;
 }
@@ -1668,120 +1744,75 @@
   display: flex;
   flex-direction: column;
   gap: 0 !important;
-  margin: 0 !important;
+  margin: 4px 0 0 0 !important;
 }
-
-/* 1. 感恩：暖玫瑰粉 */
 .soul-preview-card.gratitude-theme {
   background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%) !important;
   border-radius: 20px 20px 0 0 !important;
   margin: 0 !important;
   border: none !important;
   box-shadow: none !important;
+  padding: 8px 14px !important;
 }
-.gratitude-theme .soul-preview-title {
-  color: #9f1239 !important;
-}
-.pill-gratitude {
-  background: #e11d48 !important;
-  color: #ffffff !important;
-}
-#home-gratitude-badge {
-  background: #fda4af !important;
-  color: #881337 !important;
-}
+.gratitude-theme .soul-preview-title { color: #9f1239 !important; }
+.pill-gratitude { background: #e11d48 !important; color: #ffffff !important; }
+#home-gratitude-badge { background: #fda4af !important; color: #881337 !important; }
 
-/* 2. 顯化：薄荷森林綠（精準鎖定膠囊白字與小標籤） */
 .soul-preview-card.wish-theme {
   background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
   border-radius: 0 !important;
   margin: 0 !important;
   border: none !important;
   box-shadow: none !important;
+  padding: 8px 14px !important;
 }
-.wish-theme .soul-preview-title {
-  color: #166534 !important;
-}
-.pill-highlight.pill-wish {
-  background: #16a34a !important;
-  color: #ffffff !important;
-}
-#home-wish-badge {
-  background: #86efac !important;
-  color: #14532d !important;
-}
+.wish-theme .soul-preview-title { color: #166534 !important; }
+.pill-highlight.pill-wish { background: #16a34a !important; color: #ffffff !important; }
+#home-wish-badge { background: #86efac !important; color: #14532d !important; }
 
-/* 3. 待辦：晴空水藍 + 內部捲軸上限 + 半透明結果框 */
 main.card {
   background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important;
   border-radius: 0 !important;
   margin: 0 !important;
   border: none !important;
   box-shadow: none !important;
-  max-height: 220px;
+  max-height: 205px;
   overflow-y: auto;
+  padding: 10px 14px !important;
 }
 #result.result-box {
-  background: rgba(255, 255, 255, 0.72) !important;
-  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  margin-top: 5px !important;
+  padding: 7px 12px !important;
 }
-
-/* 4. 下一個提醒：暖奶油黃 */
 .reminder-card {
   background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%) !important;
   border-radius: 0 0 20px 20px !important;
   margin-top: 0 !important;
   border: none !important;
   box-shadow: none !important;
+  padding: 8px 14px !important;
 }
-/* 手機 Chrome（含網址列）首屏緊湊微調：讓麥克風不用滑動就看得到 */
 body {
-  padding-bottom: 72px !important;
+  padding-bottom: 68px !important;
 }
 .phone-container {
-  padding: 10px 14px !important;
-  gap: 8px !important;
-}
-.header-section {
-  align-items: flex-start !important;
-  padding-top: 2px !important;
-  padding-bottom: 0 !important;
-  margin-bottom: -4px !important;
-}
-.greeting-box,
-.mini-lunar-card {
-  margin-top: 2px !important;
-}
-.robot-wrapper {
-  width: 84px !important;
-  height: 108px !important;
-  align-self: flex-end !important;
-}
-.soul-preview-card.gratitude-theme,
-.soul-preview-card.wish-theme {
-  padding: 9px 14px !important;
-}
-main.card {
-  padding: 11px 14px !important;
+  padding: 8px 14px !important;
+  gap: 6px !important;
 }
 .card-header {
-  margin-bottom: 6px !important;
+  margin-bottom: 5px !important;
 }
 .status-bar {
-  margin-top: 6px !important;
-  padding-top: 6px !important;
-}
-#result.result-box {
   margin-top: 5px !important;
-  padding: 8px 12px !important;
+  padding-top: 5px !important;
 }
-.reminder-card {
-  padding: 9px 14px !important;
+.voice-hint-text {
+  font-size: 0.84rem !important;
+  font-weight: 700 !important;
 }
-.voice-section {
-  margin: 4px 0 2px 0 !important;
-  gap: 4px !important;
-}
+
 /* ✨ 願想分頁：一進頁面即滿版 + 練習時肯定語自動淡化 60% */
 #page-wish {
     position: relative;
@@ -2144,75 +2175,30 @@ main.card {
 </head>
 <body>
 <div class="phone-container">
-    <!-- 分頁 1：首頁 -->
+        <!-- 分頁 1：首頁 -->
     <div id="page-home" class="page-section">
-        <!-- 1. 頂部三欄並排：左(點擊開啟設定機器人) - 中(問候語+精巧播放器) - 右(雙曆) -->
-                <header class="header-section">
-            <!-- 左邊：酷比動態 SVG 機器人（點擊滑出首頁個人化設定選單） -->
-                       <!-- 酷比 SVG 圖形與問候語點擊事件-->
-             <div class="robot-wrapper" id="kubiRobotAvatar" onclick="openHomeDrawer()" title="點擊開啟首頁個人化設定">
-                <svg viewBox="0 0 100 124" width="100%" height="100%" overflow="visible">
-                    <defs>
-                        <linearGradient id="kubiBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="#ffffff"/>
-                            <stop offset="100%" stop-color="#dbeafe"/>
-                        </linearGradient>
-                        <linearGradient id="kubiBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#60a5fa"/>
-                            <stop offset="100%" stop-color="#2563eb"/>
-                        </linearGradient>
-                    </defs>
-                    <g class="kubi-float">
-                        <line x1="50" y1="18" x2="50" y2="8" stroke="#3b82f6" stroke-width="3.5" stroke-linecap="round"/>
-                        <circle class="kubi-antenna-glow" cx="50" cy="6" r="5" fill="#38bdf8"/>
-                        <rect x="13" y="34" width="9" height="20" rx="4.5" fill="url(#kubiBlueGrad)"/>
-                        <rect x="78" y="34" width="9" height="20" rx="4.5" fill="url(#kubiBlueGrad)"/>
-                        <rect x="20" y="18" width="60" height="46" rx="22" fill="url(#kubiBodyGrad)" stroke="#93c5fd" stroke-width="2"/>
-                        <rect x="26" y="25" width="48" height="33" rx="15" fill="#1e293b"/>
-                        <ellipse cx="32" cy="49" rx="4" ry="2.2" fill="#f472b6" opacity="0.7"/>
-                        <ellipse cx="68" cy="49" rx="4" ry="2.2" fill="#f472b6" opacity="0.7"/>
-                        <g class="kubi-eye-group">
-                            <circle cx="38" cy="41" r="4.8" fill="#38bdf8"/>
-                            <circle cx="39.5" cy="39.5" r="1.8" fill="#ffffff"/>
-                            <circle cx="62" cy="41" r="4.8" fill="#38bdf8"/>
-                            <circle cx="63.5" cy="39.5" r="1.8" fill="#ffffff"/>
-                        </g>
-                        <path class="kubi-mouth-smile" d="M 44 50 Q 50 55 56 50" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
-                        <ellipse class="kubi-mouth-talk" cx="50" cy="51.5" rx="5.5" ry="4" fill="#fb7185"/>
-                        <rect x="28" y="66" width="44" height="32" rx="15" fill="url(#kubiBodyGrad)" stroke="#93c5fd" stroke-width="2"/>
-                        <circle cx="50" cy="82" r="9" fill="url(#kubiBlueGrad)"/>
-                        <path d="M50 77.5a2.2 2.2 0 0 0-2.2 2.2v3a2.2 2.2 0 0 0 4.4 0v-3a2.2 2.2 0 0 0-2.2-2.2zm3.8 5.2a3.8 3.8 0 0 1-7.6 0h-1.2a5 5 0 0 0 4.4 4.9v2.2h1.2v-2.2a5 5 0 0 0 4.4-4.9h-1.2z" fill="#ffffff"/>
-                        <rect x="16" y="68" width="10" height="22" rx="5" fill="url(#kubiBlueGrad)" transform="rotate(12 21 68)"/>
-                        <g class="kubi-arm-wave">
-                            <rect x="74" y="52" width="10" height="22" rx="5" fill="url(#kubiBlueGrad)" transform="rotate(28 76 68)"/>
-                        </g>
-                             <!-- 拉長版可愛小腿與靴子 -->
-                        <rect x="34" y="96" width="12" height="14" rx="6" fill="url(#kubiBlueGrad)"/>
-                        <rect x="54" y="96" width="12" height="14" rx="6" fill="url(#kubiBlueGrad)"/>
-                    </g>
-                    <!-- 緊貼感恩卡片上緣的腳底光影 -->
-                    <ellipse class="kubi-shadow" cx="50" cy="118" rx="24" ry="4" fill="#3b82f6"/>
-                </svg>
-            </div>
-            <!-- 中間：問候語（點擊大字讓酷比開口朗讀問候語） ＋ 精巧純圖標背景音樂控制 -->
-            <div class="greeting-box">
-                <h1 class="greeting-title" id="greetingTitle" onclick="speakCurrentGreeting()" title="點擊讓小助手朗讀問候語" style="cursor: pointer;">早安！🌞</h1>
+        <!-- 1. 頂部三欄並排：左(三條線漢堡選單) - 中(問候語居中) - 右(雙曆小方卡) -->
+        <header class="header-section">
+            <button type="button" class="home-hamburger-btn" onclick="openHomeDrawer()" title="開啟首頁個人化設定">
+                <i class="fa-solid fa-bars"></i>
+            </button>
 
-                <p class="greeting-sub" id="subTitle">又是美好幸運的一天開始喔！💖<br>請點擊麥克風後開始說話...</p>
-               <div id="homeMiniPlayerBar" style="display: none; justify-content: center; margin-top: 5px;">
-                <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); border: 1.5px solid #bfdbfe; border-radius: 999px; padding: 3px 10px 3px 8px; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.14);">
-                    <span id="homeMusicWaveIcon" style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 18px;"></span>
-                    <button type="button" id="btnHomeMediaToggle" onclick="toggleHomeBgMedia()" title="播放/暫停背景音樂" style="width: 26px; height: 26px; border-radius: 50%; border: none; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #ffffff; font-size: 0.72rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3); transition: all 0.2s;">
-                        <i class="fa-solid fa-play"></i>
-                    </button>
-                    <button type="button" id="btnHomeMediaStop" onclick="stopHomeBgMedia()" title="停止" style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #cbd5e1; background: #f8fafc; color: #64748b; font-size: 0.65rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
-                        <i class="fa-solid fa-stop"></i>
-                    </button>
+            <div class="greeting-box">
+                <h1 class="greeting-title" id="greetingTitle" onclick="speakCurrentGreeting()" title="點擊讓酷比朗讀問候語" style="cursor: pointer;">早安！🌞</h1>
+                <p class="greeting-sub" id="subTitle">又是美好幸運的一天開始喔！💖<br>請點擊酷比管家開始對話...</p>
+                <div id="homeMiniPlayerBar" style="display: none; justify-content: center; margin-top: 4px;">
+                    <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); border: 1.5px solid #bfdbfe; border-radius: 999px; padding: 3px 10px 3px 8px; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.14);">
+                        <span id="homeMusicWaveIcon" style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 18px;"></span>
+                        <button type="button" id="btnHomeMediaToggle" onclick="toggleHomeBgMedia()" title="播放/暫停背景音樂" style="width: 26px; height: 26px; border-radius: 50%; border: none; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #ffffff; font-size: 0.72rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3); transition: all 0.2s;">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                        <button type="button" id="btnHomeMediaStop" onclick="stopHomeBgMedia()" title="停止" style="width: 22px; height: 22px; border-radius: 50%; border: 1px solid #cbd5e1; background: #f8fafc; color: #64748b; font-size: 0.65rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-stop"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
-            </div>
 
-            <!-- 右邊：陽曆/農曆雙曆小方卡 -->
             <div class="mini-lunar-card" onclick="openAlmanacModal()" title="點擊查看今日農民曆與當日行程">
                 <span class="mini-lunar-dot" id="miniLunarEventDot"></span>
                 <div class="mini-lunar-top" id="miniSolarMonthWeek">12月 週六</div>
@@ -2221,22 +2207,19 @@ main.card {
             </div>
         </header>
 
-
-        <!-- 2. 由上到下整齊排列：感恩 -> 願想 -> 待辦（統一膠囊襯底白字與一致字級） -->
+        <!-- 2. 四層無縫拼貼卡片 -->
         <div class="soul-preview-group">
-            <!-- 感恩卡片 -->
             <div class="soul-preview-card gratitude-theme" onclick="switchTabByName('gratitude')">
                 <div class="soul-preview-left">
                     <div class="soul-preview-title">
                         <span>💛 今日<span class="pill-highlight pill-gratitude">感恩</span>了嗎？</span>
                         <span id="home-gratitude-badge" style="font-size:0.75rem; background:#fde68a; padding:2px 8px; border-radius:10px;">自主記錄</span>
                     </div>
-                    <div class="soul-preview-snippet" id="home-gratitude-preview">點擊首頁麥克風說出感謝，或點此查看今日感恩...</div>
+                    <div class="soul-preview-snippet" id="home-gratitude-preview">點擊酷比說出感謝，或點此查看今日感恩...</div>
                 </div>
                 <i class="fa-solid fa-chevron-right soul-preview-arrow"></i>
             </div>
 
-            <!-- 願想卡片 -->
             <div class="soul-preview-card wish-theme" onclick="switchTabByName('wish')">
                 <div class="soul-preview-left">
                     <div class="soul-preview-title">
@@ -2249,9 +2232,8 @@ main.card {
             </div>
         </div>
 
-        <!-- 待辦卡片 -->
         <main class="card">
-                        <div class="card-header">
+            <div class="card-header">
                 <div class="card-title" style="cursor: pointer;" onclick="switchTabByName('todo')">
                     <i class="fa-regular fa-calendar-days" style="color: #3b82f6; font-size: 1.2rem;"></i>
                     <span>今日<span class="pill-highlight pill-todo">待辦</span>事項？</span>
@@ -2274,7 +2256,6 @@ main.card {
             <div id="result" class="result-box">識別結果與解析顯示在這裡...</div>
         </main>
 
-        <!-- 3. 下一個提醒 -->
         <div class="reminder-card">
             <div class="reminder-bell">🔔</div>
             <div class="reminder-body">
@@ -2288,24 +2269,18 @@ main.card {
             </div>
         </div>
 
-        <!-- 4. 底部麥克風（改法 C：原位精緻縮小版） -->
-        <div class="voice-section">
-            <!-- ✨ 常用語音指令一鍵收藏捷徑列（可橫向滑動 ＋ 點 ⭐ 管理） -->
+        <!-- 3. 底部舞台正中央：酷比動態管家 -->
+        <div class="kubi-stage-section">
             <div style="width: 100%; display: flex; align-items: center; gap: 6px; padding: 0 2px; margin-bottom: 2px;">
                 <button type="button" onclick="openVoiceShortcutModal()" title="管理常用指令捷徑" style="background: #eff6ff; border: 1.5px solid #93c5fd; color: #1d4ed8; height: 28px; padding: 0 9px; border-radius: 14px; font-size: 0.76rem; font-weight: 800; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px;">
                     ⭐ 捷徑
                 </button>
                 <div id="homeVoiceShortcutsBar" style="display: flex; gap: 6px; overflow-x: auto; flex: 1; padding: 2px 0; scrollbar-width: none; -webkit-overflow-scrolling: touch;"></div>
             </div>
-            <div class="mic-wrapper" id="micWrapper">
-                <div class="mic-ripple"></div>
-                <div class="mic-ripple delay-1"></div>
-                <div class="mic-ripple delay-2"></div>
-                <button class="mic-btn" id="micButton" type="button">
-                    <svg class="mic-icon" viewBox="0 0 24 24"><path d="M12,14c1.66,0,3-1.34,3-3V5c0-1.66-1.34-3-3-3S9,3.34,9,5v6C9,12.66,10.34,14,12,14z M17,11c0,2.76-2.24,5-5,5s-5-2.24-5-5H5c0,3.53,2.61,6.43,6,6.92V21h2v-3.08c3.39-0.49,6-3.39,6-6.92H17z"/></svg>
-                </button>
-            </div>
-            <div class="voice-hint-text" id="voiceHint">請點擊麥克風開始</div>
+
+            <div class="robot-wrapper" id="kubiRobotAvatar" role="button" tabindex="0" title="點擊與酷比管家對話"></div>
+
+            <div class="voice-hint-text" id="voiceHint">— 酷比開心為您服務喔 —</div>
             <button type="button" id="langSwitchBtn" onclick="toggleRecognitionLang()" style="background: rgba(255,255,255,0.85); border: 1px solid #bfdbfe; color: #2563eb; padding: 3px 11px; border-radius: 16px; font-size: 0.76rem; font-weight: 700; cursor: pointer;">
                 🌐 語音辨識：中文 (點擊切英文)
             </button>
@@ -2792,9 +2767,8 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwLSVJJp4yfYGo_HCpuz2yTxfkieiu1fEL6kFhW_H_joUnz8RPtVmsUiqcUSo3weK4IOA/exec";   
-    const micWrapper = document.getElementById('micWrapper');
-    const micButton = document.getElementById('micButton');
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwLSVJJp4yfYGo_HCpuz2yTxfkieiu1fEL6kFhW_H_joUnz8RPtVmsUiqcUSo3weK4IOA/exec";  
+    const kubiAvatarEl = document.getElementById('kubiRobotAvatar'); 
     const statusText = document.getElementById('status');
     const resultText = document.getElementById('result');
     const subTitle = document.getElementById('subTitle');
@@ -2803,7 +2777,51 @@ main.card {
     const todoContainer = document.getElementById('todo-container');
     const todoFullContainer = document.getElementById('todo-full-container');
     const refreshBtn = document.getElementById('refreshBtn');
-    
+  function renderKubiSvgAvatar() {
+        const el = document.getElementById('kubiRobotAvatar');
+        if (!el) return;
+        el.innerHTML = [
+            '<svg viewBox="0 -18 100 142" width="100%" height="100%" overflow="visible">',
+            '<defs>',
+            '<linearGradient id="kubiBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dbeafe"/></linearGradient>',
+            '<linearGradient id="kubiBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>',
+            '</defs>',
+            '<g class="kubi-float">',
+            '<g class="kubi-antenna-group">',
+            '<g class="kubi-antenna-ripples"><circle class="kubi-ripple-circle" cx="50" cy="2" r="8"/><circle class="kubi-ripple-circle r2" cx="50" cy="2" r="8"/><circle class="kubi-ripple-circle r3" cx="50" cy="2" r="8"/></g>',
+            '<line class="kubi-antenna-stem" x1="50" y1="18" x2="50" y2="5" stroke="#3b82f6" stroke-width="3.5" stroke-linecap="round"/>',
+            '<circle class="kubi-antenna-glow" cx="50" cy="3" r="5.2" fill="#38bdf8"/>',
+            '</g>',
+            '<rect class="kubi-ear-left" x="12" y="34" width="10" height="20" rx="5" fill="url(#kubiBlueGrad)"/>',
+            '<rect class="kubi-ear-right" x="78" y="34" width="10" height="20" rx="5" fill="url(#kubiBlueGrad)"/>',
+            '<rect x="20" y="18" width="60" height="46" rx="22" fill="url(#kubiBodyGrad)" stroke="#93c5fd" stroke-width="2"/>',
+            '<rect x="26" y="25" width="48" height="33" rx="15" fill="#1e293b"/>',
+            '<ellipse cx="32" cy="49" rx="4" ry="2.2" fill="#f472b6" opacity="0.75"/><ellipse cx="68" cy="49" rx="4" ry="2.2" fill="#f472b6" opacity="0.75"/>',
+            '<g class="kubi-eye-group"><circle cx="38" cy="41" r="4.8" fill="#38bdf8"/><circle cx="39.5" cy="39.5" r="1.8" fill="#ffffff"/><circle cx="62" cy="41" r="4.8" fill="#38bdf8"/><circle cx="63.5" cy="39.5" r="1.8" fill="#ffffff"/></g>',
+            '<path class="kubi-mouth-smile" d="M 44 50 Q 50 55 56 50" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>',
+            '<ellipse class="kubi-mouth-talk" cx="50" cy="51.5" rx="5.5" ry="4" fill="#fb7185"/>',
+            '<rect x="28" y="66" width="44" height="32" rx="15" fill="url(#kubiBodyGrad)" stroke="#93c5fd" stroke-width="2"/>',
+            '<circle cx="50" cy="82" r="9" fill="url(#kubiBlueGrad)"/>',
+            '<path d="M50 77.5a2.2 2.2 0 0 0-2.2 2.2v3a2.2 2.2 0 0 0 4.4 0v-3a2.2 2.2 0 0 0-2.2-2.2zm3.8 5.2a3.8 3.8 0 0 1-7.6 0h-1.2a5 5 0 0 0 4.4 4.9v2.2h1.2v-2.2a5 5 0 0 0 4.4-4.9h-1.2z" fill="#ffffff"/>',
+            '<rect x="16" y="68" width="10" height="22" rx="5" fill="url(#kubiBlueGrad)" transform="rotate(12 21 68)"/>',
+            '<g class="kubi-arm-wave"><rect x="74" y="52" width="10" height="22" rx="5" fill="url(#kubiBlueGrad)" transform="rotate(28 76 68)"/></g>',
+            '<rect x="34" y="96" width="12" height="14" rx="6" fill="url(#kubiBlueGrad)"/><rect x="54" y="96" width="12" height="14" rx="6" fill="url(#kubiBlueGrad)"/>',
+            '</g>',
+            '<ellipse class="kubi-shadow" cx="50" cy="118" rx="24" ry="4" fill="#3b82f6"/>',
+            '</svg>'
+        ].join('');
+    }
+    renderKubiSvgAvatar();
+
+    function setKubiVisualState(state) {
+        const el = document.getElementById('kubiRobotAvatar');
+        if (!el) return;
+        el.classList.remove('is-speaking', 'is-listening');
+        if (state === 'speaking') el.classList.add('is-speaking');
+        else if (state === 'listening') el.classList.add('is-listening');
+    }
+    let isSchedulePromptStage = false;
+    let pendingScheduleDateStr = "";    
     let recognition = null; 
     let isRecording = false; 
     let isConfirmStage = false; 
@@ -4278,128 +4296,199 @@ refreshBtn.addEventListener('click', () => {
 todoContainer.innerHTML = '正在重新同步試算表...';
 fetchAndRenderTodos();
 });
+function startKubiListening(isSingleAnswerMode) {
+    if (!recognition) return;
+    recognition.continuous = !isSingleAnswerMode;
+    recognition.interimResults = !isSingleAnswerMode;
+    try { recognition.start(); } catch (e) {}
+}
+
 function initSpeechRecognition() {
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SpeechRecognition) {
-statusText.innerText = "⚠️ 請使用 Chrome 或 Safari 開啟以支援語音";
-voiceHint.innerText = "不支援目前瀏覽器";
-return;
-}
-recognition = new SpeechRecognition();
-recognition.lang = 'zh-TW';
-recognition.onstart = () => {
-isRecording = true;
-finalTranscriptBuffer = "";
-if (practiceState.active || practiceState.justFinished) return;
-if (isConfirmStage) {
-micButton.classList.remove('recording');
-micButton.classList.add('confirming');
-micWrapper.classList.remove('recording');
-micWrapper.classList.add('confirming');
-statusText.innerText = "請回答「對」或「不對」...";
-voiceHint.innerText = "聆聽確認語音中";
-} else {
-micButton.classList.remove('confirming');
-micButton.classList.add('recording');
-micWrapper.classList.remove('confirming');
-micWrapper.classList.add('recording');
-statusText.innerText = "正在聆聽中，請從容說話（說完請再點一次麥克風，或停頓 10 秒自動完成）...";
-voiceHint.innerText = "聆聽中（再點一次可提前結束）";
-}
-};
-recognition.onresult = (event) => {
-    if (practiceState.justFinished) return; // ⬅️ 建議在第一行補上這句，防止最後一次唸完的殘留尾音觸發首頁指令
-let interimTranscript = "";
-let currentFinal = "";
-for (let i = event.resultIndex; i < event.results.length; ++i) {
-if (event.results[i].isFinal) {
-currentFinal += event.results[i][0].transcript;
-} else {
-interimTranscript += event.results[i][0].transcript;
-}
-}
-if (currentFinal) {
-finalTranscriptBuffer += currentFinal;
-}
-const displaySpeech = (finalTranscriptBuffer + interimTranscript).trim();
-if (practiceState.active) {
-if (displaySpeech) {
-recognition.stop();
-handle369SpeechResult(displaySpeech);
-}
-return;
-}
-if (isConfirmStage) {
-if (displaySpeech) {
-recognition.stop();
-handleConfirmation(displaySpeech);
-}
-} else {
-if (displaySpeech) {
-    resultText.innerText = "🎙️ 即時字幕：" + normalizeVoiceText(displaySpeech);
-}
-clearTimeout(silenceTimer);
-silenceTimer = setTimeout(() => {
-if (isRecording) {
-recognition.stop();
-}
-}, 10000);
-}
-};
-recognition.onend = () => {
-isRecording = false;
-clearTimeout(silenceTimer);
-micButton.classList.remove('recording');
-micButton.classList.remove('confirming');
-micWrapper.classList.remove('recording');
-micWrapper.classList.remove('confirming');
-if (practiceState.active || practiceState.justFinished) return;
-if (!isConfirmStage) {
-const spokenText = finalTranscriptBuffer.trim() || resultText.innerText.replace("🎙️ 即時字幕：", "").trim();
-if (spokenText && spokenText !== "識別結果與解析顯示在這裡...") {
-resultText.innerText = "聽到指令：" + spokenText;
-parseCommand(spokenText);
-} else {
-statusText.innerText = "未偵測到語音，請再試一次";
-voiceHint.innerText = "點擊麥克風開始";
-}
-}
-};
-recognition.onerror = (event) => {
-isRecording = false;
-clearTimeout(silenceTimer);
-micButton.classList.remove('recording');
-micButton.classList.remove('confirming');
-micWrapper.classList.remove('recording');
-micWrapper.classList.remove('confirming');
-if (practiceState.active || practiceState.justFinished) return;
-if (event.error === 'not-allowed') {
-statusText.innerText = "❌ 麥克風權限被拒絕，請在瀏覽器設定中允許";
-} else {
-statusText.innerText = "語音識別結束或超時，請再試一次";
-}
-voiceHint.innerText = "請點擊麥克風開始";
-};
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        statusText.innerText = "⚠️ 請使用 Chrome 或 Safari 開啟以支援語音";
+        voiceHint.innerText = "不支援目前瀏覽器";
+        return;
+    }
+    recognition = new SpeechRecognition();
+    recognition.lang = 'zh-TW';
+
+    recognition.onstart = () => {
+        isRecording = true;
+        finalTranscriptBuffer = "";
+        if (practiceState.active || practiceState.justFinished) return;
+        setKubiVisualState('listening');
+        if (isConfirmStage) {
+            statusText.innerText = "👂 酷比正在聽您回答「對」或「不對」...";
+            voiceHint.innerText = "— 酷比認真聆聽確認中 —";
+        } else if (isSchedulePromptStage) {
+            statusText.innerText = "👂 酷比正在聽您回答是否安排行程...";
+            voiceHint.innerText = "— 酷比認真聆聽中 —";
+        } else {
+            statusText.innerText = "👂 酷比正在認真聆聽（說完請再點一下酷比，或停頓 8 秒自動結束）...";
+            voiceHint.innerText = "— 酷比認真聆聽中（再點一下可結束） —";
+        }
+    };
+
+    recognition.onresult = (event) => {
+        if (practiceState.justFinished) return;
+        let interimTranscript = "", currentFinal = "";
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) currentFinal += event.results[i][0].transcript;
+            else interimTranscript += event.results[i][0].transcript;
+        }
+        if (currentFinal) finalTranscriptBuffer += currentFinal;
+        const displaySpeech = (finalTranscriptBuffer + interimTranscript).trim();
+
+        if (practiceState.active) {
+            if (displaySpeech) { recognition.stop(); handle369SpeechResult(displaySpeech); }
+            return;
+        }
+        if (isConfirmStage) {
+            if (displaySpeech) { recognition.stop(); handleConfirmation(displaySpeech); }
+            return;
+        }
+        if (displaySpeech) {
+            resultText.innerText = "🎙️ 即時字幕：" + normalizeVoiceText(displaySpeech);
+        }
+        clearTimeout(silenceTimer);
+        silenceTimer = setTimeout(() => { if (isRecording) recognition.stop(); }, isSchedulePromptStage ? 2200 : 8000);
+    };
+
+    recognition.onend = () => {
+        isRecording = false;
+        clearTimeout(silenceTimer);
+        if (!isVoiceCurrentlySpeaking) setKubiVisualState('idle');
+        if (practiceState.active || practiceState.justFinished) return;
+
+        if (isSchedulePromptStage) {
+            const ansText = finalTranscriptBuffer.trim() || resultText.innerText.replace("🎙️ 即時字幕：", "").trim();
+            isSchedulePromptStage = false;
+            handleSchedulePromptAnswer(ansText);
+            return;
+        }
+        if (!isConfirmStage) {
+            const spokenText = finalTranscriptBuffer.trim() || resultText.innerText.replace("🎙️ 即時字幕：", "").trim();
+            if (spokenText && spokenText !== "識別結果與解析顯示在這裡...") {
+                if (handleNoThanksPoliteExit(spokenText)) return;
+                resultText.innerText = "聽到指令：" + spokenText;
+                parseCommand(spokenText);
+            } else {
+                statusText.innerText = "未偵測到語音，點擊酷比可再試一次";
+                voiceHint.innerText = "— 酷比開心為您服務喔 —";
+            }
+        }
+    };
+
+    recognition.onerror = (event) => {
+        isRecording = false;
+        clearTimeout(silenceTimer);
+        setKubiVisualState('idle');
+        if (practiceState.active || practiceState.justFinished) return;
+        statusText.innerText = event.error === 'not-allowed' ? "❌ 麥克風權限被拒絕" : "語音識別結束，點擊酷比可再開始";
+        voiceHint.innerText = "— 酷比開心為您服務喔 —";
+    };
 }
 initSpeechRecognition();
-micButton.addEventListener('click', () => {
-if (!recognition) {
-alert("請改用手機的 Safari 或 Chrome 瀏覽器開啟此網頁，才能使用語音功能喔！");
-return;
+
+function handleNoThanksPoliteExit(spoken) {
+    const clean = spoken.replace(/[？?！!。，,\s]/g, '');
+    if (/^(沒有了?|不用了?|沒事了?|不需要了?)(謝謝你?|感謝你?)?$/.test(clean)) {
+        const hasThanks = /謝謝|感謝/.test(clean);
+        const reply = hasThanks ? "收到，不客氣喔！" : "收到！";
+        statusText.innerText = "😊 " + reply;
+        resultText.innerText = "🤖 酷比：" + reply;
+        voiceHint.innerText = "— 酷比開心為您服務喔 —";
+        speak(reply);
+        return true;
+    }
+    return false;
 }
-if (isRecording) {
-clearTimeout(silenceTimer);
-recognition.stop();
-} else {
-recognition.continuous = !isConfirmStage;
-recognition.interimResults = !isConfirmStage;
-try {
-recognition.start();
-} catch (e) {
-recognition.stop();
+
+function handleSchedulePromptAnswer(ansText) {
+    if (!ansText || ansText === "識別結果與解析顯示在這裡...") {
+        statusText.innerText = "準備就緒";
+        voiceHint.innerText = "— 酷比開心為您服務喔 —";
+        return;
+    }
+    if (handleNoThanksPoliteExit(ansText)) return;
+
+    const cleanedPlan = ansText
+        .replace(/^(?:要|好|好的|請幫我排入日程|幫我排入日程|排入日程|內容是)[，,：:\s]*/g, '')
+        .trim();
+
+    if (!cleanedPlan) {
+        const askDetail = "好的，請告訴我要安排的日期、時間與行程內容喔！";
+        statusText.innerText = "📅 請說出行程內容...";
+        resultText.innerText = "🤖 " + askDetail;
+        speak(askDetail, () => startKubiListening(false));
+        return;
+    }
+
+    const combinedCmd = (pendingScheduleDateStr && !/今天|明天|後天|\d+月\d+/.test(cleanedPlan))
+        ? `${pendingScheduleDateStr} ${cleanedPlan}`
+        : cleanedPlan;
+    pendingScheduleDateStr = "";
+    resultText.innerText = "聽到行程：" + combinedCmd;
+    parseCommand(combinedCmd);
 }
+
+function handleKubiAvatarClick() {
+    if (!recognition) {
+        alert("請改用手機的 Safari 或 Chrome 瀏覽器開啟此網頁，才能使用語音功能喔！");
+        return;
+    }
+    if (isRecording) {
+        clearTimeout(silenceTimer);
+        recognition.stop();
+        return;
+    }
+    if (isVoiceCurrentlySpeaking) {
+        stopSpeakingNow();
+        statusText.innerText = "👂 請直接說話...";
+        startKubiListening(isConfirmStage);
+        return;
+    }
+
+    const todayKey = getTodayDateString();
+    const greetedDate = localStorage.getItem('ai_kubi_greeted_date_v1');
+    const rawMainTitle = (greetingTitle ? greetingTitle.innerText : '您好！')
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '')
+        .trim() || '您好！';
+
+    if (greetedDate !== todayKey) {
+        localStorage.setItem('ai_kubi_greeted_date_v1', todayKey);
+        const rawSub = (subTitle ? subTitle.innerText : '')
+            .replace(/\n+/g, '，')
+            .replace(/請點擊(?:酷比管家|麥克風)開始(?:對話|說話)\.{0,3}/g, '')
+            .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '')
+            .replace(/[，,]+$/g, '')
+            .trim();
+        const fullFirstGreeting = [rawMainTitle, '我是您的酷比管家', rawSub].filter(Boolean).join('，');
+        statusText.innerText = "🔊 酷比正在向您問好...";
+        resultText.innerText = "🤖 " + fullFirstGreeting;
+        speak(fullFirstGreeting, () => startKubiListening(false));
+        return;
+    }
+
+    const cleanMainNoBang = rawMainTitle.replace(/[！!。，,]+$/g, '');
+    const promptPool = [
+        "您好！有事交辦嗎？",
+        `${cleanMainNoBang}！有事交辦嗎？`,
+        `${cleanMainNoBang}！有帳要記嗎？`,
+        `${cleanMainNoBang}！有日程要安排嗎？`,
+        "您好！有什麼需要幫忙的嗎？"
+    ];
+    const chosenPrompt = promptPool[Math.floor(Math.random() * promptPool.length)];
+    statusText.innerText = "🔊 酷比詢問中...";
+    resultText.innerText = "🤖 " + chosenPrompt;
+    speak(chosenPrompt, () => startKubiListening(false));
 }
-});
+
+if (kubiAvatarEl) {
+    kubiAvatarEl.addEventListener('click', handleKubiAvatarClick);
+}
+
     let lastSpokenMessageCache = "";
 let isVoiceCurrentlySpeaking = false;
 
@@ -4727,6 +4816,85 @@ function localFallbackParse(text) {
     });
     return items;
 }
+// ==================== 🔍 酷比智慧日程查詢（指定日期／科別門診／檢查項目） ====================
+async function handleSmartScheduleQuery(text) {
+    statusText.innerText = "🔍 酷比正在翻閱您的行事曆...";
+    if ((!currentTodosList || currentTodosList.length === 0) && (!upcomingTodosList || upcomingTodosList.length === 0)) {
+        await fetchAndRenderTodos();
+    }
+    const allEvents = (currentTodosList || []).concat(upcomingTodosList || [])
+        .sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || '')));
+
+    const specCheckMatch = text.match(/(心臟外科|心臟內科|腎臟病科|腎臟科|胸腔內科|胸腔科|神經內科|神經外科|新陳代謝科|內分泌科|腸胃肝膽科|腸胃科|骨科|眼科|耳鼻喉科|泌尿科|皮膚科|復健科|家醫科|中醫科|中醫|抽血|驗尿|指尖血|照[xXｘＸ]光|[xXｘＸ]光|超音波|心電圖|電腦斷層|核磁共振|內視鏡|胃鏡|大腸鏡|針灸|復健)/);
+    const isAskNextMedical = /下次|何時|哪一天|哪天|幾月幾號|幾月幾日|什麼時候/.test(text) && (specCheckMatch || /門診|回診|看診|檢查/.test(text));
+
+    if (isAskNextMedical) {
+        const kw = specCheckMatch ? specCheckMatch[1].replace(/^照/, '') : '';
+        const hospMatch = text.match(/(台大|三重|榮總|長庚|馬偕|亞東|慈濟|新光|國泰|萬芳|雙和|北醫|聯合|耕莘|恩主公|輔大|振興|三總)/);
+        const hospKw = hospMatch ? hospMatch[1] : '';
+        const matched = allEvents.filter(ev => {
+            const t = (ev.title || '').toUpperCase();
+            if (/網路預約|線上預約/.test(t)) return false;
+            if (hospKw && !t.includes(hospKw)) return false;
+            if (kw) return t.includes(kw.toUpperCase());
+            return /門診|回診|看診|檢查/.test(t);
+        });
+        const label = `${hospKw ? hospKw + '醫院' : ''}${kw || '醫療'}`;
+        if (matched.length === 0) {
+            const msg = `目前未來日程中，還沒有查到「${label}」的預約紀錄喔！`;
+            statusText.innerText = "🔍 查無相關醫療日程";
+            resultText.innerText = "🤖 " + msg;
+            speak(msg);
+            return true;
+        }
+        const first = matched[0];
+        const dp = first.date.split('-');
+        const dObj = new Date(first.date + 'T00:00:00');
+        const wNames = ['日', '一', '二', '三', '四', '五', '六'];
+        const tp = (first.time || '08:00').split(':');
+        const h = parseInt(tp[0], 10), m = parseInt(tp[1] || '0', 10);
+        const period = h < 12 ? '上午' : (h === 12 ? '中午' : '下午');
+        const spokenTime = `${period}${h % 12 || 12}點${m === 0 ? '' : m + '分'}`;
+        const reply = `幫您查到了！下次${label}行程是在國曆${parseInt(dp[1], 10)}月${parseInt(dp[2], 10)}日星期${wNames[dObj.getDay()]}${spokenTime}，內容是：${first.title}。`;
+        statusText.innerText = `📅 已查到 ${matched.length} 筆相關日程`;
+        resultText.innerHTML = `📅 <strong>下次${escapeHtml(label)}日程：</strong><br>• ${parseInt(dp[1], 10)}/${parseInt(dp[2], 10)}（週${wNames[dObj.getDay()]}）${first.time || ''} ${escapeHtml(first.title)}`;
+        speak(reply);
+        return true;
+    }
+
+    const isAskDayAgenda = /(?:今天|今日|明天|明日|後天|\d{1,2}月\d{1,2}[號日]?).*(?:有什麼|有啥|什麼|哪些)?(?:行程|事|安排|活動|要做的)|(?:查一下|查詢|看看).*(?:今天|今日|明天|明日|後天|\d{1,2}月\d{1,2}[號日]?)/.test(text)
+        && !/農民曆|農曆|吉日|花|消費|多少錢|提醒|排入|寫入/.test(text);
+
+    if (isAskDayAgenda) {
+        let targetDate = parseTargetDateFromQuery(text) || new Date();
+        const y = targetDate.getFullYear(), m = String(targetDate.getMonth() + 1).padStart(2, '0'), d = String(targetDate.getDate()).padStart(2, '0');
+        const targetIso = `${y}-${m}-${d}`;
+        const dayLabel = /今天|今日/.test(text) ? '今天' : (/明天|明日/.test(text) ? '明天' : (/後天/.test(text) ? '後天' : `${parseInt(m, 10)}月${parseInt(d, 10)}日`));
+        const dayEvents = allEvents.filter(ev => ev.date === targetIso);
+
+        if (dayEvents.length === 0) {
+            pendingScheduleDateStr = `${parseInt(m, 10)}月${parseInt(d, 10)}日`;
+            isSchedulePromptStage = true;
+            const askMsg = `${dayLabel}沒有任何行程喔，要安排行程嗎？`;
+            statusText.innerText = `📅 ${dayLabel}無行程，等待您決定是否安排...`;
+            resultText.innerText = "🤖 " + askMsg;
+            speak(askMsg, () => startKubiListening(false));
+            return true;
+        }
+        const spokenItems = dayEvents.map(ev => {
+            const h = parseInt((ev.time || '08:00').split(':')[0], 10);
+            const period = h < 12 ? '上午' : (h === 12 ? '中午' : '下午');
+            const shuttleNote = /亞捷|小驢駒|小李|小黃|長照|交通車|\d{1,2}:\d{2}去/.test(ev.title || '') ? '，並且已預約長照車接送喔' : '喔';
+            return `${dayLabel}${period}已安排${ev.title}${shuttleNote}`;
+        });
+        const reply = spokenItems.join('；另外，') + '！';
+        statusText.innerText = `📅 ${dayLabel}共有 ${dayEvents.length} 項行程`;
+        resultText.innerHTML = `📅 <strong>${dayLabel}（${parseInt(m, 10)}/${parseInt(d, 10)}）行程：</strong><br>` + dayEvents.map(ev => `• ${ev.time || ''} ${escapeHtml(ev.title)}`).join('<br>');
+        speak(reply);
+        return true;
+    }
+    return false;
+}
 
 async function parseCommand(rawText) {
     const text = normalizeVoiceText(rawText);
@@ -4735,6 +4903,11 @@ async function parseCommand(rawText) {
     }
     statusText.innerText = "AI 正在分析語意...";
     resultText.classList.remove('almanac-scroll');
+
+    // 0-0. 優先判斷「查詢特定日期行程」或「查詢下次特定科別門診／檢查項目」
+    if (await handleSmartScheduleQuery(text)) {
+        return;
+    }
 
     // 0-A. 優先判斷「追加／補寫入長照交通車至現有醫療日程」
     const isAppendShuttleCmd = /(?:後面|後方|日程裡|行程裡|日程內|行程內)?\s*(?:加上|補上|補排入|補寫入|補記錄|補記入|加入|寫入)/.test(text)
@@ -5128,19 +5301,18 @@ try { recognition.start(); } catch(e) {}
 }
 }
 function resetToInitial() {
-isConfirmStage = false;
-savedPendingData = null;
-finalTranscriptBuffer = "";
-statusText.innerText = "準備就緒";
-resultText.classList.remove('almanac-scroll');
-resultText.innerText = "識別結果與解析會顯示在這裡...";
-updateGreetingByTime();
-voiceHint.innerText = "請點擊麥克風開始";
-micButton.classList.remove('recording');
-micButton.classList.remove('confirming');
-micWrapper.classList.remove('recording');
-micWrapper.classList.remove('confirming');
+    isConfirmStage = false;
+    isSchedulePromptStage = false;
+    savedPendingData = null;
+    finalTranscriptBuffer = "";
+    statusText.innerText = "準備就緒";
+    resultText.classList.remove('almanac-scroll');
+    resultText.innerText = "識別結果與解析會顯示在這裡...";
+    updateGreetingByTime();
+    voiceHint.innerText = "— 酷比很開心為您服務喔 —";
+    setKubiVisualState('idle');
 }
+
 async function sendToGas(dataOrList) {
     const items = Array.isArray(dataOrList) ? dataOrList : [dataOrList];
     try {
@@ -6991,11 +7163,17 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
     }
 
     // ✨ 新增：前端語音同音錯字預處理（解決 Web Speech API 辨識怪字）
-       function normalizeVoiceText(rawText) {
+ function normalizeVoiceText(rawText) {
     if (!rawText) return "";
     let text = String(rawText);
     text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥');
     text = text.replace(/(?:於生|余生|餘生|宇生|雨生)(?=耳鼻喉|診所|醫院|看診|掛號|門診)/g, '予生');
+    // 專屬醫師與藥師同音校正
+    text = text.replace(/付宗楷|傅中楷|富宗楷|傅宗凱|付宗凱/g, '傅宗楷');
+    text = text.replace(/王志賢|王直賢|王植銜|王殖賢|王職賢/g, '王植賢');
+    text = text.replace(/陳彥林|陳言霖|陳延霖|陳研霖|陳燕霖/g, '陳彥霖');
+    text = text.replace(/何立婷|賀麗婷|賀力婷|賀立廷|何麗婷/g, '賀立婷');
+    text = text.replace(/林欣宜|林心誼|林芯誼|林馨誼|林欣怡/g, '林欣誼');
     text = text.replace(/補排路|補牌路|捕排入|補寫路|補記路/g, '補排入');
     text = text.replace(/亞結|雅捷|雅結|亞杰/g, '亞捷');
     text = text.replace(/小驢居|小旅居|小綠駒|小呂駒/g, '小驢駒');
@@ -7008,6 +7186,7 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
     }
     return text;
 }
+
 async function handleAppendShuttleToSchedule(text) {
     statusText.innerText = "🚐 正在搜尋符合的醫療日程...";
     if ((!currentTodosList || currentTodosList.length === 0) && (!upcomingTodosList || upcomingTodosList.length === 0)) {
