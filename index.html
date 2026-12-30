@@ -1918,7 +1918,7 @@ main.card {
     z-index: 2;
     margin: 0 !important;
 }
-/* ✨ 統計分頁左側滑出漢堡選單樣式 */
+/* ✨ 統計分頁左側滑出漢堡選單樣式（預設完全隱藏不留左側陰影） */
 .stats-drawer-backdrop {
     position: fixed;
     inset: 0;
@@ -1934,18 +1934,24 @@ main.card {
     bottom: 0;
     width: 245px;
     background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
-    box-shadow: 4px 0 24px rgba(30, 58, 138, 0.18);
+    box-shadow: none;
+    visibility: hidden;
+    pointer-events: none;
     z-index: 1090;
     padding: 22px 14px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     transform: translateX(-100%);
-    transition: transform 0.25s ease;
+    transition: transform 0.25s ease, visibility 0.25s ease;
 }
 .stats-drawer-panel.open {
     transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(30, 58, 138, 0.18);
+    visibility: visible;
+    pointer-events: auto;
 }
+
 .drawer-menu-item {
     display: flex;
     align-items: center;
@@ -2672,7 +2678,7 @@ main.card {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw614HGCgL2xpIPYLGiwTQyf35LYFNCbb76klnQA0VhAtUqRnm9JBbtIaIwwkHCo8sHdw/exec";   
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwLSVJJp4yfYGo_HCpuz2yTxfkieiu1fEL6kFhW_H_joUnz8RPtVmsUiqcUSo3weK4IOA/exec";   
     const micWrapper = document.getElementById('micWrapper');
     const micButton = document.getElementById('micButton');
     const statusText = document.getElementById('status');
@@ -8449,6 +8455,13 @@ async function loadHomeCustomConfig() {
         if (json && json.status === 'success') {
             if (json.data) {
                 homeCustomConfig = mergeWithDefaultHomeConfig(JSON.parse(json.data));
+                if (json.bgImages && typeof json.bgImages === 'object') {
+                    ['morning', 'afternoon', 'evening', 'night'].forEach(slot => {
+                        if (json.bgImages[slot]) {
+                            homeCustomConfig.backgrounds[slot].image = json.bgImages[slot];
+                        }
+                    });
+                }
                 localStorage.setItem('ai_home_custom_cfg_v1', JSON.stringify(homeCustomConfig));
             } else {
                 localStorage.removeItem('ai_home_custom_cfg_v1');
@@ -8474,9 +8487,22 @@ function clearInlineHomeStyles() {
 
 let homeConfigSyncTimer = null;
 function saveHomeCustomConfig(isReset = false, immediate = false) {
-    const jsonStr = isReset ? '' : JSON.stringify(homeCustomConfig);
-    if (isReset) localStorage.removeItem('ai_home_custom_cfg_v1');
-    else localStorage.setItem('ai_home_custom_cfg_v1', jsonStr);
+    let jsonStr = '';
+    const bgImagesPayload = { morning: '', afternoon: '', evening: '', night: '' };
+
+    if (isReset) {
+        localStorage.removeItem('ai_home_custom_cfg_v1');
+    } else {
+        localStorage.setItem('ai_home_custom_cfg_v1', JSON.stringify(homeCustomConfig));
+        const slimConfig = JSON.parse(JSON.stringify(homeCustomConfig));
+        ['morning', 'afternoon', 'evening', 'night'].forEach(slot => {
+            if (slimConfig.backgrounds && slimConfig.backgrounds[slot]) {
+                bgImagesPayload[slot] = slimConfig.backgrounds[slot].image || '';
+                slimConfig.backgrounds[slot].image = '';
+            }
+        });
+        jsonStr = JSON.stringify(slimConfig);
+    }
 
     const statusEl = document.getElementById('homeCloudSyncStatus');
     if (statusEl) {
@@ -8495,6 +8521,7 @@ function saveHomeCustomConfig(isReset = false, immediate = false) {
             body: JSON.stringify({
                 mode: 'saveHomeConfig',
                 configJson: jsonStr,
+                bgImages: bgImagesPayload,
                 mediaUrl: isReset ? '' : (homeCustomConfig.mediaUrl || '')
             })
         }).then(() => {
@@ -8738,15 +8765,16 @@ async function handleHomeBgImageSelect(event) {
             canvas.height = Math.round(img.height * scale);
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
 
-            let quality = 0.68;
+            let quality = 0.65;
             let dataUrl = canvas.toDataURL('image/jpeg', quality);
-            while (dataUrl.length > 42000 && quality > 0.25) {
-                quality -= 0.1;
+            while (dataUrl.length > 36000 && quality > 0.2) {
+                quality -= 0.08;
                 dataUrl = canvas.toDataURL('image/jpeg', quality);
             }
 
             const p = document.getElementById('cfgBgPeriod').value;
             homeCustomConfig.backgrounds[p].type = 'image';
+
             homeCustomConfig.backgrounds[p].image = dataUrl;
             document.querySelectorAll('input[name="cfgBgType"]').forEach(r => { r.checked = (r.value === 'image'); });
             if (statusEl) statusEl.innerText = '✅ 底圖已套用並同步雲端';
