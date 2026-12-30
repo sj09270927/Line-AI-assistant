@@ -1516,33 +1516,94 @@
     line-height: 1.4;
 }
 
-/* 右側：雙圖切換揮手＋踏步躍動機器人 */
+/* ✨ 酷比動態 SVG 機器人（0毫秒秒開・揮手・眨眼・說話嘴型同步） */
 .robot-wrapper {
     position: relative;
     flex-shrink: 0;
-    width: 72px;
-    height: 105px;
-    filter: drop-shadow(0 4px 6px rgba(37, 99, 235, 0.16));
-    animation: gentleBounce 1.2s ease-in-out infinite;
+    width: 84px;
+    height: 104px;
+    filter: drop-shadow(0 5px 10px rgba(37, 99, 235, 0.22));
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.robot-wrapper img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+.robot-wrapper:active {
+    transform: scale(0.92);
 }
-.robot-img-wave {
-    animation: handWaveSwitch 1.2s steps(1, end) infinite;
+.kubi-float {
+    animation: kubiFloat 2.8s ease-in-out infinite;
+    transform-origin: center center;
 }
-@keyframes gentleBounce {
+.kubi-shadow {
+    animation: kubiShadowPulse 2.8s ease-in-out infinite;
+    transform-origin: 50px 108px;
+}
+.kubi-arm-wave {
+    transform-origin: 76px 66px;
+    animation: kubiWave 1.8s ease-in-out infinite;
+}
+.kubi-antenna-glow {
+    animation: kubiAntennaBreath 2s ease-in-out infinite;
+}
+.kubi-eye-group {
+    transform-origin: 50px 44px;
+    animation: kubiBlink 4.2s infinite;
+}
+.kubi-mouth-talk {
+    display: none;
+    transform-origin: 50px 54px;
+}
+.robot-wrapper.is-speaking .kubi-mouth-smile {
+    display: none;
+}
+.robot-wrapper.is-speaking .kubi-mouth-talk {
+    display: block;
+    animation: kubiMouthTalk 0.26s ease-in-out infinite alternate;
+}
+.robot-wrapper.is-speaking .kubi-antenna-glow {
+    fill: #fb7185 !important;
+    animation: kubiAntennaTalk 0.4s ease-in-out infinite alternate;
+}
+.robot-wrapper.is-speaking .kubi-float {
+    animation: kubiTalkBounce 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes kubiFloat {
     0%, 100% { transform: translateY(0px); }
     50% { transform: translateY(-4px); }
 }
-@keyframes handWaveSwitch {
-    0%, 49% { opacity: 0; }
-    50%, 100% { opacity: 1; }
+@keyframes kubiShadowPulse {
+    0%, 100% { transform: scaleX(1); opacity: 0.35; }
+    50% { transform: scaleX(0.82); opacity: 0.18; }
+}
+@keyframes kubiWave {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-28deg); }
+    40% { transform: rotate(10deg); }
+    60% { transform: rotate(-24deg); }
+    80% { transform: rotate(6deg); }
+}
+@keyframes kubiBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+}
+@keyframes kubiMouthTalk {
+    0% { transform: scaleY(0.35) scaleX(1.1); }
+    100% { transform: scaleY(1.25) scaleX(0.88); }
+}
+@keyframes kubiAntennaBreath {
+    0%, 100% { opacity: 0.75; }
+    50% { opacity: 1; }
+}
+@keyframes kubiAntennaTalk {
+    0% { transform: scale(0.95); }
+    100% { transform: scale(1.25); }
+}
+@keyframes kubiTalkBounce {
+    0% { transform: translateY(0px) rotate(-1.5deg); }
+    100% { transform: translateY(-3px) rotate(1.5deg); }
 }
 
 /* 2. 「感恩、願想、待辦」統一鮮明膠囊徽章與一致字級（1.05rem） */
@@ -1682,9 +1743,10 @@ body {
   gap: 8px !important;
 }
 .robot-wrapper {
-  width: 60px !important;
-  height: 82px !important;
+  width: 76px !important;
+  height: 95px !important;
 }
+
 .soul-preview-card.gratitude-theme,
 .soul-preview-card.wish-theme {
   padding: 9px 14px !important;
@@ -2075,15 +2137,55 @@ main.card {
     <!-- 分頁 1：首頁 -->
     <div id="page-home" class="page-section">
         <!-- 1. 頂部三欄並排：左(點擊開啟設定機器人) - 中(問候語+精巧播放器) - 右(雙曆) -->
-        <header class="header-section">
-            <!-- 左邊：動態揮手機器人（點擊滑出首頁個人化設定選單） -->
-            <div class="robot-wrapper" onclick="openHomeDrawer()" title="點擊開啟首頁個人化設定" style="cursor: pointer;">
-                <img src="robot1.png" alt="AI語音助理">
-                <img src="robot2.png" alt="AI語音助理揮手" class="robot-img-wave">
+                <header class="header-section">
+            <!-- 左邊：酷比動態 SVG 機器人（點擊滑出首頁個人化設定選單） -->
+                       <!-- 酷比 SVG 圖形與問候語點擊事件-->
+            <div class="robot-wrapper" id="kubiRobotAvatar" onclick="openHomeDrawer()" title="點擊開啟首頁個人化設定">
+                <svg viewBox="0 0 100 116" width="100%" height="100%" overflow="visible">
+                    <defs>
+                        <linearGradient id="kubiBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="100%" stop-color="#dbeafe"/>
+                        </linearGradient>
+                        <linearGradient id="kubiBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#60a5fa"/>
+                            <stop offset="100%" stop-color="#2563eb"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse class="kubi-shadow" cx="50" cy="110" rx="22" ry="4.5" fill="#3b82f6"/>
+                    <g class="kubi-float">
+                        <line x1="50" y1="18" x2="50" y2="8" stroke="#3b82f6" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle class="kubi-antenna-glow" cx="50" cy="6" r="5" fill="#38bdf8"/>
+                        <rect x="13" y="34" width="9" height="20" rx="4.5" fill="url(#kubiBlueGrad)"/>
+                        <rect x="78" y="34" width="9" height="20" rx="4.5" fill="url(#kubiBlueGrad)"/>
+                        <rect x="20" y="18" width="60" height="46" rx="22" fill="url(#kubiBodyGrad)" stroke="#93c5fd" stroke-width="2"/>
+                        <rect x="26" y="25" width="48" height="33" rx="15" fill="#1e293b"/>
+                        <ellipse cx="32" cy="49" rx="4" ry="2.2" fill="#f472b6" opacity="0.7"/>
+                        <ellipse cx="68" cy="49" rx="4" ry="2.2" fill="#f472b6" opacity="0.7"/>
+                        <g class="kubi-eye-group">
+                            <circle cx="38" cy="41" r="4.8" fill="#38bdf8"/>
+                            <circle cx="39.5" cy="39.5" r="1.8" fill="#ffffff"/>
+                            <circle cx="62" cy="41" r="4.8" fill="#38bdf8"/>
+                            <circle cx="63.5" cy="39.5" r="1.8" fill="#ffffff"/>
+                        </g>
+                        <path class="kubi-mouth-smile" d="M 44 50 Q 50 55 56 50" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+                        <ellipse class="kubi-mouth-talk" cx="50" cy="51.5" rx="5.5" ry="4" fill="#fb7185"/>
+                        <rect x="28" y="66" width="44" height="32" rx="15" fill="url(#kubiBodyGrad)" stroke="#93c5fd" stroke-width="2"/>
+                        <circle cx="50" cy="82" r="9" fill="url(#kubiBlueGrad)"/>
+                        <path d="M50 77.5a2.2 2.2 0 0 0-2.2 2.2v3a2.2 2.2 0 0 0 4.4 0v-3a2.2 2.2 0 0 0-2.2-2.2zm3.8 5.2a3.8 3.8 0 0 1-7.6 0h-1.2a5 5 0 0 0 4.4 4.9v2.2h1.2v-2.2a5 5 0 0 0 4.4-4.9h-1.2z" fill="#ffffff"/>
+                        <rect x="16" y="68" width="10" height="22" rx="5" fill="url(#kubiBlueGrad)" transform="rotate(12 21 68)"/>
+                        <g class="kubi-arm-wave">
+                            <rect x="74" y="52" width="10" height="22" rx="5" fill="url(#kubiBlueGrad)" transform="rotate(28 76 68)"/>
+                        </g>
+                        <rect x="34" y="97" width="11" height="7" rx="3.5" fill="#2563eb"/>
+                        <rect x="55" y="97" width="11" height="7" rx="3.5" fill="#2563eb"/>
+                    </g>
+                </svg>
             </div>
-            <!-- 中間：問候語 ＋ 精巧純圖標背景音樂控制 -->
+            <!-- 中間：問候語（點擊大字讓酷比開口朗讀問候語） ＋ 精巧純圖標背景音樂控制 -->
             <div class="greeting-box">
-                <h1 class="greeting-title" id="greetingTitle">早安！🌞</h1>
+                <h1 class="greeting-title" id="greetingTitle" onclick="speakCurrentGreeting()" title="點擊讓小助手朗讀問候語" style="cursor: pointer;">早安！🌞</h1>
+
                 <p class="greeting-sub" id="subTitle">又是美好幸運的一天開始喔！💖<br>請點擊麥克風後開始說話...</p>
                <div id="homeMiniPlayerBar" style="display: none; justify-content: center; margin-top: 5px;">
                 <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); border: 1.5px solid #bfdbfe; border-radius: 999px; padding: 3px 10px 3px 8px; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.14);">
@@ -4294,8 +4396,23 @@ const SVG_SPEAKER_PLAY = `<svg width="18" height="18" viewBox="0 0 24 24" fill="
 
 const SVG_SPEAKER_MUTE = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><polygon points="11 5 6 9 3 9 3 15 6 15 11 19 11 5" fill="#ffffff"/><path d="M15 9.5a4 4 0 0 1 0 5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><path d="M17.8 7a7.5 7.5 0 0 1 0 10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><line x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/></svg>`;
 
+function speakCurrentGreeting() {
+    const titleStr = (greetingTitle ? greetingTitle.innerText : '').trim();
+    const subStr = (subTitle ? subTitle.innerText : '').replace(/\n+/g, '，').trim();
+    const fullGreeting = [titleStr, subStr].filter(Boolean).join('，');
+    if (fullGreeting) {
+        speak(fullGreeting);
+    }
+}
+// 酷比SVG**語音說話時同步動嘴巴 ＋ 點擊大字朗讀問候語 //
+
 function updateVoiceIconButtons(isPlaying) {
     isVoiceCurrentlySpeaking = isPlaying;
+    const robotEl = document.getElementById('kubiRobotAvatar');
+    if (robotEl) {
+        if (isPlaying) robotEl.classList.add('is-speaking');
+        else robotEl.classList.remove('is-speaking');
+    }
     ['stopSpeakBtn', 'modalStopSpeakBtn', 'almanacStopSpeakBtn'].forEach(id => {
         const btn = document.getElementById(id);
         if (!btn) return;
