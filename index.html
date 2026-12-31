@@ -5117,12 +5117,15 @@ async function handleSmartScheduleQuery(text) {
 
     const isAlmanacIntent = /農民曆|農曆|黃曆|陰曆|吉日|好日子|適合|不適合|禁忌|忌諱|沖煞|節氣/.test(text);
     const isExpenseIntent = /花了|買了|\d+\s*元|\d+\s*塊|多少錢|花費|消費|支出/.test(text);
-    if (hasTimeAskWord && !isPrescriptionAsk && !isAlmanacIntent && !isExpenseIntent) {
-                const cleanedPhrase = text
-            .replace(/請問|幫我查一下|幫我查|查一下|查詢|我想知道|我們|我|下次|下一次|最近|近期|何時|哪一天|哪天|幾月幾號|幾月幾日|什麼時候|要去|購買|買|採買|送給|送|去|要|會|是|在|的|呢|嗎|啊|喔|吃|喝|拿|取|領|辦|做|？|\?|，|,/g, ' ')
+
+    //升級通用關鍵字切詞（「跟／和／與」互通 ＋ 長詞智慧拆解）//
+
+       if (hasTimeAskWord && !isPrescriptionAsk && !isAlmanacIntent && !isExpenseIntent) {
+        const cleanedPhrase = text
+            .replace(/請問|幫我查一下|幫我查|查一下|查詢|我想知道|我們|我|下次|下一次|最近|近期|何時|哪一天|哪天|幾月幾號|幾月幾日|什麼時候|要去|訂購|購買|買|採買|送給|送|去|要|會|是|在|的|呢|嗎|啊|喔|吃|喝|拿|取|領|辦|做|與|跟|和|同|？|\?|，|,/g, ' ')
             .trim();
         const tokens = cleanedPhrase
-            .split(/\s+|(?=到期|續約|繳費|禮物|祭祖|供品|團圓飯|佛跳牆)/)
+            .split(/\s+|(?=到期|續約|繳費|禮物|祭祖|供品|團圓飯|佛跳牆|濾芯)/)
             .map(s => s.replace(/到期|續約/g, '').trim())
             .filter(s => s.length >= 2);
 
@@ -7456,11 +7459,11 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
         return getClashedAvoidZodiac(lunar) !== null;
     }
 
-    // ✨ 新增：前端語音同音錯字預處理（解決 Web Speech API 辨識怪字）
+    // ✨ 新增：前端語音同音錯字預處理（解決 Web Speech API 辨識怪字，即"同音字校正"）
  function normalizeVoiceText(rawText) {
     if (!rawText) return "";
     let text = String(rawText);
-    text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥');
+    text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥').replace(/濾心/g, '濾芯');
     text = text.replace(/(?:於生|余生|餘生|宇生|雨生)(?=耳鼻喉|診所|醫院|看診|掛號|門診)/g, '予生');
     // 專屬醫師與藥師同音校正
     text = text.replace(/付宗楷|傅中楷|富宗楷|傅宗凱|付宗凱/g, '傅宗楷');
