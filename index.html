@@ -4805,8 +4805,11 @@ function speak(message, callback) {
             .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '')
             .replace(/(\d{1,2})\/(\d{1,2})\s*[-~～至到]\s*(\d{1,2})\/(\d{1,2})/g, '$1月$2日到$3月$4日')
             .replace(/(^|[^\d\/])(\d{1,2})\/(\d{1,2})(?![\d\/])/g, '$1$2月$3日')
+            .replace(/([\u4e00-\u9fa5])[xX×](\d+)(?=[天包瓶罐盒袋顆粒條支枝杯碗份片張雙件箱打斤克本冊組套個只隻])/g, '$1$2')
+            .replace(/([\u4e00-\u9fa5])[xX×](\d+)/g, '$1$2個')
             .replace(/＋/g, '，')
             .trim();
+
         if (!cleanSpeechText) {
             updateVoiceIconButtons(false);
             if (callback) callback();
