@@ -4803,6 +4803,8 @@ function speak(message, callback) {
         window.speechSynthesis.cancel();
         const cleanSpeechText = String(message)
             .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '')
+            .replace(/(\d{1,2})\/(\d{1,2})\s*[-~～至到]\s*(\d{1,2})\/(\d{1,2})/g, '$1月$2日到$3月$4日')
+            .replace(/(^|[^\d\/])(\d{1,2})\/(\d{1,2})(?![\d\/])/g, '$1$2月$3日')
             .replace(/＋/g, '，')
             .trim();
         if (!cleanSpeechText) {
@@ -5111,12 +5113,44 @@ async function handleSmartScheduleQuery(text) {
             const edObj = new Date(ev.date + 'T00:00:00');
             return `• ${parseInt(edp[1], 10)}/${parseInt(edp[2], 10)}（週${wNames[edObj.getDay()]}）${ev.time || ''} ${escapeHtml(ev.title)}`;
         }).join('<br>');
-        resultText.innerHTML = `📅 <strong>${escapeHtml(label)}近期日程（共 ${matched.length} 筆）：</strong><br>${listLines}`;
+               resultText.innerHTML = `📅 <strong>${escapeHtml(label)}近期日程（共 ${matched.length} 筆）：</strong><br>${listLines}`;
         speak(reply, startPoliteThanksWindow);
         return true;
     }
 
+    // 通用關鍵字日程查詢（例如：「我哪一天要去祭祖？」、「下次採買供品是何時？」）
+    const isAlmanacIntent = /農民曆|農曆|黃曆|陰曆|吉日|好日子|適合|不適合|禁忌|忌諱|沖煞|節氣/.test(text);
+    const isExpenseIntent = /花了|買了|\d+\s*元|\d+\s*塊|多少錢|花費|消費|支出/.test(text);
+    if (hasTimeAskWord && !isPrescriptionAsk && !isAlmanacIntent && !isExpenseIntent) {
+        const genericKw = text
+            .replace(/請問|幫我查一下|幫我查|查一下|查詢|我想知道|我|下次|下一次|最近|近期|何時|哪一天|哪天|幾月幾號|幾月幾日|什麼時候|要去|去|要|會|是|在|的|呢|嗎|啊|喔|？|\?|，|,/g, '')
+            .trim();
 
+        if (genericKw.length >= 2) {
+            const kwMatched = allEvents.filter(ev => (ev.title || '').includes(genericKw));
+            if (kwMatched.length > 0) {
+                const first = kwMatched[0];
+                const dp = first.date.split('-');
+                const dObj = new Date(first.date + 'T00:00:00');
+                const wNames = ['日', '一', '二', '三', '四', '五', '六'];
+                const tp = (first.time || '08:00').split(':');
+                const h = parseInt(tp[0], 10), m = parseInt(tp[1] || '0', 10);
+                const period = h < 12 ? '上午' : (h === 12 ? '中午' : '下午');
+                const spokenTime = `${period}${h % 12 || 12}點${m === 0 ? '' : m + '分'}`;
+                const reply = `幫您查到了！「${genericKw}」相關行程是在國曆${parseInt(dp[1], 10)}月${parseInt(dp[2], 10)}日星期${wNames[dObj.getDay()]}${spokenTime}，內容是：${first.title}。`;
+
+                statusText.innerText = `📅 已查到 ${kwMatched.length} 筆「${genericKw}」日程`;
+                const listLines = kwMatched.slice(0, 5).map(ev => {
+                    const edp = ev.date.split('-');
+                    const edObj = new Date(ev.date + 'T00:00:00');
+                    return `• ${parseInt(edp[1], 10)}/${parseInt(edp[2], 10)}（週${wNames[edObj.getDay()]}）${ev.time || ''} ${escapeHtml(ev.title)}`;
+                }).join('<br>');
+                resultText.innerHTML = `📅 <strong>「${escapeHtml(genericKw)}」相關日程（共 ${kwMatched.length} 筆）：</strong><br>${listLines}`;
+                speak(reply, startPoliteThanksWindow);
+                return true;
+            }
+        }
+    }
     const isAskDayAgenda = /(?:今天|今日|明天|明日|後天|\d{1,2}月\d{1,2}[號日]?).*(?:有什麼|有啥|什麼|哪些)?(?:行程|事|安排|活動|要做的)|(?:查一下|查詢|看看).*(?:今天|今日|明天|明日|後天|\d{1,2}月\d{1,2}[號日]?)/.test(text)
         && !/農民曆|農曆|吉日|花|消費|多少錢|提醒|排入|寫入/.test(text);
 
