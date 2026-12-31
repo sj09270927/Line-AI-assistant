@@ -2791,7 +2791,100 @@ body {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwLSVJJp4yfYGo_HCpuz2yTxfkieiu1fEL6kFhW_H_joUnz8RPtVmsUiqcUSo3weK4IOA/exec";  
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwbR8da1XY5rsbMjzt51irxrN7m_VfOEKvJvb4CGWcA9yediYvtVXrh-oZmRqmJgctPSQ/exec";  
+    // ==================== 🔐 全域安全通行證攔截器 ====================
+    const APP_TOKEN_STORAGE_KEY = 'ai_assistant_auth_token_v1';
+    let currentAppAuthToken = localStorage.getItem(APP_TOKEN_STORAGE_KEY) || '';
+
+    // 攔截所有發往 GAS 的 fetch 請求，自動附上 token（無需逐一修改舊程式碼）
+    const _nativeFetch = window.fetch.bind(window);
+    window.fetch = async function(input, init) {
+        let urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        if (urlStr.indexOf(GAS_WEB_APP_URL) === 0) {
+            const sep = urlStr.indexOf('?') === -1 ? '?' : '&';
+            if (urlStr.indexOf('token=') === -1) {
+                urlStr += sep + 'token=' + encodeURIComponent(currentAppAuthToken);
+            }
+            if (typeof input === 'string') {
+                input = urlStr;
+            }
+            if (init && init.body && typeof init.body === 'string') {
+                try {
+                    const bodyObj = JSON.parse(init.body);
+                    if (bodyObj && typeof bodyObj === 'object' && !bodyObj.token) {
+                        bodyObj.token = currentAppAuthToken;
+                        init = { ...init, body: JSON.stringify(bodyObj) };
+                    }
+                } catch (e) {}
+            }
+        }
+        const response = await _nativeFetch(input, init);
+        if (urlStr.indexOf(GAS_WEB_APP_URL) === 0 && init?.mode !== 'no-cors') {
+            try {
+                const cloned = response.clone();
+                const json = await cloned.json();
+                if (json && json.status === 'unauthorized') {
+                    lockAppScreen('⚠️ 通行密碼已變更或失效，請重新驗證');
+                }
+            } catch (e) {}
+        }
+        return response;
+    };
+
+    function lockAppScreen(msg) {
+        localStorage.removeItem(APP_TOKEN_STORAGE_KEY);
+        currentAppAuthToken = '';
+        const overlay = document.getElementById('appLockOverlay');
+        const errEl = document.getElementById('appUnlockErrorMsg');
+        if (overlay) overlay.style.display = 'flex';
+        if (errEl && msg) {
+            errEl.innerText = msg;
+            errEl.style.display = 'block';
+        }
+    }
+
+    async function submitAppUnlock() {
+        const inp = document.getElementById('appUnlockPasswordInput');
+        const btn = document.getElementById('appUnlockSubmitBtn');
+        const errEl = document.getElementById('appUnlockErrorMsg');
+        const pwd = (inp ? inp.value : '').trim();
+        if (!pwd) {
+            errEl.innerText = '請輸入通行密碼喔！';
+            errEl.style.display = 'block';
+            return;
+        }
+        btn.innerText = '⏳ 正在向雲端驗證...';
+        btn.disabled = true;
+        errEl.style.display = 'none';
+
+        try {
+            const res = await _nativeFetch(`${GAS_WEB_APP_URL}?action=verifyAuth&token=${encodeURIComponent(pwd)}`);
+            const json = await res.json();
+            if (json && json.status === 'success') {
+                currentAppAuthToken = pwd;
+                localStorage.setItem(APP_TOKEN_STORAGE_KEY, pwd);
+                document.getElementById('appLockOverlay').style.display = 'none';
+                if (inp) inp.value = '';
+                forceSyncAll();
+            } else {
+                errEl.innerText = '❌ 密碼錯誤，請重新輸入！';
+                errEl.style.display = 'block';
+            }
+        } catch (e) {
+            errEl.innerText = '⚠️ 網路連線異常，請稍後再試';
+            errEl.style.display = 'block';
+        } finally {
+            btn.innerText = '🔓 驗證並進入';
+            btn.disabled = false;
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const overlay = document.getElementById('appLockOverlay');
+        if (overlay) {
+            overlay.style.display = currentAppAuthToken ? 'none' : 'flex';
+        }
+    });
     const kubiAvatarEl = document.getElementById('kubiRobotAvatar'); 
     const statusText = document.getElementById('status');
     const resultText = document.getElementById('result');
@@ -4967,22 +5060,33 @@ async function handleSmartScheduleQuery(text) {
     const allEvents = (currentTodosList || []).concat(upcomingTodosList || [])
         .sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || '')));
 
-     const specCheckMatch = text.match(/(心臟外科|心臟內科|心內|心外|腎臟病科|腎臟科|腎科|胸腔內科|胸腔科|胸腔|神經內科|神經外科|新陳代謝科|內分泌科|腸胃肝膽科|腸胃科|骨科|眼科|耳鼻喉科|泌尿科|皮膚科|復健科|家醫科|中醫科|中醫|傅宗楷|王植賢|陳彥霖|賀立婷|林欣誼|抽血|驗尿|指尖血|照[xXｘＸ]光|[xXｘＸ]光|超音波|心電圖|電腦斷層|核磁共振|內視鏡|胃鏡|大腸鏡|節律器|針灸|復健)/);
-    const isAskNextMedical = /下次|何時|哪一天|哪天|幾月幾號|幾月幾日|什麼時候/.test(text) && (specCheckMatch || /門診|回診|看診|掛號|檢查/.test(text));
+         const specCheckMatch = text.match(/(心臟外科|心臟內科|心臟科|心內|心外|腎臟病科|腎臟科|腎科|胸腔內科|胸腔科|胸腔|神經內科|神經外科|新陳代謝科|內分泌科|腸胃肝膽科|腸胃科|骨科|眼科|耳鼻喉科|泌尿科|皮膚科|復健科|家醫科|中醫科|中醫|傅宗楷|王植賢|陳彥霖|賀立婷|林欣誼|抽血|驗尿|指尖血|照[xXｘＸ]光|[xXｘＸ]光|超音波|心電圖|電腦斷層|核磁共振|內視鏡|胃鏡|大腸鏡|節律器|針灸|復健|INR|監測)/i);
+    const hospQuickMatch = text.match(/(台大|三重|榮總|長庚|馬偕|亞東|慈濟|新光|國泰|萬芳|雙和|北醫|聯合|耕莘|恩主公|輔大|振興|三總|予生|醫院|診所)/);
+    const hasTimeAskWord = /下次|最近|近期|何時|哪一天|哪天|幾月幾號|幾月幾日|什麼時候/.test(text);
+    const isPrescriptionAsk = /(?:處方藥|處方箋|慢箋|領藥)/.test(text);
+    const isAskNextMedical = hasTimeAskWord && !isPrescriptionAsk && (specCheckMatch || hospQuickMatch || /門診|回診|看診|掛號|檢查/.test(text));
 
     if (isAskNextMedical) {
         const kw = specCheckMatch ? specCheckMatch[1].replace(/^照/, '') : '';
-        const hospMatch = text.match(/(台大|三重|榮總|長庚|馬偕|亞東|慈濟|新光|國泰|萬芳|雙和|北醫|聯合|耕莘|恩主公|輔大|振興|三總)/);
-        const hospKw = hospMatch ? hospMatch[1] : '';
-        const kwAlias = { '心臟內科': ['心臟內科', '心內'], '心臟外科': ['心臟外科', '心外'], '胸腔科': ['胸腔科', '胸腔內科', '胸腔'], '胸腔內科': ['胸腔內科', '胸腔科', '胸腔'], '腎臟病科': ['腎臟病科', '腎臟科', '腎科'], '腎臟科': ['腎臟科', '腎臟病科', '腎科'] };
+        const hospKw = (hospQuickMatch && !/^(醫院|診所)$/.test(hospQuickMatch[1])) ? hospQuickMatch[1] : '';
+        const kwAlias = {
+            '心臟內科': ['心臟內科', '心臟科', '心內'],
+            '心臟科': ['心臟科', '心臟內科', '心內'],
+            '心臟外科': ['心臟外科', '心外'],
+            '胸腔科': ['胸腔科', '胸腔內科', '胸腔'],
+            '胸腔內科': ['胸腔內科', '胸腔科', '胸腔'],
+            '腎臟病科': ['腎臟病科', '腎臟科', '腎科'],
+            '腎臟科': ['腎臟科', '腎臟病科', '腎科']
+        };
         const kwList = kw ? (kwAlias[kw] || [kw]) : [];
 
         const matched = allEvents.filter(ev => {
             const t = (ev.title || '').toUpperCase();
-            if (/網路預約|線上預約|領藥|處方藥|處方箋|慢箋/.test(t)) return false;
+            if (/網路預約|線上預約/.test(t)) return false;
             if (hospKw && !t.includes(hospKw)) return false;
             if (kwList.length > 0) return kwList.some(k => t.includes(k.toUpperCase()));
-            return /門診|回診|看診|掛號|\d+診|檢查/.test(t);
+            if (hospKw) return true;
+            return /門診|回診|看診|掛號|\d+診|檢查|藥師|監測|處方藥|領藥/.test(t);
         });
         const label = `${hospKw ? hospKw + '醫院' : ''}${kw || '醫療'}`;
         if (matched.length === 0) {
@@ -5002,10 +5106,16 @@ async function handleSmartScheduleQuery(text) {
         const spokenTime = `${period}${h % 12 || 12}點${m === 0 ? '' : m + '分'}`;
         const reply = `幫您查到了！下次${label}行程是在國曆${parseInt(dp[1], 10)}月${parseInt(dp[2], 10)}日星期${wNames[dObj.getDay()]}${spokenTime}，內容是：${first.title}。`;
         statusText.innerText = `📅 已查到 ${matched.length} 筆相關日程`;
-        resultText.innerHTML = `📅 <strong>下次${escapeHtml(label)}日程：</strong><br>• ${parseInt(dp[1], 10)}/${parseInt(dp[2], 10)}（週${wNames[dObj.getDay()]}）${first.time || ''} ${escapeHtml(first.title)}`;
+        const listLines = matched.slice(0, 5).map(ev => {
+            const edp = ev.date.split('-');
+            const edObj = new Date(ev.date + 'T00:00:00');
+            return `• ${parseInt(edp[1], 10)}/${parseInt(edp[2], 10)}（週${wNames[edObj.getDay()]}）${ev.time || ''} ${escapeHtml(ev.title)}`;
+        }).join('<br>');
+        resultText.innerHTML = `📅 <strong>${escapeHtml(label)}近期日程（共 ${matched.length} 筆）：</strong><br>${listLines}`;
         speak(reply, startPoliteThanksWindow);
         return true;
     }
+
 
     const isAskDayAgenda = /(?:今天|今日|明天|明日|後天|\d{1,2}月\d{1,2}[號日]?).*(?:有什麼|有啥|什麼|哪些)?(?:行程|事|安排|活動|要做的)|(?:查一下|查詢|看看).*(?:今天|今日|明天|明日|後天|\d{1,2}月\d{1,2}[號日]?)/.test(text)
         && !/農民曆|農曆|吉日|花|消費|多少錢|提醒|排入|寫入/.test(text);
@@ -7429,95 +7539,177 @@ async function handleAppendShuttleToSchedule(text) {
     });
 }
 async function handlePrescriptionQuery(text) {
-    statusText.innerText = "💊 正在查詢處方藥領取日程...";
+    const isOnlineBookingQuery = /網路預約|線上預約|上網預約/.test(text);
+    statusText.innerText = isOnlineBookingQuery ? "💻 正在查詢網路預約領藥日程..." : "💊 正在查詢處方藥領取日程...";
+
     if ((!currentTodosList || currentTodosList.length === 0) && (!upcomingTodosList || upcomingTodosList.length === 0)) {
         await fetchAndRenderTodos();
     }
 
-    const allFuture = (currentTodosList || []).concat(upcomingTodosList || [])
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    const todayStr = getTodayDateString();
+    const nowYear = new Date().getFullYear();
 
-    const rxEvents = allFuture.filter(ev => {
+    // 合併過去、今日與未來日程，確保「領藥期間已開始但尚未截止」的處方箋也能抓到
+    const allPool = []
+        .concat(pastTodosList || [])
+        .concat(currentTodosList || [])
+        .concat(upcomingTodosList || []);
+
+    // 去除重複並依日期排序
+    const seenKeys = new Set();
+    const sortedAll = allPool.filter(ev => {
+        const k = `${ev.date}|${ev.time}|${ev.title}`;
+        if (seenKeys.has(k)) return false;
+        seenKeys.add(k);
+        return true;
+    }).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+    // 判斷一筆處方箋的有效截止日（若標題有 (1/11-1/17) 則以 1/17 為截止日，否則以 ev.date 為準）
+    const getEventEndIso = (ev) => {
         const t = ev.title || '';
-        if (!/處方藥|處方箋|慢箋|領藥/.test(t)) return false;
-        if (/網路預約|線上預約/.test(t)) return false;
+        const rangeMatch = t.match(/(\d{1,2})[\/月](\d{1,2})日?\s*[~～至到-]\s*(\d{1,2})[\/月](\d{1,2})日?/);
+        const endOnlyMatch = t.match(/(?:[~～至到]|截止|止)\s*(\d{1,2})[\/月](\d{1,2})日?/);
+        let endM = 0, endD = 0;
+        if (rangeMatch) {
+            endM = parseInt(rangeMatch[3], 10);
+            endD = parseInt(rangeMatch[4], 10);
+        } else if (endOnlyMatch) {
+            endM = parseInt(endOnlyMatch[1], 10);
+            endD = parseInt(endOnlyMatch[2], 10);
+        }
+        if (endM > 0 && endD > 0) {
+            const startY = parseInt((ev.date || String(nowYear)).split('-')[0], 10) || nowYear;
+            const startM = parseInt((ev.date || '01-01').split('-')[1], 10) || 1;
+            const endY = (startM === 12 && endM === 1) ? startY + 1 : startY;
+            return `${endY}-${String(endM).padStart(2, '0')}-${String(endD).padStart(2, '0')}`;
+        }
+        return ev.date || '';
+    };
+
+    const rxEvents = sortedAll.filter(ev => {
+        const t = ev.title || '';
+        const isRx = /處方藥|處方箋|慢箋|領藥/.test(t);
+        if (!isRx) return false;
+        const isBookingItem = /網路預約|線上預約/.test(t);
+        if (isOnlineBookingQuery && !isBookingItem) return false;
+        if (!isOnlineBookingQuery && isBookingItem) return false;
+        return getEventEndIso(ev) >= todayStr;
+    });
+
+    // 提取醫院與科別關鍵字（支援「台大腎臟科」、「心臟內科」等口語問法）
+    const hospMatch = text.match(/(台大|三重|榮總|長庚|馬偕|亞東|慈濟|新光|國泰|萬芳|雙和|北醫|聯合|耕莘|恩主公|輔大|振興|三總)/);
+    const deptMatch = text.match(/(心臟外科|心臟內科|心臟科|心內|心外|腎臟病科|腎臟科|腎科|胸腔內科|胸腔科|胸腔|神經內科|神經外科|新陳代謝科|內分泌科|腸胃肝膽科|腸胃科|骨科|眼科|耳鼻喉科|泌尿科|皮膚科|復健科|家醫科|中醫科|中醫)/);
+
+    const hospKw = hospMatch ? hospMatch[1] : '';
+    const deptKw = deptMatch ? deptMatch[1] : '';
+    const deptAlias = {
+        '心臟內科': ['心臟內科', '心臟科', '心內'],
+        '心臟科': ['心臟科', '心臟內科', '心內'],
+        '腎臟病科': ['腎臟病科', '腎臟科', '腎科'],
+        '腎臟科': ['腎臟科', '腎臟病科', '腎科'],
+        '胸腔內科': ['胸腔內科', '胸腔科', '胸腔'],
+        '胸腔科': ['胸腔科', '胸腔內科', '胸腔']
+    };
+    const deptList = deptKw ? (deptAlias[deptKw] || [deptKw]) : [];
+
+    let matchedList = rxEvents.filter(ev => {
+        const t = ev.title || '';
+        if (hospKw && !t.includes(hospKw)) return false;
+        if (deptList.length > 0 && !deptList.some(d => t.includes(d))) return false;
         return true;
     });
 
-    const rawFilterKw = text
-        .replace(/請幫我查詢|幫我查詢|請查詢|查詢|請問|日程中|行程中|下次|最近一次|最近|近期|須要|需要|要|領取|領|處方藥|處方箋|慢箋|是從哪一天起到哪一天為止|從哪一天到哪一天|哪一天|哪天|幾月幾號|幾月幾日|何時|什麼時候|是|的|[？?！!。，,\s]/g, '')
-        .replace(/醫院/g, '')
-        .trim();
-
-    let matchedList = rxEvents;
-    if (rawFilterKw) {
-        matchedList = rxEvents.filter(ev => (ev.title || '').replace(/醫院/g, '').includes(rawFilterKw));
-    }
+    const filterLabel = `${hospKw ? hospKw + '醫院' : ''}${deptKw}`;
+    const actionLabel = isOnlineBookingQuery ? '網路預約領藥' : '領取處方藥';
 
     if (matchedList.length === 0) {
-        const emptyMsg = rawFilterKw
-            ? "目前未來日程中，沒有找到「" + rawFilterKw + "」相關的處方藥領藥紀錄喔！"
-            : "目前未來日程中，沒有找到待領取的處方藥紀錄喔！";
-        statusText.innerText = "💊 查無處方藥日程";
-        resultText.innerText = "💊 " + emptyMsg;
+        const emptyMsg = filterLabel
+            ? `目前未來日程中，沒有找到「${filterLabel}」的${actionLabel}紀錄喔！`
+            : `目前未來日程中，沒有找到待${actionLabel}的紀錄喔！`;
+        statusText.innerText = `💊 查無${actionLabel}日程`;
+        resultText.innerText = `💊 ${emptyMsg}`;
         speak(emptyMsg);
         return;
     }
 
-    if (!rawFilterKw && /近期/.test(text)) {
+    const wNames = ['日', '一', '二', '三', '四', '五', '六'];
+
+    // 若使用者問「近期處方藥」（無指定醫院或科別，且非單問網路預約）→ 列出未來 45 天內所有可領取處方藥
+    if (!filterLabel && !isOnlineBookingQuery && /近期/.test(text)) {
         const limitDate = new Date();
-        limitDate.setDate(limitDate.getDate() + 40);
-        const limitIso = limitDate.getFullYear() + "-" + String(limitDate.getMonth() + 1).padStart(2, '0') + "-" + String(limitDate.getDate()).padStart(2, '0');
+        limitDate.setDate(limitDate.getDate() + 45);
+        const limitIso = `${limitDate.getFullYear()}-${String(limitDate.getMonth() + 1).padStart(2, '0')}-${String(limitDate.getDate()).padStart(2, '0')}`;
         const recentList = matchedList.filter(ev => ev.date <= limitIso);
-        const showList = recentList.length > 0 ? recentList : matchedList.slice(0, 3);
+        const showList = recentList.length > 0 ? recentList : matchedList.slice(0, 5);
 
         const lines = showList.map(ev => {
             const dp = ev.date.split('-');
-            const startStr = parseInt(dp[1], 10) + "月" + parseInt(dp[2], 10) + "日";
-            const rangeMatch = (ev.title || '').match(/(\d{1,2}[\/月]\d{1,2}日?)\s*[~～至到-]\s*(\d{1,2}[\/月]\d{1,2}日?)/);
-            const periodText = rangeMatch ? "（領藥期間：" + rangeMatch[1] + "～" + rangeMatch[2] + "）" : "（起始日：國曆" + startStr + "）";
-            return "• " + ev.title + " " + periodText;
+            const dObj = new Date(ev.date + 'T00:00:00');
+            const startStr = `${parseInt(dp[1], 10)}/${parseInt(dp[2], 10)}（週${wNames[dObj.getDay()]}）`;
+            return `• ${startStr} ${ev.title}`;
         });
 
-        const firstRange = (showList[0].title || '').match(/(\d{1,2})[\/月](\d{1,2})日?\s*[~～至到-]\s*(\d{1,2})[\/月](\d{1,2})日?/);
+        const first = showList[0];
+        const firstRange = (first.title || '').match(/(\d{1,2})[\/月](\d{1,2})日?\s*[~～至到-]\s*(\d{1,2})[\/月](\d{1,2})日?/);
+        const fdp = first.date.split('-');
+        const fdObj = new Date(first.date + 'T00:00:00');
         const firstSpoken = firstRange
-            ? "從國曆" + parseInt(firstRange[1], 10) + "月" + parseInt(firstRange[2], 10) + "日起到" + parseInt(firstRange[3], 10) + "月" + parseInt(firstRange[4], 10) + "日為止"
-            : "從國曆" + parseInt(showList[0].date.split('-')[1], 10) + "月" + parseInt(showList[0].date.split('-')[2], 10) + "日起";
+            ? `從國曆${parseInt(firstRange[1], 10)}月${parseInt(firstRange[2], 10)}日起到${parseInt(firstRange[3], 10)}月${parseInt(firstRange[4], 10)}日為止`
+            : `在國曆${parseInt(fdp[1], 10)}月${parseInt(fdp[2], 10)}日星期${wNames[fdObj.getDay()]}`;
 
-        const cleanFirstTitle = (showList[0].title || '').replace(/[\(（].*?[\)）]|\d{1,2}[\/月]\d{1,2}日?\s*[~～至到-]\s*\d{1,2}[\/月]\d{1,2}日?/g, '').trim();
-        const spokenSummary = "近期共有 " + showList.length + " 筆處方藥要領，最近一筆是 " + cleanFirstTitle + "，領取期間是" + firstSpoken + "。";
-        statusText.innerText = "💊 共找到 " + showList.length + " 筆近期處方藥";
-        resultText.innerHTML = "💊 <strong>近期處方藥領取清單：</strong><br>" + lines.map(l => escapeHtml(l)).join('<br>');
-        speak(spokenSummary);
+        const cleanFirstTitle = (first.title || '').replace(/[\(（].*?[\)）]|\d{1,2}[\/月]\d{1,2}日?\s*[~～至到-]\s*\d{1,2}[\/月]\d{1,2}日?/g, '').trim();
+        const spokenSummary = `近期共有 ${showList.length} 筆處方藥要領，最近一筆是${cleanFirstTitle}，領取期間是${firstSpoken}。`;
+
+        statusText.innerText = `💊 共找到 ${showList.length} 筆近期處方藥`;
+        resultText.innerHTML = `💊 <strong>近期處方藥領取清單（共 ${showList.length} 筆）：</strong><br>` + lines.map(l => escapeHtml(l)).join('<br>');
+        voiceHint.innerText = "請點擊麥克風開始";
+        speak(spokenSummary, startPoliteThanksWindow);
         return;
     }
 
+    // 單筆或指定科別／網路預約查詢
     const target = matchedList[0];
     const title = target.title || '';
     const dp = target.date.split('-');
+    const dObj = new Date(target.date + 'T00:00:00');
     const startMonth = parseInt(dp[1], 10);
     const startDay = parseInt(dp[2], 10);
-
-    const fullRangeMatch = title.match(/(\d{1,2})[\/月](\d{1,2})日?\s*[~～至到-]\s*(\d{1,2})[\/月](\d{1,2})日?/);
-    const endOnlyMatch = title.match(/(?:[~～至到]|截止|止)\s*(\d{1,2})[\/月](\d{1,2})日?/);
-
-    const deptClean = title
-        .replace(/老公|老婆|領取|領|處方藥|處方箋|慢箋|第[一二三四五六七八九十\d]+次|[\(（].*?[\)）]|\d{1,2}[\/月]\d{1,2}日?\s*[~～至到-]?\s*(\d{1,2}[\/月]\d{1,2}日?)?/g, '')
-        .trim() || rawFilterKw;
+    const startWeek = wNames[dObj.getDay()];
 
     let replyMsg = "";
-    if (fullRangeMatch) {
-        replyMsg = "下次須要領取" + deptClean + "處方藥是從國曆" + parseInt(fullRangeMatch[1], 10) + "月" + parseInt(fullRangeMatch[2], 10) + "日起，到" + parseInt(fullRangeMatch[3], 10) + "月" + parseInt(fullRangeMatch[4], 10) + "日為止。";
-    } else if (endOnlyMatch) {
-        replyMsg = "下次須要領取" + deptClean + "處方藥是從國曆" + startMonth + "月" + startDay + "日起，到" + parseInt(endOnlyMatch[1], 10) + "月" + parseInt(endOnlyMatch[2], 10) + "日為止。";
+    if (isOnlineBookingQuery) {
+        const tp = (target.time || '10:00').split(':');
+        const h = parseInt(tp[0], 10), m = parseInt(tp[1] || '0', 10);
+        const period = h < 12 ? '上午' : (h === 12 ? '中午' : '下午');
+        const spokenTime = `${period}${h % 12 || 12}點${m === 0 ? '' : m + '分'}`;
+        replyMsg = `下次${filterLabel}網路預約領藥是在國曆${startMonth}月${startDay}日星期${startWeek}${spokenTime}，事項是：${title}。`;
     } else {
-        replyMsg = "下次須要領取" + deptClean + "處方藥是從國曆" + startMonth + "月" + startDay + "日起（日程標題尚未標註截止日，請留意藥單期限喔）。";
+        const fullRangeMatch = title.match(/(\d{1,2})[\/月](\d{1,2})日?\s*[~～至到-]\s*(\d{1,2})[\/月](\d{1,2})日?/);
+        const endOnlyMatch = title.match(/(?:[~～至到]|截止|止)\s*(\d{1,2})[\/月](\d{1,2})日?/);
+        const deptClean = title
+            .replace(/老公|老婆|領取|領|處方藥|處方箋|慢箋|第[一二三四五六七八九十\d]+次|[\(（].*?[\)）]|\d{1,2}[\/月]\d{1,2}日?\s*[~～至到-]?\s*(\d{1,2}[\/月]\d{1,2}日?)?/g, '')
+            .trim() || filterLabel;
+
+        if (fullRangeMatch) {
+            replyMsg = `下次須要領取${deptClean}處方藥是從國曆${parseInt(fullRangeMatch[1], 10)}月${parseInt(fullRangeMatch[2], 10)}日起，到${parseInt(fullRangeMatch[3], 10)}月${parseInt(fullRangeMatch[4], 10)}日為止。`;
+        } else if (endOnlyMatch) {
+            replyMsg = `下次須要領取${deptClean}處方藥是從國曆${startMonth}月${startDay}日起，到${parseInt(endOnlyMatch[1], 10)}月${parseInt(endOnlyMatch[2], 10)}日為止。`;
+        } else {
+            replyMsg = `下次須要領取${deptClean}處方藥是在國曆${startMonth}月${startDay}日星期${startWeek}。`;
+        }
     }
 
-    statusText.innerText = "💊 處方藥領取時間查詢完成";
-    resultText.innerText = "💊 " + replyMsg;
+    const extraLines = matchedList.length > 1
+        ? '<br><br>📋 <strong>所有相關預約（共 ' + matchedList.length + ' 筆）：</strong><br>' + matchedList.slice(0, 5).map(ev => {
+            const edp = ev.date.split('-');
+            return `• ${parseInt(edp[1], 10)}/${parseInt(edp[2], 10)} ${escapeHtml(ev.title)}`;
+        }).join('<br>')
+        : '';
+
+    statusText.innerText = `💊 ${actionLabel}查詢完成`;
+    resultText.innerHTML = `💊 ${escapeHtml(replyMsg)}${extraLines}`;
     voiceHint.innerText = "請點擊麥克風開始";
-    speak(replyMsg);
+    speak(replyMsg, startPoliteThanksWindow);
 }
 
 async function handlePendingShuttleQuery() {
@@ -10504,6 +10696,16 @@ window.addEventListener('DOMContentLoaded', () => {
     applyChantCustomStyle();
 });
 </script>
-
+<!-- 🔒 全螢幕安全密碼鎖定遮罩 -->
+<div id="appLockOverlay" style="position: fixed; inset: 0; z-index: 99999; background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #bae6fd 100%); display: flex; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: rgba(255, 255, 255, 0.95); border-radius: 26px; padding: 28px 22px; width: 100%; max-width: 360px; box-shadow: 0 16px 36px rgba(30, 58, 138, 0.18); border: 1.5px solid #93c5fd; text-align: center; display: flex; flex-direction: column; gap: 14px;">
+        <div style="font-size: 2.6rem;">🔐</div>
+        <div style="font-size: 1.25rem; font-weight: 900; color: #1e3a8a;">酷比智慧管家・安全鎖</div>
+        <div style="font-size: 0.85rem; color: #475569; line-height: 1.45;">為保護您的私人行程與記帳隱私，<br>首次使用此裝置請輸入通行密碼：</div>
+        <input type="password" id="appUnlockPasswordInput" placeholder="請輸入通行密碼" onkeydown="if(event.key==='Enter') submitAppUnlock()" style="width: 100%; border: 1.5px solid #93c5fd; border-radius: 14px; padding: 12px 14px; font-size: 1.05rem; text-align: center; color: #1e3a8a; outline: none;">
+        <div id="appUnlockErrorMsg" style="display: none; color: #dc2626; font-size: 0.84rem; font-weight: 800;"></div>
+        <button type="button" id="appUnlockSubmitBtn" onclick="submitAppUnlock()" style="width: 100%; padding: 12px; border: none; border-radius: 14px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #ffffff; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);">🔓 驗證並進入</button>
+    </div>
+</div>
 </body>
 </html>
