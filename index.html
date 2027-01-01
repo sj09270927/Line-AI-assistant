@@ -2606,16 +2606,16 @@ body {
                 <button type="button" class="music-wave-btn" id="chantMusicToggleBtn" onclick="toggleChantMusicThreeStage(event)" title="播 / 暫停 / 停止 唱誦影音" style="flex-shrink: 0;"></button>
             </div>
 
-            <!-- 上方大留白區：完整展現佛菩薩聖像面容 -->
-            <div style="flex: 1; min-height: 155px; pointer-events: none;"></div>
+                        <!-- 上方大留白區：完整展現佛菩薩聖像面容，讓控制排剛好落在酷比天線上方 -->
+            <div style="flex: 1; min-height: 230px; pointer-events: none;"></div>
 
             <!-- 下方控制區：第一排(計時 / 計數 / 雲端儲存同排) ＋ 第二排(酷比小師父 ＋１) -->
-            <div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px; align-items: center;">
+            <div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px; align-items: center;">
                 <input type="hidden" id="chantNameInput" value="">
                 <input type="hidden" id="chantYtUrlInput" value="">
                 <textarea id="chantDedicationInput" style="display: none;">願以此功德，莊嚴佛淨土，上報四重恩，下濟三塗苦。若有見聞者，悉發菩提心，盡此一報身，同生極樂國。</textarea>
 
-                <!-- 第一排：左側(計時器) ＋ 中間(計數器) ＋ 右側(磁碟片+雲朵儲存鈕) -->
+                <!-- 第一排：左側(計時器) ＋ 中間(計數器) ＋ 右側(磁碟片+雲朵儲存鈕，四框同步連動色塊透明度) -->
                 <div style="width: 100%; display: grid; grid-template-columns: 1.15fr 1.05fr 0.75fr; gap: 6px; align-items: stretch;">
                     <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.82); padding: 6px 4px;">
                         <div id="chantTimerLabel" style="font-size: 0.76rem; color: #92400e; font-weight: 800;">⏱️ 計時器</div>
@@ -2634,11 +2634,12 @@ body {
                         </div>
                     </div>
 
-                    <button type="button" id="saveChantBtn" class="jelly-icon-btn jelly-save-gold" onclick="saveChantRecord()" title="儲存本次持誦並同步雲端" style="width: 100%; height: auto; border-radius: 16px; flex-direction: column; gap: 3px; padding: 6px 4px; font-size: 0.76rem; font-weight: 900; line-height: 1.2;">
+                    <button type="button" id="saveChantBtn" class="chant-glass-panel" onclick="saveChantRecord()" title="儲存本次持誦並同步雲端" style="width: 100%; height: auto; border: 1px solid #fde68a; border-radius: 16px; background: rgba(255, 255, 255, 0.82); color: #78350f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; font-size: 0.78rem; font-weight: 900; line-height: 1.2; cursor: pointer; box-shadow: 0 2px 8px rgba(180, 83, 9, 0.14);">
                         <span style="font-size: 1.25rem; display: inline-flex; align-items: center; gap: 2px;"><i class="fa-solid fa-floppy-disk"></i><i class="fa-solid fa-cloud-arrow-up" style="font-size: 0.95rem;"></i></span>
                         <span>儲存同步</span>
                     </button>
                 </div>
+
 
                 <!-- 第二排正中央：酷比小師父（同首頁比例、琥珀金僧袍、肚子「＋１」計數） -->
                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 2px;">
@@ -3439,7 +3440,7 @@ body {
         }
     }
 
-    let gratitudePollTimer = null;
+        let gratitudePollTimer = null;
     function startGratitudeCosmicPolling(targetContent) {
         clearInterval(gratitudePollTimer);
         setKubiVisualState('listening');
@@ -3447,24 +3448,38 @@ body {
         if (hintEl) hintEl.innerText = "📡 酷比正在接收宇宙暖心迴響...";
 
         let attempts = 0;
-        gratitudePollTimer = setInterval(async () => {
-            attempts++;
-            await fetchSoulData();
-            const list = currentSoulData.todayGratitudes || [];
-            const matched = list.find(it => (it.content || '').trim() === targetContent.trim());
-            const aiReplyText = matched ? (matched.aiReply || '').trim() : '';
+        let isChecking = false;
+        let hasDelivered = false;
 
-            if (aiReplyText && !aiReplyText.includes('正在生成')) {
-                clearInterval(gratitudePollTimer);
-                if (hintEl) hintEl.innerText = "🔊 酷比為您傳遞宇宙暖心迴響...";
-                speak(aiReplyText, () => {
+        gratitudePollTimer = setInterval(async () => {
+            if (isChecking || hasDelivered) return;
+            isChecking = true;
+            attempts++;
+            try {
+                await fetchSoulData();
+                if (hasDelivered) return;
+                const list = currentSoulData.todayGratitudes || [];
+                const matched = list.find(it => (it.content || '').trim() === targetContent.trim());
+                const aiReplyText = matched ? (matched.aiReply || '').trim() : '';
+
+                if (aiReplyText && !aiReplyText.includes('正在生成')) {
+                    hasDelivered = true;
+                    clearInterval(gratitudePollTimer);
+                    gratitudePollTimer = null;
+                    if (hintEl) hintEl.innerText = "🔊 酷比為您傳遞宇宙暖心迴響...";
+                    speak(aiReplyText, () => {
+                        setKubiVisualState('idle');
+                        if (hintEl) hintEl.innerText = "— 點擊酷比「＋」寫下感恩 —";
+                    });
+                } else if (attempts >= 8) {
+                    hasDelivered = true;
+                    clearInterval(gratitudePollTimer);
+                    gratitudePollTimer = null;
                     setKubiVisualState('idle');
                     if (hintEl) hintEl.innerText = "— 點擊酷比「＋」寫下感恩 —";
-                });
-            } else if (attempts >= 8) {
-                clearInterval(gratitudePollTimer);
-                setKubiVisualState('idle');
-                if (hintEl) hintEl.innerText = "— 點擊酷比「＋」寫下感恩 —";
+                }
+            } finally {
+                isChecking = false;
             }
         }, 2000);
     }
@@ -10622,23 +10637,10 @@ window.addEventListener('DOMContentLoaded', () => {
                     <label style="display:flex; align-items:center; gap:4px;">文字色<input type="color" id="chStatColor" value="#78350f" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
                 </div>
             </div>
-            <!-- 4. 播放器圖標 -->
+      <!-- 4. 儲存按鈕文字（框底色與透明度已與上方四框同步連動） -->
             <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
-                <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">4. 播放器圖標大小與顏色</div>
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                    <span>大小:<select id="chMediaSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
-                        <option value="0.92rem">小</option>
-                        <option value="1.05rem">標準</option>
-                        <option value="1.2rem">大</option>
-                        <option value="1.35rem">特大</option>
-                    </select></span>
-                    <label style="display:flex; align-items:center; gap:4px;">圖標色<input type="color" id="chMediaColor" value="#0284c7" onchange="saveAndApplyChantCustomStyle()" style="width:26px; height:22px; border:none; background:none;"></label>
-                </div>
-            </div>
+                <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">4. 儲存按鈕文字與圖標</div>
 
-            <!-- 5. 儲存按鈕文字 -->
-            <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px;">
-                <div style="font-weight: 800; color: #b45309; margin-bottom: 5px;">5. 儲存按鈕文字</div>
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                     <span>字級:<select id="chBtnSize" onchange="saveAndApplyChantCustomStyle()" style="border:1px solid #fcd34d; border-radius:6px; padding:2px; font-size:0.75rem;">
                         <option value="0.78rem">小</option>
@@ -10850,8 +10852,6 @@ function loadChantStyleToForm() {
     setVal('chSubLabelColor', s.subLabelColor);
     setVal('chStatSize', s.statSize);
     setVal('chStatColor', s.statColor);
-    setVal('chMediaSize', s.mediaSize);
-    setVal('chMediaColor', s.mediaColor);
     setVal('chBtnSize', s.btnSize);
     setVal('chBtnColor', s.btnColor);
 }
@@ -10870,11 +10870,10 @@ function saveAndApplyChantCustomStyle() {
         subLabelColor: document.getElementById('chSubLabelColor').value,
         statSize: document.getElementById('chStatSize').value,
         statColor: document.getElementById('chStatColor').value,
-        mediaSize: document.getElementById('chMediaSize').value,
-        mediaColor: document.getElementById('chMediaColor').value,
         btnSize: document.getElementById('chBtnSize').value,
         btnColor: document.getElementById('chBtnColor').value
     };
+
     localStorage.setItem('ai_chant_style_v1', JSON.stringify(newStyle));
     if (typeof homeCustomConfig !== 'undefined') {
         homeCustomConfig.chantStyle = newStyle;
