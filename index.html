@@ -989,11 +989,21 @@
         .eq-bars span:nth-child(2) { height: 15px; background: #ffffff; animation-delay: 0.2s; }
         .eq-bars span:nth-child(3) { height: 10px; background: #67e8f9; animation-delay: 0.35s; }
         .eq-bars span:nth-child(4) { height: 14px; background: #fbcfe8; animation-delay: 0.15s; }
-        @keyframes eqBounce {
+              @keyframes eqBounce {
             0% { transform: scaleY(0.35); }
             100% { transform: scaleY(1); }
         }
-
+        /* ✨ 音樂暫停時的靜態音浪樣式 */
+        .music-wave-btn.paused {
+            background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+            border-color: #ffffff;
+            color: #78350f;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+        }
+        .eq-bars.paused span {
+            animation: none !important;
+            transform: scaleY(0.65);
+        }
                /* ✨ 首頁頂部陽曆/農曆雙曆大卡片（上下拉長、字體放大） */
         .greeting-box {
             max-width: 44% !important;
@@ -2336,9 +2346,9 @@ body {
             </div>
         </div>
     </div>
-          <!-- ✨ 分頁 3：每日感恩紀錄（左上角漢堡選單 ＋ 卡片透明度與字級顏色自訂） -->
+              <!-- ✨ 分頁 3：每日感恩紀錄（暖陽金黃衣酷比舞台 ＋ 卡片間距緊湊版） -->
     <div id="page-gratitude" class="page-section" style="display: none;">
-        <div class="card" id="gratitudeMainCard" style="background-color: rgba(255, 253, 245, 0.94); background-size: cover; background-position: center; position: relative; overflow: hidden; min-height: calc(100vh - 70px);">
+        <div class="card" id="gratitudeMainCard" style="background-color: rgba(255, 253, 245, 0.94); background-size: cover; background-position: center; position: relative; overflow: hidden; min-height: calc(100vh - 70px); display: flex; flex-direction: column; justify-content: space-between;">
             <div id="gratitudeBgOverlay" style="position: absolute; inset: 0; background: rgba(255, 253, 245, 0.88); pointer-events: none; transition: background 0.3s;"></div>
             <div style="position: relative; z-index: 2;">
                 <div class="card-header">
@@ -2351,24 +2361,26 @@ body {
                             <span>今日感恩日記</span>
                         </div>
                     </div>
-                    <div style="display: flex; gap: 6px; align-items: center;">
-                        <button type="button" onclick="openAddGratitudeModal()" title="新增感恩" style="background: #f59e0b; color: #ffffff; border: none; width: 34px; height: 34px; border-radius: 11px; font-size: 1.35rem; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(245,158,11,0.28);">
-                            ＋
-                        </button>
-                        <button class="refresh-btn" onclick="fetchSoulData()" title="同步感恩紀錄">
-                            <i class="fa-solid fa-rotate-right"></i>
-                        </button>
-                    </div>
+                    <button class="refresh-btn" onclick="fetchSoulData()" title="同步感恩紀錄">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
                 </div>
-                <p style="font-size: 0.84rem; color: #92400e; margin-bottom: 12px; line-height: 1.45; background: rgba(255,255,255,0.75); padding: 6px 10px; border-radius: 10px;">
-                    💡 點擊任一則感恩卡片，即可<strong>修改錯字或刪除</strong>；按右上角「<strong>＋</strong>」可新增喔！
+                <p style="font-size: 0.82rem; color: #92400e; margin-bottom: 8px; line-height: 1.4; background: rgba(255,255,255,0.75); padding: 5px 10px; border-radius: 10px;">
+                    💡 點擊卡片可<strong>修改或重聽迴響</strong>；點擊下方酷比肚子「<strong>＋</strong>」可新增喔！
                 </p>
-                <div id="gratitude-list-container" style="display: flex; flex-direction: column; gap: 12px;">
-                    <p style="color: #94a3b8; font-size: 0.9rem; text-align: center; padding: 16px 0;">正在讀取今日感恩微光...</p>
+                <div id="gratitude-list-container" style="display: flex; flex-direction: column; gap: 7px;">
+                    <p style="color: #94a3b8; font-size: 0.9rem; text-align: center; padding: 14px 0;">正在讀取今日感恩微光...</p>
                 </div>
+            </div>
+
+            <!-- 底部舞台正中央：與首頁同比例暖陽金黃衣酷比（肚子「＋」新增） -->
+            <div style="position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 8px; padding-bottom: 2px;">
+                <div class="robot-wrapper" id="gratitudeStageKubi" role="button" tabindex="0" onclick="handleGratitudeKubiClick()" title="點擊酷比新增今日感恩，或停止朗讀"></div>
+                <div id="gratitudeKubiHint" style="font-size: 0.82rem; font-weight: 800; color: #b45309; background: rgba(255,255,255,0.78); padding: 2px 12px; border-radius: 12px; margin-top: 2px;">— 點擊酷比「＋」寫下感恩 —</div>
             </div>
         </div>
     </div>
+
     <!-- ✨ 分頁 4：願想顯化與 369 語音練習（極簡漢堡選單 ＋ 動態彩色音浪鈕） -->
     <div id="page-wish" class="page-section" style="display: none;">
         <div class="vision-board-full" id="visionBoardContainer">
@@ -2575,79 +2587,69 @@ body {
             </div>
         </div>
     </div>
-        <!-- ✨ 分頁 7：唸佛計數與經咒學習（左上角漢堡選單 ＋ 佛像最大化露出） -->
+           <!-- ✨ 分頁 7：唸佛計數與經咒學習（頂部三欄對齊 ＋ 酷比小師父舞台） -->
     <div id="page-chant" class="page-section" style="display: none; padding-bottom: 0;">
-        <div class="card chant-card" id="chantMainCard" style="background-size: cover; background-position: center top; position: relative; overflow: hidden; min-height: calc(100vh - 70px); padding: 12px 12px 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;">
+        <div class="card chant-card" id="chantMainCard" style="background-size: cover; background-position: center top; position: relative; overflow: hidden; min-height: calc(100vh - 70px); padding: 12px 12px 6px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;">
             <div id="chantBgOverlay" style="position: absolute; inset: 0; background: rgba(255, 251, 235, 0.86); pointer-events: none; transition: background 0.3s;"></div>
 
-            <!-- 左上角三條線漢堡選單按鈕 -->
-            <div style="position: relative; z-index: 3; display: flex; justify-content: flex-start; align-items: center;">
-                <button type="button" onclick="openChantDrawer()" title="開啟唸佛設定與紀錄選單" style="background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(4px); border: 1.5px solid #f59e0b; color: #92400e; width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; cursor: pointer; box-shadow: 0 2px 8px rgba(180, 83, 9, 0.16);">
+            <!-- 頂部三欄列：左(三條線選單) - 中(持誦：經咒名稱) - 右(三段式彩色音符播放器) -->
+            <div style="position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <button type="button" onclick="openChantDrawer()" title="開啟唸佛設定與紀錄選單" style="background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(4px); border: 1.5px solid #f59e0b; color: #92400e; width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 8px rgba(180, 83, 9, 0.16);">
                     <i class="fa-solid fa-bars"></i>
                 </button>
+
+                <div class="chant-glass-panel" style="flex: 1; min-width: 0; background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(5px); border: 1.5px solid rgba(245, 158, 11, 0.65); border-radius: 14px; padding: 6px 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    <span style="font-size: 0.92rem; font-weight: 800; color: #92400e;">📿 持誦：</span>
+                    <span id="chantCurrentTitleBadge" style="font-size: 1.02rem; font-weight: 900; color: #78350f;">載入經咒中...</span>
+                </div>
+
+                <button type="button" class="music-wave-btn" id="chantMusicToggleBtn" onclick="toggleChantMusicThreeStage(event)" title="播 / 暫停 / 停止 唱誦影音" style="flex-shrink: 0;"></button>
             </div>
 
             <!-- 上方大留白區：完整展現佛菩薩聖像面容 -->
-            <div style="flex: 1; min-height: 210px; pointer-events: none;"></div>       
+            <div style="flex: 1; min-height: 155px; pointer-events: none;"></div>
 
-                        <!-- 下方三排控制區 -->
-            <div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px;">
+            <!-- 下方控制區：第一排(計時 / 計數 / 雲端儲存同排) ＋ 第二排(酷比小師父 ＋１) -->
+            <div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px; align-items: center;">
                 <input type="hidden" id="chantNameInput" value="">
                 <input type="hidden" id="chantYtUrlInput" value="">
                 <textarea id="chantDedicationInput" style="display: none;">願以此功德，莊嚴佛淨土，上報四重恩，下濟三塗苦。若有見聞者，悉發菩提心，盡此一報身，同生極樂國。</textarea>
 
-                <!-- 第一排居中：目前持誦經咒名稱 -->
-                <div class="chant-glass-panel" style="background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(5px); border: 1.5px solid rgba(245, 158, 11, 0.65); border-radius: 14px; padding: 6px 12px; text-align: center;">
-                    <span style="font-size: 0.84rem; font-weight: 800; color: #92400e;">📿 持誦經咒：</span>
-                    <span id="chantCurrentTitleBadge" style="font-size: 1.02rem; font-weight: 900; color: #78350f;">載入經咒中...</span>
-                </div>
-               <!-- 第二排：左側(計時器 00:00:00) ＋ 右側(計數器) -->
-                <div style="display: flex; gap: 8px;">
-                    <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.82); padding: 6px;">
-                        <div id="chantTimerLabel" style="font-size: 0.78rem; color: #92400e; font-weight: 800;">⏱️ 計時器</div>
-                        <div id="chantTimerDisplay" style="font-size: 1.3rem; font-weight: 900; color: #78350f; margin: 1px 0;">00:00:00</div>
-                        <div style="display: flex; gap: 8px; justify-content: center; margin-top: 3px;">
-                            <button type="button" id="chantTimerToggleBtn" onclick="toggleChantTimer()" title="開始/暫停計時" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none; color: #ffffff; width: 32px; height: 24px; border-radius: 8px; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(217, 119, 6, 0.28);"><i class="fa-solid fa-play"></i></button>
-                            <button type="button" onclick="resetChantTimerOnly()" title="計時歸零" style="background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%); border: none; color: #ffffff; width: 32px; height: 24px; border-radius: 8px; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(100, 116, 139, 0.25);"><i class="fa-solid fa-rotate-left"></i></button>
+                <!-- 第一排：左側(計時器) ＋ 中間(計數器) ＋ 右側(磁碟片+雲朵儲存鈕) -->
+                <div style="width: 100%; display: grid; grid-template-columns: 1.15fr 1.05fr 0.75fr; gap: 6px; align-items: stretch;">
+                    <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.82); padding: 6px 4px;">
+                        <div id="chantTimerLabel" style="font-size: 0.76rem; color: #92400e; font-weight: 800;">⏱️ 計時器</div>
+                        <div id="chantTimerDisplay" style="font-size: 1.15rem; font-weight: 900; color: #78350f; margin: 2px 0;">00:00:00</div>
+                        <div style="display: flex; gap: 6px; justify-content: center; margin-top: 2px;">
+                            <button type="button" id="chantTimerToggleBtn" onclick="toggleChantTimer()" title="開始/暫停計時" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none; color: #ffffff; width: 30px; height: 23px; border-radius: 8px; font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><i class="fa-solid fa-play"></i></button>
+                            <button type="button" onclick="resetChantTimerOnly()" title="計時歸零" style="background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%); border: none; color: #ffffff; width: 30px; height: 23px; border-radius: 8px; font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><i class="fa-solid fa-rotate-left"></i></button>
                         </div>
-                    </div>
-                    <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.82); padding: 6px;">
-                        <div id="chantCountLabel" style="font-size: 0.78rem; color: #92400e; font-weight: 800;">🔢 計數器</div>
-                        <div style="font-size: 1.3rem; font-weight: 900; color: #b45309; margin: 1px 0;"><span id="chantCountDisplay">0</span> 遍</div>
-                        <div style="display: flex; justify-content: center; margin-top: 3px;">
-                            <button type="button" onclick="resetChantCountOnly()" title="遍數歸零" style="background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%); border: none; color: #ffffff; width: 36px; height: 24px; border-radius: 8px; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(100, 116, 139, 0.25);"><i class="fa-solid fa-rotate-left"></i></button>
-                        </div>
-                    </div>
-                </div>
-                <!-- 第三排：左側(純圖標放大播放器) ＋ 中間(佛珠) ＋ 右側(儲存本次持誦) -->
-                <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;">
-                    <!-- 左側：直排三鍵純圖標播放器 -->
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                        <button type="button" id="btnChantPlay" onclick="startChantYtListen()" class="chant-media-btn" title="播放" style="color: #0284c7; font-size: 1.05rem !important; padding: 3px 0 !important;"><i class="fa-solid fa-play"></i></button>
-                        <button type="button" id="btnChantPause" onclick="pauseChantAudio()" class="chant-media-btn" title="暫停" style="color: #d97706; font-size: 1.05rem !important; padding: 3px 0 !important;"><i class="fa-solid fa-pause"></i></button>
-                        <button type="button" id="btnChantStop" onclick="stopChantAudio()" class="chant-media-btn" title="停止" style="color: #475569; font-size: 1.05rem !important; padding: 3px 0 !important;"><i class="fa-solid fa-stop"></i></button>
-                    </div>
-                    <!-- 中間：佛珠計數按鈕 -->
-                    <div class="chant-beads-wrap" style="width: 96px; height: 96px;">
-                        <div class="chant-ripple" style="width: 72px; height: 72px;"></div>
-                        <div class="chant-ripple delay-1" style="width: 72px; height: 72px;"></div>
-                        <div class="chant-ripple delay-2" style="width: 72px; height: 72px;"></div>
-                        <button type="button" id="chantBeadsBtn" class="chant-beads-btn" style="width: 72px !important; height: 72px !important;" onclick="incrementChantCount()">
-                            <span>🙏 +1</span>
-                            <span>自動計時</span>
-                        </button>
                     </div>
 
-                    <!-- 右側：與左側播放器等高對稱的暖金毛玻璃儲存鈕 -->
-                    <button type="button" id="saveChantBtn" class="chant-media-btn" style="width: 100%; height: 96px; background: rgba(255, 251, 235, 0.42) !important; backdrop-filter: blur(4px); border: 1.5px solid rgba(245, 158, 11, 0.72) !important; color: #78350f; border-radius: 16px !important; font-size: 0.88rem !important; font-weight: 900 !important; line-height: 1.45; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(180, 83, 9, 0.12);" onclick="saveChantRecord()">
-                        <span style="font-size: 1.05rem;">☁️ 儲存</span>
-                        <span>本次持誦</span>
+                    <div class="chant-stat-pill chant-glass-panel" style="background: rgba(255, 255, 255, 0.82); padding: 6px 4px;">
+                        <div id="chantCountLabel" style="font-size: 0.76rem; color: #92400e; font-weight: 800;">🔢 計數器</div>
+                        <div style="font-size: 1.22rem; font-weight: 900; color: #b45309; margin: 2px 0;"><span id="chantCountDisplay">0</span> 遍</div>
+                        <div style="display: flex; justify-content: center; margin-top: 2px;">
+                            <button type="button" onclick="resetChantCountOnly()" title="遍數歸零" style="background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%); border: none; color: #ffffff; width: 34px; height: 23px; border-radius: 8px; font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><i class="fa-solid fa-rotate-left"></i></button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="saveChantBtn" class="jelly-icon-btn jelly-save-gold" onclick="saveChantRecord()" title="儲存本次持誦並同步雲端" style="width: 100%; height: auto; border-radius: 16px; flex-direction: column; gap: 3px; padding: 6px 4px; font-size: 0.76rem; font-weight: 900; line-height: 1.2;">
+                        <span style="font-size: 1.25rem; display: inline-flex; align-items: center; gap: 2px;"><i class="fa-solid fa-floppy-disk"></i><i class="fa-solid fa-cloud-arrow-up" style="font-size: 0.95rem;"></i></span>
+                        <span>儲存同步</span>
                     </button>
                 </div>
-                <div id="chantYtStatus" style="font-size: 0.76rem; color: #92400e; font-weight: 800; text-align: center; background: rgba(255,255,255,0.75); border-radius: 8px; padding: 2px 6px; display: none;"></div>
+
+                <!-- 第二排正中央：酷比小師父（同首頁比例、琥珀金僧袍、肚子「＋１」計數） -->
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 2px;">
+                    <div class="robot-wrapper" id="chantMasterKubi" role="button" tabindex="0" onclick="handleChantMasterKubiClick()" title="點擊酷比小師父計數 ＋１（朗讀迴向時點擊可停止）"></div>
+                    <div id="chantKubiHint" style="font-size: 0.8rem; font-weight: 800; color: #78350f; background: rgba(255,255,255,0.78); padding: 2px 12px; border-radius: 12px;">— 點擊酷比小師父「＋１」持誦 —</div>
+                </div>
+                <div id="chantYtStatus" style="font-size: 0.76rem; color: #92400e; font-weight: 800; text-align: center; background: rgba(255,255,255,0.75); border-radius: 8px; padding: 2px 8px; display: none;"></div>
+            </div>
         </div>
-       </div>
     </div>
+
     <nav class="bottom-nav">
         <a class="nav-item active" id="nav-home" onclick="switchTab('home', this)"><i class="fa-solid fa-house"></i><span>首頁</span></a>
         <a class="nav-item" id="nav-todo" onclick="switchTab('todo', this)"><i class="fa-regular fa-square-check"></i><span>待辦</span></a>
@@ -2659,7 +2661,7 @@ body {
     </nav>
 </div>
 
-<!-- 彈出視窗 1：新增 / 編輯 / 刪除感恩紀錄 -->
+<!-- 彈出視窗 1：新增 / 編輯 / 刪除感恩紀錄（宇宙暖心迴響 ＋ 純圖標按鈕） -->
 <div class="modal-backdrop" id="gratitudeDetailModal" onclick="closeModal('gratitudeDetailModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
         <div class="modal-title">
@@ -2673,19 +2675,16 @@ body {
             <label style="font-size: 0.85rem; font-weight: 700; color: #92400e; display: block; margin-bottom: 5px;">感恩內容（可直接修正語音辨識文字）：</label>
             <textarea id="modalGratitudeTextarea" class="wish-textarea" style="background: #fffbeb; border-color: #fcd34d;" placeholder="寫下今天值得感謝的人事物..."></textarea>
         </div>
-         <div id="modalGratitudeAiWrap">
-            <div style="font-size: 0.82rem; font-weight: 700; color: #b45309; margin-bottom: 4px;">✨ AI 暖心迴響（點擊酷比可朗讀）：</div>
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <div class="robot-wrapper mini-kubi-box" id="gratitudeKubiAvatar" onclick="speakGratitudeAiReply()" title="點擊讓酷比朗讀暖心迴響"></div>
-                <div id="modalGratitudeAiReply" class="ai-warm-box" onclick="speakGratitudeAiReply()" style="font-size: 0.9rem; flex: 1; cursor: pointer;"></div>
-            </div>
+        <div id="modalGratitudeAiWrap">
+            <div style="font-size: 0.84rem; font-weight: 800; color: #b45309; margin-bottom: 4px;">✨ 宇宙暖心迴響</div>
+            <div id="modalGratitudeAiReply" class="ai-warm-box" onclick="speakGratitudeAiReply()" title="點擊可再次朗讀迴響" style="font-size: 0.92rem; cursor: pointer;"></div>
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 4px;">
-            <button type="button" id="btnDeleteGratitude" class="action-btn" style="background: #ef4444; flex: 0.45;" onclick="deleteGratitudeRecord()">
-                🗑️ 刪除
+        <div style="display: flex; gap: 10px; margin-top: 4px;">
+            <button type="button" id="btnDeleteGratitude" class="jelly-icon-btn jelly-delete" onclick="deleteGratitudeRecord()" title="刪除" style="flex: 0.42; height: 42px; font-size: 1.08rem;">
+                <i class="fa-solid fa-trash-can"></i>
             </button>
-            <button type="button" id="btnSaveGratitude" class="action-btn" style="background: #f59e0b; flex: 1;" onclick="saveGratitudeRecord()">
-                💾 儲存並同步
+            <button type="button" id="btnSaveGratitude" class="jelly-icon-btn jelly-save-gold" onclick="saveGratitudeRecord()" title="儲存並同步" style="flex: 1; height: 42px; font-size: 1.15rem; gap: 6px;">
+                <i class="fa-solid fa-floppy-disk"></i><i class="fa-solid fa-cloud-arrow-up"></i>
             </button>
         </div>
     </div>
@@ -2963,8 +2962,44 @@ body {
         ].join('');
     }
 
+ //✨ JavaScript核心邏輯升級（酷比角色、2秒輪詢、記帳金額剝離、三段式播放器、唸佛直唸迴向）//
+   //✨ 渲染「暖陽金黃衣酷比（肚子＋）」與「酷比小師父（琥珀金僧袍＋１）」//
+
+       function createBadgeKubiSvg(idPrefix, suitLight, suitDark, bodyTop, bodyBottom, badgeText, badgeFontSize) {
+        return [
+            '<svg viewBox="0 -18 100 142" width="100%" height="100%" overflow="visible">',
+            '<defs>',
+            `<linearGradient id="${idPrefix}Body" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${bodyTop}"/><stop offset="100%" stop-color="${bodyBottom}"/></linearGradient>`,
+            `<linearGradient id="${idPrefix}Suit" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${suitLight}"/><stop offset="100%" stop-color="${suitDark}"/></linearGradient>`,
+            '</defs>',
+            '<g class="kubi-float">',
+            '<g class="kubi-antenna-group">',
+            '<g class="kubi-antenna-ripples"><circle class="kubi-ripple-circle" cx="50" cy="2" r="8"/><circle class="kubi-ripple-circle r2" cx="50" cy="2" r="8"/><circle class="kubi-ripple-circle r3" cx="50" cy="2" r="8"/></g>',
+            `<line class="kubi-antenna-stem" x1="50" y1="18" x2="50" y2="5" stroke="${suitDark}" stroke-width="3.5" stroke-linecap="round"/>`,
+            `<circle class="kubi-antenna-glow" cx="50" cy="3" r="5.2" fill="${suitLight}"/>`,
+            '</g>',
+            `<rect class="kubi-ear-left" x="12" y="34" width="10" height="20" rx="5" fill="url(#${idPrefix}Suit)"/>`,
+            `<rect class="kubi-ear-right" x="78" y="34" width="10" height="20" rx="5" fill="url(#${idPrefix}Suit)"/>`,
+            `<rect x="20" y="18" width="60" height="46" rx="22" fill="url(#${idPrefix}Body)" stroke="${suitLight}" stroke-width="2"/>`,
+            '<rect x="26" y="25" width="48" height="33" rx="15" fill="#1e293b"/>',
+            '<ellipse cx="32" cy="49" rx="4" ry="2.2" fill="#f472b6" opacity="0.75"/><ellipse cx="68" cy="49" rx="4" ry="2.2" fill="#f472b6" opacity="0.75"/>',
+            '<g class="kubi-eye-group"><circle cx="38" cy="41" r="4.8" fill="#38bdf8"/><circle cx="39.5" cy="39.5" r="1.8" fill="#ffffff"/><circle cx="62" cy="41" r="4.8" fill="#38bdf8"/><circle cx="63.5" cy="39.5" r="1.8" fill="#ffffff"/></g>',
+            '<path class="kubi-mouth-smile" d="M 44 50 Q 50 55 56 50" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>',
+            '<ellipse class="kubi-mouth-talk" cx="50" cy="51.5" rx="5.5" ry="4" fill="#fb7185"/>',
+            `<rect x="28" y="66" width="44" height="32" rx="15" fill="url(#${idPrefix}Suit)" stroke="#fef08a" stroke-width="2.2"/>`,
+            `<circle cx="50" cy="82" r="11" fill="#ffffff" stroke="${suitDark}" stroke-width="1.5"/>`,
+            `<text x="50" y="82.5" text-anchor="middle" dominant-baseline="central" font-size="${badgeFontSize}" font-weight="900" fill="${suitDark}">${badgeText}</text>`,
+            `<rect x="16" y="68" width="10" height="22" rx="5" fill="url(#${idPrefix}Suit)" transform="rotate(12 21 68)"/>`,
+            `<g class="kubi-arm-wave"><rect x="74" y="52" width="10" height="22" rx="5" fill="url(#${idPrefix}Suit)" transform="rotate(28 76 68)"/></g>`,
+            `<rect x="34" y="96" width="12" height="14" rx="6" fill="url(#${idPrefix}Suit)"/><rect x="54" y="96" width="12" height="14" rx="6" fill="url(#${idPrefix}Suit)"/>`,
+            '</g>',
+            `<ellipse class="kubi-shadow" cx="50" cy="118" rx="24" ry="4" fill="${suitDark}"/>`,
+            '</svg>'
+        ].join('');
+    }
+
     function setKubiVisualState(state) {
-        ['kubiRobotAvatar', 'gratitudeKubiAvatar', 'wishKubiAvatar'].forEach(id => {
+        ['kubiRobotAvatar', 'gratitudeStageKubi', 'wishKubiAvatar', 'chantMasterKubi'].forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
             el.classList.remove('is-speaking', 'is-listening');
@@ -2974,8 +3009,10 @@ body {
     }
 
     (function initDressedSubKubis() {
-        const gEl = document.getElementById('gratitudeKubiAvatar');
-        if (gEl) gEl.innerHTML = createDressedKubiSvg('kubiGold', '#fbbf24', '#d97706', '#fffbeb', '#fef3c7');
+        const gStageEl = document.getElementById('gratitudeStageKubi');
+        if (gStageEl) gStageEl.innerHTML = createBadgeKubiSvg('kubiGoldStage', '#fbbf24', '#d97706', '#fffbeb', '#fef3c7', '＋', '16');
+        const cMasterEl = document.getElementById('chantMasterKubi');
+        if (cMasterEl) cMasterEl.innerHTML = createBadgeKubiSvg('kubiMonkGold', '#f59e0b', '#b45309', '#fffbeb', '#fde68a', '＋1', '11');
         const wEl = document.getElementById('wishKubiAvatar');
         if (wEl) wEl.innerHTML = createDressedKubiSvg('kubiPurple', '#c084fc', '#7c3aed', '#faf5ff', '#f3e8ff');
     })();
@@ -3343,7 +3380,7 @@ body {
         }
 
         const saveBtn = document.getElementById('btnSaveGratitude');
-        saveBtn.innerText = "⏳ 同步中...";
+        saveBtn.innerHTML = '⏳';
         saveBtn.disabled = true;
 
         if (!currentSoulData.todayGratitudes) currentSoulData.todayGratitudes = [];
@@ -3366,12 +3403,13 @@ body {
                     regenAi: true
                 })
             }).then(() => {
-                saveBtn.innerText = "💾 儲存並同步";
+                saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><i class="fa-solid fa-cloud-arrow-up"></i>';
                 saveBtn.disabled = false;
                 closeModal('gratitudeDetailModal');
                 setTimeout(() => fetchSoulData(), 1800);
             });
         } else {
+
             // 手動新增紀錄
             const nowTime = new Date().toTimeString().slice(0, 5);
             currentSoulData.todayGratitudes.unshift({
@@ -3384,7 +3422,7 @@ body {
             localStorage.setItem('ai_assistant_soul_v1', JSON.stringify(currentSoulData));
             renderSoulUI();
 
-            fetch(GAS_WEB_APP_URL, {
+                       fetch(GAS_WEB_APP_URL, {
                 method: 'POST',
                 mode: 'no-cors',
                 headers: { 'Content-Type': 'application/json' },
@@ -3393,12 +3431,54 @@ body {
                     content: newContent
                 })
             }).then(() => {
-                saveBtn.innerText = "💾 儲存並同步";
+                saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><i class="fa-solid fa-cloud-arrow-up"></i>';
                 saveBtn.disabled = false;
                 closeModal('gratitudeDetailModal');
-                setTimeout(() => fetchSoulData(), 10000);
+                startGratitudeCosmicPolling(newContent);
             });
         }
+    }
+
+    let gratitudePollTimer = null;
+    function startGratitudeCosmicPolling(targetContent) {
+        clearInterval(gratitudePollTimer);
+        setKubiVisualState('listening');
+        const hintEl = document.getElementById('gratitudeKubiHint');
+        if (hintEl) hintEl.innerText = "📡 酷比正在接收宇宙暖心迴響...";
+
+        let attempts = 0;
+        gratitudePollTimer = setInterval(async () => {
+            attempts++;
+            await fetchSoulData();
+            const list = currentSoulData.todayGratitudes || [];
+            const matched = list.find(it => (it.content || '').trim() === targetContent.trim());
+            const aiReplyText = matched ? (matched.aiReply || '').trim() : '';
+
+            if (aiReplyText && !aiReplyText.includes('正在生成')) {
+                clearInterval(gratitudePollTimer);
+                if (hintEl) hintEl.innerText = "🔊 酷比為您傳遞宇宙暖心迴響...";
+                speak(aiReplyText, () => {
+                    setKubiVisualState('idle');
+                    if (hintEl) hintEl.innerText = "— 點擊酷比「＋」寫下感恩 —";
+                });
+            } else if (attempts >= 8) {
+                clearInterval(gratitudePollTimer);
+                setKubiVisualState('idle');
+                if (hintEl) hintEl.innerText = "— 點擊酷比「＋」寫下感恩 —";
+            }
+        }, 2000);
+    }
+
+    function handleGratitudeKubiClick() {
+        if (isVoiceCurrentlySpeaking) {
+            stopSpeakingNow();
+            clearInterval(gratitudePollTimer);
+            setKubiVisualState('idle');
+            const hintEl = document.getElementById('gratitudeKubiHint');
+            if (hintEl) hintEl.innerText = "— 點擊酷比「＋」寫下感恩 —";
+            return;
+        }
+        openAddGratitudeModal();
     }
 
     function deleteGratitudeRecord() {
@@ -3592,7 +3672,8 @@ osc.stop(ctx.currentTime + 0.35);
         function runNext369Round() {
         if (!practiceState.active) return;
         const roundNum = practiceState.currentCount + 1;
-        const hintMsg = '第 ' + roundNum + ' / ' + practiceState.targetCount + ' 次：請聆聽 AI 示範，聽到「叮」聲後跟著唸...';
+        const hintMsg = '第 ' + roundNum + ' / ' + practiceState.targetCount + ' 次：請聆聽酷比示範，聽到「叮」聲後跟著唸...';
+
 
         document.getElementById('practiceCounterRing').innerText = roundNum + ' / ' + practiceState.targetCount;
         document.getElementById('practiceGuideHint').innerText = hintMsg;
@@ -3766,17 +3847,31 @@ function closeFullscreenVision() {
         const match = url.match(regExp);
         return match ? match[1] : "";
     }
-        function updateMusicButtonUI() {
+            let wishMusicStage = 'stopped'; // 'playing' | 'paused' | 'stopped'
+
+    function renderThreeStageMusicBtn(btnId, stage) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
         const idleSvg = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M9 17.5V6.5L19 4.5V15.5" stroke="#7c3aed" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="#ec4899"/><circle cx="16.5" cy="15.5" r="2.8" fill="#3b82f6"/></svg>`;
-        const playingBars = `<span class="eq-bars"><span></span><span></span><span></span><span></span></span>`;
-        ['wishMusicToggleBtn', 'fsMusicToggleBtn'].forEach(id => {
-            const btn = document.getElementById(id);
-            if (btn) {
-                btn.innerHTML = isWishMusicPlaying ? playingBars : idleSvg;
-                if (isWishMusicPlaying) btn.classList.add('playing');
-                else btn.classList.remove('playing');
-            }
-        });
+        const dynamicBars = `<span class="eq-bars"><span></span><span></span><span></span><span></span></span>`;
+        const staticBars = `<span class="eq-bars paused"><span></span><span></span><span></span><span></span></span>`;
+
+        btn.classList.remove('playing', 'paused');
+        if (stage === 'playing') {
+            btn.classList.add('playing');
+            btn.innerHTML = dynamicBars;
+        } else if (stage === 'paused') {
+            btn.classList.add('paused');
+            btn.innerHTML = staticBars;
+        } else {
+            btn.innerHTML = idleSvg;
+        }
+    }
+
+    function updateMusicButtonUI() {
+        isWishMusicPlaying = (wishMusicStage === 'playing');
+        renderThreeStageMusicBtn('wishMusicToggleBtn', wishMusicStage);
+        renderThreeStageMusicBtn('fsMusicToggleBtn', wishMusicStage);
     }
 
     function toggleWishMusic(event) {
@@ -3788,42 +3883,31 @@ function closeFullscreenVision() {
             return;
         }
 
-        if (!ytPlayer && ytApiReady) {
-            ytPlayer = new YT.Player('ytAudioPlayer', {
-                height: '1',
-                width: '1',
-                videoId: videoId,
-                playerVars: {
-                    autoplay: 1,
-                    loop: 1,
-                    playlist: videoId,
-                    playsinline: 1
-                },
-                events: {
-                    onReady: function(e) {
-                        e.target.playVideo();
-                        isWishMusicPlaying = true;
-                        updateMusicButtonUI();
-                    }
-                }
-            });
-            return;
+        // 若唸佛影音正在播放，先徹底停止它
+        if (typeof chantMusicStage !== 'undefined' && chantMusicStage !== 'stopped') {
+            stopChantAudio();
         }
 
-        if (ytPlayer) {
-            if (isWishMusicPlaying) {
-                ytPlayer.pauseVideo();
-                isWishMusicPlaying = false;
-            } else {
-                const currentLoadedId = ytPlayer.getVideoData ? ytPlayer.getVideoData().video_id : "";
-                if (currentLoadedId !== videoId) {
-                    ytPlayer.loadVideoById({ videoId: videoId, startSeconds: 0 });
-                } else {
-                    ytPlayer.playVideo();
-                }
-                isWishMusicPlaying = true;
-            }
+        if (wishMusicStage === 'stopped') {
+            wishMusicStage = 'playing';
             updateMusicButtonUI();
+            if (!ytPlayer && ytApiReady) {
+                ytPlayer = new YT.Player('ytAudioPlayer', {
+                    height: '1', width: '1', videoId: videoId,
+                    playerVars: { autoplay: 1, loop: 1, playlist: videoId, playsinline: 1 },
+                    events: { onReady: e => e.target.playVideo() }
+                });
+            } else if (ytPlayer) {
+                ytPlayer.loadVideoById({ videoId: videoId, startSeconds: 0 });
+            }
+        } else if (wishMusicStage === 'playing') {
+            wishMusicStage = 'paused';
+            updateMusicButtonUI();
+            if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+        } else {
+            wishMusicStage = 'stopped';
+            updateMusicButtonUI();
+            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
         }
     }
 
@@ -4741,9 +4825,10 @@ function speakGratitudeAiReply() {
     if (txt) speak(txt);
 }
 
-function updateVoiceIconButtons(isPlaying) {
+    function updateVoiceIconButtons(isPlaying) {
     isVoiceCurrentlySpeaking = isPlaying;
-    ['kubiRobotAvatar', 'gratitudeKubiAvatar', 'wishKubiAvatar'].forEach(id => {
+    ['kubiRobotAvatar', 'gratitudeStageKubi', 'wishKubiAvatar', 'chantMasterKubi'].forEach(id => {
+
         const robotEl = document.getElementById(id);
         if (!robotEl) return;
         if (isPlaying) robotEl.classList.add('is-speaking');
@@ -5257,15 +5342,19 @@ async function parseCommand(rawText) {
     try {
         const res = await fetch(`${GAS_WEB_APP_URL}?action=parseVoice&text=${encodeURIComponent(text)}`);
         const resJson = await res.json();   
-        if (resJson && resJson.status === 'success' && Array.isArray(resJson.items) && resJson.items.length > 0) {
-            const forceSyncCal = /日曆|日程|記錄|掛號|檢查|預約/.test(text);
-            const billMonthMatch = text.match(/((?:\d{1,2}|[一二三四五六七八九十]{1,2})月份?)(?=\s*[^\d\s]*(?:費|帳單|稅|房租|管理費|保險))/);
-            const billMonthPrefix = billMonthMatch ? billMonthMatch[1] : '';
+      if (resJson && resJson.status === 'success' && Array.isArray(resJson.items) && resJson.items.length > 0) {
+        const forceSyncCal = /日曆|日程|記錄|掛號|檢查|預約/.test(text);
+        const billMonthMatch = text.match(/((?:\d{1,2}|[一二三四五六七八九十]{1,2})月份?)(?=\s*[^\d\s]*(?:費|帳單|稅|房租|管理費|保險))/);
+        const billMonthPrefix = billMonthMatch ? billMonthMatch[1] : '';
 
             items = resJson.items.map(it => {
-                let updatedContent = it.content;
-                if (it.mode === 'expense' && billMonthPrefix && !updatedContent.includes('月')) {
-                    updatedContent = billMonthPrefix + updatedContent;
+                let updatedContent = it.content || '';
+                if (it.mode === 'expense') {
+                    // 嚴格剝除「數字 + 元/塊/塊錢」（絕不誤刪「肉圓、湯圓」等文字）
+                    updatedContent = updatedContent.replace(/\s*\d+\s*(?:元|塊錢|塊)\s*$/g, '').trim();
+                    if (billMonthPrefix && !updatedContent.includes('月')) {
+                        updatedContent = billMonthPrefix + updatedContent;
+                    }
                 }
                 return {
                     ...it,
@@ -5275,6 +5364,7 @@ async function parseCommand(rawText) {
                 };
             });
         }
+
     } catch (err) {
         console.log("Gemini 語意解析改用本地備援:", err);
     }
@@ -6266,7 +6356,98 @@ async function sendToGas(dataOrList) {
      }
  }
 
-    // 4. 點擊撥珠計數 +1
+       let chantMusicStage = 'stopped'; // 'playing' | 'paused' | 'stopped'
+
+    async function toggleChantMusicThreeStage(event) {
+        if (event) event.stopPropagation();
+        const urlInput = document.getElementById('chantYtUrlInput').value.trim();
+        const videoId = extractYouTubeVideoId(urlInput);
+        const driveFileId = extractGoogleDriveFileId(urlInput);
+
+        if (!videoId && !driveFileId) {
+            alert("請先在左上角選單設定「唱誦影音連結」喔！");
+            return;
+        }
+
+        // 若願想音樂正在播放，先徹底停止
+        if (wishMusicStage !== 'stopped') {
+            wishMusicStage = 'stopped';
+            updateMusicButtonUI();
+            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
+        }
+
+        const statusEl = document.getElementById('chantYtStatus');
+        const driveAudio = document.getElementById('driveAudioPlayer');
+
+        if (chantMusicStage === 'stopped') {
+            chantMusicStage = 'playing';
+            renderThreeStageMusicBtn('chantMusicToggleBtn', 'playing');
+            statusEl.style.display = 'block';
+
+            if (driveFileId) {
+                statusEl.innerText = "☁️ 正在載入雲端經咒音檔...";
+                try {
+                    const res = await fetch(`${GAS_WEB_APP_URL}?action=getDriveAudio&id=${driveFileId}`);
+                    const resJson = await res.json();
+                    if (resJson && resJson.status === 'success' && resJson.dataUrl) {
+                        driveAudio.src = resJson.dataUrl;
+                        await driveAudio.play();
+                        isChantDrivePlaying = true;
+                        statusEl.innerText = "🎧 經咒循環播放中...";
+                    } else {
+                        stopChantAudio();
+                    }
+                } catch (err) {
+                    stopChantAudio();
+                }
+                return;
+            }
+
+            statusEl.innerText = "🎧 經咒循環播放中...";
+            if (!ytPlayer && ytApiReady) {
+                ytPlayer = new YT.Player('ytAudioPlayer', {
+                    height: '1', width: '1', videoId: videoId,
+                    playerVars: { autoplay: 1, loop: 1, playlist: videoId, playsinline: 1 },
+                    events: { onReady: e => { e.target.playVideo(); isChantYtPlaying = true; } }
+                });
+            } else if (ytPlayer) {
+                ytPlayer.loadVideoById({ videoId: videoId, startSeconds: 0 });
+                isChantYtPlaying = true;
+            }
+        } else if (chantMusicStage === 'playing') {
+            chantMusicStage = 'paused';
+            renderThreeStageMusicBtn('chantMusicToggleBtn', 'paused');
+            if (ytPlayer && isChantYtPlaying) { ytPlayer.pauseVideo(); isChantYtPlaying = false; }
+            if (driveAudio && isChantDrivePlaying) { driveAudio.pause(); isChantDrivePlaying = false; }
+            statusEl.style.display = 'block';
+            statusEl.innerText = "⏸️ 已暫停播放（再點一次停止退出）";
+        } else {
+            stopChantAudio();
+        }
+    }
+
+    stopChantAudio = function() {
+        chantMusicStage = 'stopped';
+        renderThreeStageMusicBtn('chantMusicToggleBtn', 'stopped');
+        if (ytPlayer && typeof ytPlayer.stopVideo === 'function') { ytPlayer.stopVideo(); isChantYtPlaying = false; }
+        const driveAudio = document.getElementById('driveAudioPlayer');
+        if (driveAudio) { driveAudio.pause(); driveAudio.currentTime = 0; isChantDrivePlaying = false; }
+        const statusEl = document.getElementById('chantYtStatus');
+        if (statusEl) statusEl.style.display = 'none';
+    };
+
+    // 4. 點擊酷比小師父計數 +1（切換專注聆聽模式；若正在朗讀迴向則點擊停止朗讀）
+    function handleChantMasterKubiClick() {
+        if (isVoiceCurrentlySpeaking) {
+            stopSpeakingNow();
+            setKubiVisualState('idle');
+            const hintEl = document.getElementById('chantKubiHint');
+            if (hintEl) hintEl.innerText = "— 點擊酷比小師父「＋１」持誦 —";
+            return;
+        }
+        incrementChantCount();
+    }
+
     function incrementChantCount() {
         if (!isChantTiming) {
             toggleChantTimer();
@@ -6274,12 +6455,20 @@ async function sendToGas(dataOrList) {
         chantCount++;
         if (navigator.vibrate) navigator.vibrate(30);
         updateChantDisplay();
+        setKubiVisualState('listening');
+        const hintEl = document.getElementById('chantKubiHint');
+        if (hintEl) hintEl.innerText = "🙏 酷比小師父專注隨喜持誦中...";
     }
+
     function resetChantCountOnly() {
         chantCount = 0;
         const countEl = document.getElementById('chantCountDisplay');
         if (countEl) countEl.innerText = '0';
+        setKubiVisualState('idle');
+        const hintEl = document.getElementById('chantKubiHint');
+        if (hintEl) hintEl.innerText = "— 點擊酷比小師父「＋１」持誦 —";
     }
+
     function resetChantTimerOnly() {
         clearInterval(chantTimerInterval);
         isChantTiming = false;
@@ -6289,11 +6478,9 @@ async function sendToGas(dataOrList) {
             btn.innerHTML = '<i class="fa-solid fa-play"></i>';
             btn.style.background = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
         }
-        const beadsBtn = document.getElementById('chantBeadsBtn');
-        if (beadsBtn) beadsBtn.classList.remove('chanting-dim');
         updateChantDisplay();
     }
- 
+
     function resetChantAll(skipConfirm) {
         if (!skipConfirm && (chantCount > 0 || chantSeconds > 0)) {
             if (!confirm("確定要將目前的唸誦次數與時間歸零嗎？")) return;
@@ -6302,7 +6489,6 @@ async function sendToGas(dataOrList) {
         resetChantCountOnly();
     }
 
-    // 計時器改為 3 位數 `00:00:00` ＋ 播放器狀態聯動） // 
     function updateChantDisplay() {
         document.getElementById('chantCountDisplay').innerText = chantCount;
         const hrs = String(Math.floor(chantSeconds / 3600)).padStart(2, '0');
@@ -6311,31 +6497,26 @@ async function sendToGas(dataOrList) {
         document.getElementById('chantTimerDisplay').innerText = `${hrs}:${mins}:${secs}`;
     }
 
-    // 彈出視窗的迴向文語音控制
     let lastSpokenDedication = "";
     function replayChantDedication() {
-        if (lastSpokenDedication) {
-            speak(lastSpokenDedication);
-        }
+        if (lastSpokenDedication) speak(lastSpokenDedication);
     }
     function closeChantCompleteModal() {
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         closeModal('chantCompleteModal');
     }
 
-        // 6. 儲存至 Google 試算表後台 ＋ 跳出視窗並語音朗讀迴向文
+    // 6. 儲存至 Google 試算表後台 ＋ 取消彈窗，直接由酷比小師父開口恭讀迴向文
     function saveChantRecord() {
         if (chantCount === 0 && chantSeconds === 0) {
             alert("目前還沒有唸誦次數或時間可以儲存喔！");
             return;
         }
-   
+
         const title = document.getElementById('chantNameInput').value.trim() || "南無阿彌陀佛";
         const ytUrl = document.getElementById('chantYtUrlInput').value.trim();
         const dedication = document.getElementById('chantDedicationInput').value.trim() ||
-       "願以此功德，莊嚴佛淨土，上報四重恩，下濟三塗苦。若有見聞者，悉發菩提心，盡此一報身，同生極樂國。";
+            "願以此功德，莊嚴佛淨土，上報四重恩，下濟三塗苦。若有見聞者，悉發菩提心，盡此一報身，同生極樂國。";
 
         localStorage.setItem('ai_chant_name', title);
         if (ytUrl) localStorage.setItem('ai_chant_yt', ytUrl);
@@ -6345,7 +6526,7 @@ async function sendToGas(dataOrList) {
         const finishedSeconds = chantSeconds;
 
         const saveBtn = document.getElementById('saveChantBtn');
-        saveBtn.innerText = "⏳ 正在寫入功德紀錄...";
+        saveBtn.innerHTML = '<span>⏳</span><span>同步中</span>';
         saveBtn.disabled = true;
 
         fetch(GAS_WEB_APP_URL, {
@@ -6361,24 +6542,25 @@ async function sendToGas(dataOrList) {
                 dedication: dedication
             })
         }).then(() => {
-                        saveBtn.innerHTML = '<span style="font-size: 1.05rem;">☁️ 儲存</span><span>本次持誦</span>';
+            saveBtn.innerHTML = '<span style="font-size: 1.25rem; display: inline-flex; align-items: center; gap: 2px;"><i class="fa-solid fa-floppy-disk"></i><i class="fa-solid fa-cloud-arrow-up" style="font-size: 0.95rem;"></i></span><span>儲存同步</span>';
             saveBtn.disabled = false;
 
-            // 顯示功德圓滿彈出視窗並語音恭讀迴向文
-            document.getElementById('modalChantSummary').innerText =
-                `📿 ${title} ｜ 圓滿 ${finishedCount} 遍（已同步儲存至試算表）`;
-            document.getElementById('modalChantDedicationText').innerText = dedication;
-            document.getElementById('chantCompleteModal').style.display = 'flex';
-
-            lastSpokenDedication = `隨喜功德，已為您記錄${title}共${finishedCount}遍。現在為您恭讀迴向文：${dedication}`;
-            speak(lastSpokenDedication);
-
             resetChantAll(true);
+
+            const hintEl = document.getElementById('chantKubiHint');
+            if (hintEl) hintEl.innerText = "🔊 酷比小師父恭誦迴向中（點擊酷比可停止）";
+
+            lastSpokenDedication = `已為您記錄${title}${finishedCount}遍，並同步到雲端，現在跟您一起恭誦迴向：${dedication}，祝福您福慧雙修、法喜充滿！`;
+            speak(lastSpokenDedication, () => {
+                setKubiVisualState('idle');
+                if (hintEl) hintEl.innerText = "— 點擊酷比小師父「＋１」持誦 —";
+            });
+
             setTimeout(() => {
                 fetchChantStats();
             }, 1800);
         }).catch(() => {
-            saveBtn.innerHTML = '<span style="font-size: 1.05rem;">☁️ 儲存</span><span>本次持誦</span>';
+            saveBtn.innerHTML = '<span style="font-size: 1.25rem; display: inline-flex; align-items: center; gap: 2px;"><i class="fa-solid fa-floppy-disk"></i><i class="fa-solid fa-cloud-arrow-up" style="font-size: 0.95rem;"></i></span><span>儲存同步</span>';
             saveBtn.disabled = false;
             alert("儲存請求已送出，請稍後至試算表確認！");
         });
@@ -7466,7 +7648,7 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
  function normalizeVoiceText(rawText) {
     if (!rawText) return "";
     let text = String(rawText);
-    text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥').replace(/濾心/g, '濾芯');
+    text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/素肉圓/g, '素食肉圓').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥').replace(/濾心/g, '濾芯');
     text = text.replace(/(?:於生|余生|餘生|宇生|雨生)(?=耳鼻喉|診所|醫院|看診|掛號|門診)/g, '予生');
     // 專屬醫師與藥師同音校正
     text = text.replace(/付宗楷|傅中楷|富宗楷|傅宗凱|付宗凱/g, '傅宗楷');
@@ -9669,6 +9851,7 @@ function closeWishDrawer() {
 
 window.addEventListener('DOMContentLoaded', () => {
     updateMusicButtonUI();
+    renderThreeStageMusicBtn('chantMusicToggleBtn', 'stopped');
     setMediaButtonsState('home', 'stopped');
 });
 
