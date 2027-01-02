@@ -5927,43 +5927,56 @@ async function sendToGas(dataOrList) {
             try { if (typeof renderStatsForSelectedMonth === 'function') renderStatsForSelectedMonth(); } catch (e) {}
             setTimeout(() => { if (typeof forceRefreshStatsFromCloud === 'function') forceRefreshStatsFromCloud(); }, 2500);
         }
-                if (hasGratitude) {
-            const oldHomeReply = (currentSoulData.todayGratitudes && currentSoulData.todayGratitudes[0])
-                ? currentSoulData.todayGratitudes[0].aiReply
-                : "";
-            let homePollElapsed = 0;
-            let hasSpokenHomeReply = false;
-            const homeGratTimer = setInterval(async () => {
-                if (hasSpokenHomeReply) { clearInterval(homeGratTimer); return; }
-                homePollElapsed += 2000;
-                await fetchSoulData();
-                if (hasSpokenHomeReply) return;
-                const latestItem = (currentSoulData.todayGratitudes && currentSoulData.todayGratitudes[0]) || null;
-                const isReady = latestItem && latestItem.aiReply &&
-                    latestItem.aiReply !== oldHomeReply &&
-                    !latestItem.aiReply.includes('已為您珍藏這份感恩微光');
-
-                if (isReady || homePollElapsed >= 15000) {
-                    clearInterval(homeGratTimer);
-                    if (isReady && !hasSpokenHomeReply) {
-                        hasSpokenHomeReply = true;
-                        speak(latestItem.aiReply);
-                    }
-                }
-            }, 2000);
-        }
-
-        const doneSpoken = hasGratitude && items.length === 1
-            ? "暖心迴響，已為您記錄感恩事項，祝福您平安喜樂！"
+                       const doneSpoken = hasGratitude && items.length === 1
+            ? "已為您記錄感恩事項，祝福您平安喜樂！"
             : (hasReminder
                 ? `已為您記錄在 Google 日曆與待辦日程中，祝福您平安順心！`
                 : `已為您完成 ${items.length} 筆記錄，祝福您平安順心。`);
 
+        // 先解除確認狀態，避免任何情況下卡在「等待回答對或不對」
+        isConfirmStage = false;
+        savedPendingData = null;
+
         speak(doneSpoken, function() {
-            setTimeout(() => {
-                resetToInitial();
-                if (hasReminder) fetchAndRenderTodos();
-            }, 2500);
+            if (hasGratitude) {
+                const oldHomeReply = (currentSoulData.todayGratitudes && currentSoulData.todayGratitudes[0])
+                    ? currentSoulData.todayGratitudes[0].aiReply
+                    : "";
+                let homePollElapsed = 0;
+                let hasSpokenHomeReply = false;
+                statusText.innerText = "✨ 正在接收宇宙暖心迴響...";
+
+                const homeGratTimer = setInterval(async () => {
+                    if (hasSpokenHomeReply) { clearInterval(homeGratTimer); return; }
+                    homePollElapsed += 2000;
+                    await fetchSoulData();
+                    if (hasSpokenHomeReply) return;
+
+                    const latestItem = (currentSoulData.todayGratitudes && currentSoulData.todayGratitudes[0]) || null;
+                    const isReady = latestItem && latestItem.aiReply &&
+                        latestItem.aiReply !== oldHomeReply &&
+                        !latestItem.aiReply.includes('已為您珍藏這份感恩微光');
+
+                    if (isReady || homePollElapsed >= 16000) {
+                        clearInterval(homeGratTimer);
+                        if (isReady && !hasSpokenHomeReply) {
+                            hasSpokenHomeReply = true;
+                            statusText.innerText = "🔊 酷比正在為您朗讀宇宙暖心迴響...";
+                            resultText.innerText = "✨ " + latestItem.aiReply;
+                            speak(latestItem.aiReply, () => {
+                                setTimeout(() => resetToInitial(), 1500);
+                            });
+                        } else {
+                            resetToInitial();
+                        }
+                    }
+                }, 2000);
+            } else {
+                setTimeout(() => {
+                    resetToInitial();
+                    if (hasReminder) fetchAndRenderTodos();
+                }, 1500);
+            }
         });
     } catch (err) {
         statusText.innerText = "❌ 傳送失敗";
