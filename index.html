@@ -4024,36 +4024,54 @@ function closeFullscreenVision() {
             resetCatBtn.style.display = selectedStatsCategory ? 'inline-block' : 'none';
         }
 
-        const filteredSum = displayRecords.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-        document.getElementById('statsRecordCountBadge').innerText = (keyword || selectedStatsCategory)
-            ? `共 ${displayRecords.length} 筆 ($${filteredSum.toLocaleString()})`
-            : `共 ${displayRecords.length} 筆`;
+                const filteredSum = displayRecords.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const countBadgeEl = document.getElementById('statsRecordCountBadge');
+        if (countBadgeEl) {
+            countBadgeEl.innerText = (keyword || selectedStatsCategory)
+                ? `共 ${displayRecords.length} 筆 ($${filteredSum.toLocaleString()})`
+                : `共 ${displayRecords.length} 筆`;
+        }
 
         if (displayRecords.length === 0) {
-            statsStatus.innerText = values.length === 0
-                ? `${statsSelectedYear}年${statsSelectedMonth}月尚無消費紀錄`
-                : "點擊下方分類列可篩選明細 ✨";
-            dailyDetailsEl.innerHTML = `<p style="color:#94a3b8; font-size:0.9rem; text-align:center; padding:14px 0;">${keyword ? '找不到符合此關鍵字的消費紀錄' : '尚無符合條件的消費明細'}</p>`;
+            if (statsStatus) {
+                statsStatus.innerText = values.length === 0
+                    ? `${statsSelectedYear}年${statsSelectedMonth}月尚無消費紀錄`
+                    : "點擊下方分類列可篩選明細 ✨";
+            }
+            if (dailyDetailsEl) {
+                dailyDetailsEl.innerHTML = `<p style="color:#94a3b8; font-size:0.9rem; text-align:center; padding:14px 0;">${keyword ? '找不到符合此關鍵字的消費紀錄' : '尚無符合條件的消費明細'}</p>`;
+            }
             return;
         }
 
-        statsStatus.innerText = "點擊下方分類列或圓餅圖可篩選明細 ✨";
+        if (statsStatus) statsStatus.innerText = "點擊下方分類列或圓餅圖可篩選明細 ✨";
 
         const wNames = ['日', '一', '二', '三', '四', '五', '六'];
         const dayGroups = {};
         displayRecords.forEach(r => {
-            if (!dayGroups[r.date]) dayGroups[r.date] = new Array();
+            if (!dayGroups[r.date]) dayGroups[r.date] = [];
             dayGroups[r.date].push(r);
-        });        let detailHtml = '';
-        const todayIsoStr = getTodayDateString();
+        });
 
-              const expStyle = getExpenseCustomStyle();
+        let detailHtml = '';
+        const todayIsoStr = getTodayDateString();
+        const expStyle = (typeof getExpenseCustomStyle === 'function')
+            ? getExpenseCustomStyle()
+            : {
+                todayHdrSize: '0.9rem', todayHdrColor: '#ffffff', todayHdrBg: '#058ef7',
+                pastHdrSize: '0.9rem', pastHdrColor: '#35393d', pastHdrBg: '#e6e7eb',
+                todayItemSize: '0.94rem', todayItemColor: '#0244fa',
+                pastItemSize: '0.94rem', pastItemColor: '#262626',
+                todayAmtSize: '0.94rem', todayAmtColor: '#0244fa',
+                pastAmtSize: '0.94rem', pastAmtColor: '#262626'
+            };
 
         Object.keys(dayGroups).sort((a, b) => b.localeCompare(a)).forEach(dStr => {
             const items = dayGroups[dStr];
             const daySum = items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
-            const dObj = new Date(dStr + 'T00:00:00');
-            const dateHeader = `${dStr.replace(/-/g, '/')} 星期${wNames[dObj.getDay()]}`;
+            const dParts = dStr.split('-').map(Number);
+            const dObj = new Date(dParts[0], (dParts[1] || 1) - 1, dParts[2] || 1);
+            const dateHeader = `${dStr.replace(/-/g, '/')} 星期${wNames[dObj.getDay()] || ''}`;
             const isTodayGroup = (dStr === todayIsoStr);
 
             const headerFontSize  = isTodayGroup ? expStyle.todayHdrSize   : expStyle.pastHdrSize;
@@ -4080,18 +4098,20 @@ function closeFullscreenVision() {
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; margin-left:8px;">
                         <span style="color:${amountTextColor}; font-size:${amountFontSize}; font-weight:500; white-space:nowrap;">$${Number(it.amount).toLocaleString()}</span>
-                                                <button type="button" class="jelly-icon-btn jelly-edit" onclick="openExpenseEditModal(${it._globalIdx})" title="編輯此筆明細" style="width: 30px; height: 30px; border-radius: 10px;">
-                          <i class="fa-solid fa-pen" style="font-size: 0.78rem;"></i>
+                        <button type="button" class="jelly-icon-btn jelly-edit" onclick="openExpenseEditModal(${it._globalIdx})" title="編輯此筆明細" style="width: 30px; height: 30px; border-radius: 10px;">
+                            <i class="fa-solid fa-pen" style="font-size: 0.78rem;"></i>
                         </button>
                     </div>
                 </div>`;
             });
-
             detailHtml += `</div>`;
         });
 
-        dailyDetailsEl.innerHTML = detailHtml;
+        if (dailyDetailsEl) {
+            dailyDetailsEl.innerHTML = detailHtml;
+        }
     }
+
 
     function updateGreetingByTime() {
         const taiwanTime = new Date().toLocaleString("en-US", { timeZone: "Asia/Taipei" });
@@ -5606,7 +5626,6 @@ async function sendToGas(dataOrList) {
         const todayStr = getTodayDateString();
 
         for (const item of items) {
-            // 修正 Gemini 可能回傳的去年年份（除非現在1月補記12月）
             if (item.mode === 'expense' && item.date) {
                 const nowObj = new Date();
                 const parts = item.date.split('-');
@@ -5615,11 +5634,12 @@ async function sendToGas(dataOrList) {
                 }
             }
 
-            await fetch(GAS_WEB_APP_URL, {
+            const payloadWithToken = { ...item, token: currentAppAuthToken };
+            await _nativeFetch(GAS_WEB_APP_URL, {
                 method: 'POST',
                 mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(item)
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payloadWithToken)
             });
 
             const typeLabel = item.mode === 'expense' ? '記帳' : (item.mode === 'gratitude' ? '感恩日記' : '提醒事項');
@@ -5661,7 +5681,7 @@ async function sendToGas(dataOrList) {
         resultText.innerText = `[已同步寫入雲端]\n` + logLines.join('\n');
 
         if (hasExpense) {
-            if (typeof renderStatsForSelectedMonth === 'function') renderStatsForSelectedMonth();
+            try { if (typeof renderStatsForSelectedMonth === 'function') renderStatsForSelectedMonth(); } catch (e) {}
             setTimeout(() => { if (typeof forceRefreshStatsFromCloud === 'function') forceRefreshStatsFromCloud(); }, 2500);
         }
         if (hasGratitude) {
@@ -5688,6 +5708,7 @@ async function sendToGas(dataOrList) {
         isSendingToGas = false;
     }
 }
+
     // ==================== ✨ 唸佛計數器、計時器、常用選單與語音迴向 ====================
     let chantCount = 0;
     let chantSeconds = 0;
