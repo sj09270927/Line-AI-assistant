@@ -4845,7 +4845,7 @@ function initSpeechRecognition() {
             handleSchedulePromptAnswer(ansText);
             return;
         }
-        if (!isConfirmStage) {
+          if (!isConfirmStage) {
             const spokenText = finalTranscriptBuffer.trim() || resultText.innerText.replace("🎙️ 即時字幕：", "").trim();
             if (spokenText && spokenText !== "識別結果與解析顯示在這裡...") {
                 if (handleNoThanksPoliteExit(spokenText)) return;
@@ -4855,6 +4855,15 @@ function initSpeechRecognition() {
                 statusText.innerText = "未偵測到語音，點擊酷比可再試一次";
                 voiceHint.innerText = "— 酷比開心為您服務喔 —";
             }
+        } else {
+            // ✨ 確認階段若因單字太短沒收到音，0.3 秒後自動重新開啟麥克風繼續聽
+            setTimeout(() => {
+                if (isConfirmStage && !isRecording && recognition) {
+                    recognition.continuous = false;
+                    recognition.interimResults = true;
+                    try { recognition.start(); } catch (e) {}
+                }
+            }, 300);
         }
     };
 
@@ -5642,7 +5651,7 @@ async function parseCommand(rawText) {
             setTimeout(() => {
                 if (isConfirmStage && !isRecording && recognition) {
                     recognition.continuous = false;
-                    recognition.interimResults = false;
+                    recognition.interimResults = true;
                     try { recognition.start(); } catch (e) {}
                 }
             }, 280);
