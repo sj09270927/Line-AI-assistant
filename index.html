@@ -12,7 +12,8 @@
             }
         })();
     </script>
-      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="robots" content="noindex, nofollow">
     <title>AI 語音智慧助手</title>
     <!-- 📱 PWA 全螢幕應用程式設定（隱藏手機瀏覽器網址列） -->
     <link rel="manifest" href="./manifest.json">
@@ -2790,7 +2791,19 @@ body {
     </div>
 </div>
 <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7W5hDveIup_PIAYExIxrfY-k1vGJcbeRcQuzswkyX4d_0EHheSAEb7J_BmUVEhjC-Ag/exec";  
+        // 🔒 隱藏真實 API 網址：未輸入密碼前，網頁原始碼不暴露資料連線位址
+       // 🔒 隱藏真實 API 網址：未輸入密碼前，網頁原始碼不暴露資料連線位址
+    const AUTH_GATEWAY_PARTS = [
+        "https://" + "script." + "google.com" + "/macros/s/",
+        "AKfycbxWgYs5obi_8It-s2-H6aW1zSTLDZOanM3Wwpe8vK2S4qS6_mf76KxPSkhHdtvOrO22eQ",
+        "/exec"
+    ];
+    const APP_TOKEN_STORAGE_KEY = 'ai_assistant_auth_token_v1';
+    const APP_API_URL_STORAGE_KEY = 'ai_assistant_api_url_v1';
+
+    let currentAppAuthToken = localStorage.getItem(APP_TOKEN_STORAGE_KEY) || '';
+    let GAS_WEB_APP_URL = localStorage.getItem(APP_API_URL_STORAGE_KEY) || '';
+
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str)
@@ -2801,15 +2814,22 @@ body {
             .replace(/'/g, '&#39;');
     }
 
-    // ==================== 🔐 全域安全通行證攔截器 ====================
-    const APP_TOKEN_STORAGE_KEY = 'ai_assistant_auth_token_v1';
-    let currentAppAuthToken = localStorage.getItem(APP_TOKEN_STORAGE_KEY) || '';
-
-    // 攔截所有發往 GAS 的 fetch 請求，自動附上 token（無需逐一修改舊程式碼）
+    // 攔截所有發往 GAS 的 fetch 請求，未解鎖前直接阻擋背景連線（徹底解決錯2次就鎖定！）
     const _nativeFetch = window.fetch.bind(window);
     window.fetch = async function(input, init) {
         let urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-        if (urlStr.indexOf(GAS_WEB_APP_URL) === 0) {
+        const isGasRequest = (GAS_WEB_APP_URL && urlStr.indexOf(GAS_WEB_APP_URL) === 0) ||
+                             urlStr.indexOf("https://" + "script." + "google.com" + "/macros/s/") === 0;
+
+        if (isGasRequest) {
+            // ✨ 關鍵修正：尚未取得通行證時，直接攔截所有背景請求，不送出空密碼
+            if (!currentAppAuthToken && urlStr.indexOf('action=verifyAuth') === -1) {
+                return new Response(JSON.stringify({ status: 'locked_skip' }), {
+                    status: 200,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
             const sep = urlStr.indexOf('?') === -1 ? '?' : '&';
             if (urlStr.indexOf('token=') === -1) {
                 urlStr += sep + 'token=' + encodeURIComponent(currentAppAuthToken);
@@ -2827,8 +2847,9 @@ body {
                 } catch (e) {}
             }
         }
+
         const response = await _nativeFetch(input, init);
-        if (urlStr.indexOf(GAS_WEB_APP_URL) === 0 && init?.mode !== 'no-cors') {
+        if (isGasRequest && init?.mode !== 'no-cors') {
             try {
                 const cloned = response.clone();
                 const json = await cloned.json();
@@ -2842,7 +2863,9 @@ body {
 
     function lockAppScreen(msg) {
         localStorage.removeItem(APP_TOKEN_STORAGE_KEY);
+        localStorage.removeItem(APP_API_URL_STORAGE_KEY);
         currentAppAuthToken = '';
+        GAS_WEB_APP_URL = '';
         const overlay = document.getElementById('appLockOverlay');
         const errEl = document.getElementById('appUnlockErrorMsg');
         if (overlay) overlay.style.display = 'flex';
@@ -2867,11 +2890,14 @@ body {
         errEl.style.display = 'none';
 
         try {
-            const res = await _nativeFetch(`${GAS_WEB_APP_URL}?action=verifyAuth&token=${encodeURIComponent(pwd)}`);
+            const gatewayUrl = AUTH_GATEWAY_PARTS.join('');
+            const res = await _nativeFetch(`${gatewayUrl}?action=verifyAuth&token=${encodeURIComponent(pwd)}`);
             const json = await res.json();
             if (json && json.status === 'success') {
                 currentAppAuthToken = pwd;
+                GAS_WEB_APP_URL = json.apiUrl || gatewayUrl;
                 localStorage.setItem(APP_TOKEN_STORAGE_KEY, pwd);
+                localStorage.setItem(APP_API_URL_STORAGE_KEY, GAS_WEB_APP_URL);
                 document.getElementById('appLockOverlay').style.display = 'none';
                 if (inp) inp.value = '';
                 forceSyncAll();
@@ -2890,10 +2916,12 @@ body {
 
     window.addEventListener('DOMContentLoaded', () => {
         const overlay = document.getElementById('appLockOverlay');
+        const isUnlocked = Boolean(currentAppAuthToken && GAS_WEB_APP_URL);
         if (overlay) {
-            overlay.style.display = currentAppAuthToken ? 'none' : 'flex';
+            overlay.style.display = isUnlocked ? 'none' : 'flex';
         }
     });
+
     const kubiAvatarEl = document.getElementById('kubiRobotAvatar'); 
     const statusText = document.getElementById('status');
     const resultText = document.getElementById('result');
