@@ -5024,6 +5024,8 @@ function toggleVoiceBtnClick() {
     }
 }
 function stopSpeakingNow() {
+    clearInterval(window._ttsKeepAliveTimer);
+    window._activeUtterance = null;
     if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
     }
@@ -5049,16 +5051,30 @@ function speak(message, callback) {
         }
         lastSpokenMessageCache = cleanSpeechText;
         const utterance = new SpeechSynthesisUtterance(cleanSpeechText);
+        window._activeUtterance = utterance;
         const isEng = /^[A-Za-z0-9\s.,!?'"-]+$/.test(cleanSpeechText);
         utterance.lang = isEng ? 'en-US' : 'zh-TW';
         utterance.rate = 1.0;
 
+        clearInterval(window._ttsKeepAliveTimer);
+        window._ttsKeepAliveTimer = setInterval(() => {
+            if (!window.speechSynthesis.speaking) {
+                clearInterval(window._ttsKeepAliveTimer);
+                return;
+            }
+            window.speechSynthesis.resume();
+        }, 2500);
+
         updateVoiceIconButtons(true);
         utterance.onend = () => {
+            clearInterval(window._ttsKeepAliveTimer);
+            window._activeUtterance = null;
             updateVoiceIconButtons(false);
             if (callback) callback();
         };
         utterance.onerror = () => {
+            clearInterval(window._ttsKeepAliveTimer);
+            window._activeUtterance = null;
             updateVoiceIconButtons(false);
         };
         window.speechSynthesis.speak(utterance);
