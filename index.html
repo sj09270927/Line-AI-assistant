@@ -3521,7 +3521,7 @@ body {
         const banner = document.getElementById('wishStageGuideBanner');
         const hint = document.getElementById('wishStageHintText');
         if (banner) {
-            banner.style.display = 'block';
+            banner.style.display = 'none';
             banner.innerText = `⏸️ 已暫停練習（目前進度 ${practiceState.currentCount} / ${practiceState.targetCount}）`;
         }
         if (hint) hint.innerText = "— 點擊酷比可繼續練習 —";
@@ -3544,23 +3544,17 @@ body {
 
         const banner = document.getElementById('wishStageGuideBanner');
         const hint = document.getElementById('wishStageHintText');
-        if (banner) banner.style.display = 'block';
+        if (banner) banner.style.display = 'none';
         if (hint) hint.innerText = "— 練習中（再點一下酷比可暫停） —";
 
         runNext369Round();
     }
 
-    function runNext369Round() {
+        function runNext369Round() {
         if (!practiceState.active) return;
         const roundNum = practiceState.currentCount + 1;
-        const hintMsg = `第 ${roundNum} / ${practiceState.targetCount} 次：請聆聽酷比示範，聽到「叮」聲後跟著唸...`;
-
         const banner = document.getElementById('wishStageGuideBanner');
-        if (banner) banner.innerText = hintMsg;
-        const fsHint = document.getElementById('fsPracticeHint');
-        const fsManualRow = document.getElementById('fsManualStopRow');
-        if (fsHint) fsHint.innerText = hintMsg;
-        if (fsManualRow) fsManualRow.style.display = 'flex';
+        if (banner) banner.style.display = 'none';
 
         const wishSentence = currentSoulData.wishText || "我值得擁有健康、豐盛與充滿愛的美好生活！";
         const leadText = roundNum === 1 ? (`我們開始第1次練習，請跟我一起說：${wishSentence}`) : (`第${roundNum}次：${wishSentence}`);
@@ -3568,10 +3562,7 @@ body {
         speak(leadText, () => {
             if (!practiceState.active) return;
             playDingSound();
-            const speakNowMsg = `🎙️ 請大聲覆誦您的願想（第 ${roundNum} / ${practiceState.targetCount} 次）...`;
-            if (banner) banner.innerText = speakNowMsg;
-            if (fsHint) fsHint.innerText = speakNowMsg;
-
+            setKubiVisualState('listening');
             if (recognition) {
                 recognition.continuous = false;
                 recognition.interimResults = false;
@@ -3586,9 +3577,9 @@ body {
             const clean = (spoken || '').replace(/[？?！!。，,\s啊呀哦喔呢吧嘛]/g, '');
             const banner = document.getElementById('wishStageGuideBanner');
             const hint = document.getElementById('wishStageHintText');
+            if (banner) banner.style.display = 'none';
             if (/不|沒有|免|取消|算了/.test(clean)) {
                 setKubiVisualState('idle');
-                if (banner) banner.style.display = 'none';
                 if (hint) hint.innerText = "— 收到！謝謝！ —";
                 speak("收到！謝謝！");
             } else if (/是|要|好|對|重來|再練|可以/.test(clean)) {
@@ -3598,26 +3589,14 @@ body {
                 start369Practice(info.period, info.target, 0);
             } else {
                 setKubiVisualState('idle');
-                if (banner) banner.style.display = 'none';
-                if (hint) hint.innerText = "— 點擊酷比開始願想顯化練習 —";
+                if (hint) hint.innerText = "— 點擊紫衣酷比開始願想顯化練習 —";
             }
             return;
         }
 
         if (!practiceState.active) return;
-        const heardMsg = `🎙️ 聽到您說：「${spoken}」`;
-        const banner = document.getElementById('wishStageGuideBanner');
-        if (banner) banner.innerText = heardMsg;
-        const fsHeard = document.getElementById('fsPracticeHeard');
-        if (fsHeard) fsHeard.innerText = heardMsg;
-
         if (spoken && spoken.trim().length >= 2) {
             advance369Count();
-        } else {
-            const retryMsg = "沒聽清楚，請再唸一次或點擊電池手動 +1 喔！";
-            if (banner) banner.innerText = retryMsg;
-            const fsHint = document.getElementById('fsPracticeHint');
-            if (fsHint) fsHint.innerText = retryMsg;
         }
     }
 
@@ -3652,24 +3631,16 @@ body {
 
         const banner = document.getElementById('wishStageGuideBanner');
         const hint = document.getElementById('wishStageHintText');
-        if (banner) banner.innerText = "🎉 太棒了！本時段已將心靈充飽電，正在接收宇宙暖心迴響...";
+        if (banner) banner.style.display = 'none';
         if (hint) hint.innerText = "— 點擊電池可清空重新練習 —";
-
-        const fsManualRow = document.getElementById('fsManualStopRow');
-        const fsHint = document.getElementById('fsPracticeHint');
-        if (fsManualRow) fsManualRow.style.display = 'none';
-        if (fsHint) fsHint.innerText = '✨ 恭喜圓滿完成本時段練習！能量已傳遞給宇宙！';
 
         setWishBatteryDoneCount(finishedPeriod, finishedCount);
         renderWishBatteryUI();
 
-        const fsBadge = document.getElementById('fs-badge-' + finishedPeriod);
-        if (fsBadge) fsBadge.innerText = finishedCount + ' / ' + finishedCount + ' ✨';
-
         const guideCard = document.getElementById('wishAiGuideCard');
         const guideText = document.getElementById('wishAiGuideText');
-        guideCard.style.display = 'block';
-        guideText.innerText = "✨ 恭喜完成本時段顯化練習！AI 正在為您撰寫專屬能量回饋...";
+        if (guideCard) guideCard.style.display = 'none';
+        if (guideText) guideText.innerText = "";
 
         speak("太棒了！您已經圓滿完成本次顯化練習，願美好的能量陪伴您一整天！");
 
@@ -3687,7 +3658,6 @@ body {
             setTimeout(() => {
                 fetchSoulData().then(() => {
                     if (currentSoulData.progress && currentSoulData.progress.lastGuide) {
-                        if (banner) banner.innerText = "✨ " + currentSoulData.progress.lastGuide;
                         speak(currentSoulData.progress.lastGuide);
                     }
                 });
@@ -3709,11 +3679,6 @@ body {
         const hint = document.getElementById('wishStageHintText');
         if (banner) banner.style.display = 'none';
         if (hint) hint.innerText = "— 點擊紫衣酷比開始願想顯化練習 —";
-
-        const fsManualRow = document.getElementById('fsManualStopRow');
-        const fsHint = document.getElementById('fsPracticeHint');
-        if (fsManualRow) fsManualRow.style.display = 'none';
-        if (fsHint) fsHint.innerText = '已停止練習，隨時可重新開始';
     }
 function openFullscreenVision() {
     const fsModal = document.getElementById('fullscreenVisionModal');
@@ -3722,15 +3687,11 @@ function openFullscreenVision() {
         fsModal.style.backgroundImage = "url('" + currentSoulData.wishImage + "')";
     }
     fsText.innerText = currentSoulData.wishText || "我值得擁有健康、豐盛與充滿愛的美好生活！";
-    const p = currentSoulData.progress || { morning: 0, afternoon: 0, evening: 0 };
-    document.getElementById('fs-badge-morning').innerText = p.morning + " / 3";
-    document.getElementById('fs-badge-afternoon').innerText = p.afternoon + " / 6";
-    document.getElementById('fs-badge-evening').innerText = p.evening + " / 9";
+    fsModal.classList.remove('pure-photo-mode');
     fsModal.style.display = 'flex';
 }
 
 function closeFullscreenVision() {
-    stop369Practice();
     document.getElementById('fullscreenVisionModal').style.display = 'none';
 }
     // ==================== ✨ YouTube 背景輕音樂播放器（純播聲音＋開關控制） ====================
@@ -4735,10 +4696,9 @@ function speakGratitudeAiReply() {
     const txt = replyEl ? replyEl.innerText.trim() : '';
     if (txt) speak(txt);
 }
-
     function updateVoiceIconButtons(isPlaying) {
     isVoiceCurrentlySpeaking = isPlaying;
-    ['kubiRobotAvatar', 'gratitudeStageKubi', 'wishKubiAvatar', 'chantMasterKubi'].forEach(id => {
+    ['kubiRobotAvatar', 'gratitudeStageKubi', 'wishStageKubi', 'chantMasterKubi'].forEach(id => {
 
         const robotEl = document.getElementById(id);
         if (!robotEl) return;
@@ -4868,13 +4828,14 @@ function formatQuantityWithX(str) {
 
 function localFallbackParse(text) {
     const items = [];
-        // 若使用者刻意唸出「逗號」合併同張發票的多個金額品項（例如：豆干44元，香菇100元）
+    // 支援「唸逗號」或「不唸逗號直接連講多筆品項金額」（例如：香菇100元豆干44元 / 豆干44元，香菇100元）
+    const normalizedMulti = text.replace(/(\d+\s*(?:元|塊|塊錢))(?!\s*[，,])/g, '$1，').replace(/，+$/, '');
     const multiPartRegex = /(.+?\d+\s*(?:元|塊|塊錢))\s*[，,]\s*(.+\d+\s*(?:元|塊|塊錢).*)/;
-    const isSameReceipt = multiPartRegex.test(text) && !/順便|還有|另外|提醒|叫我|通知/.test(text);
+    const isSameReceipt = multiPartRegex.test(normalizedMulti) && !/順便|還有|另外|提醒|叫我|通知/.test(normalizedMulti);
     if (isSameReceipt) {
         let totalAmt = 0;
         const partLabels = [];
-        const rawParts = text.split(/[，,]/).map(s => s.trim()).filter(Boolean);
+        const rawParts = normalizedMulti.split(/[，,]/).map(s => s.trim()).filter(Boolean);
         rawParts.forEach(part => {
             const m = part.match(/(\d+)\s*(?:元|塊|塊錢)/);
             if (m) {
@@ -4892,7 +4853,6 @@ function localFallbackParse(text) {
             return items;
         }
     }
-
     const normalizedText = text.replace(/(\d+\s*(?:元|塊|塊錢))(?!\s*[，,])/g, '$1，');
     const clauses = normalizedText.split(/順便|還有|另外|，|,/).map(s => s.trim()).filter(Boolean);
 
@@ -5253,37 +5213,42 @@ async function parseCommand(rawText) {
         return;
     }
 
-    // 2. 優先呼叫後端 Gemini 智慧拆解，若雲端未回傳則自動啟用本地複合解析備援
-    statusText.innerText = "🧠 Gemini AI 正在理解您的指令...";
+     // 2. 若同一句話包含「多個金額品項」（如：香菇100元豆干44元），優先用本地精準合併拆解，避免雲端削掉最後一項金額
     let items = [];
-    try {
-        const res = await fetch(`${GAS_WEB_APP_URL}?action=parseVoice&text=${encodeURIComponent(text)}`);
-        const resJson = await res.json();   
-      if (resJson && resJson.status === 'success' && Array.isArray(resJson.items) && resJson.items.length > 0) {
-        const forceSyncCal = /日曆|日程|記錄|掛號|檢查|預約/.test(text);
-        const billMonthMatch = text.match(/((?:\d{1,2}|[一二三四五六七八九十]{1,2})月份?)(?=\s*[^\d\s]*(?:費|帳單|稅|房租|管理費|保險))/);
-        const billMonthPrefix = billMonthMatch ? billMonthMatch[1] : '';
+    const hasMultiAmountsInOneReceipt = /(.+?\d+\s*(?:元|塊|塊錢)).+?(\d+\s*(?:元|塊|塊錢))/.test(text) && !/順便|還有|另外|提醒|叫我|通知/.test(text);
+    if (hasMultiAmountsInOneReceipt) {
+        items = localFallbackParse(text);
+    }
 
-            items = resJson.items.map(it => {
-                let updatedContent = it.content || '';
-                if (it.mode === 'expense') {
-                    // 嚴格剝除「數字 + 元/塊/塊錢」（絕不誤刪「肉圓、湯圓」等文字）
-                    updatedContent = updatedContent.replace(/\s*\d+\s*(?:元|塊錢|塊)\s*$/g, '').trim();
-                    if (billMonthPrefix && !updatedContent.includes('月')) {
-                        updatedContent = billMonthPrefix + updatedContent;
+    if (items.length === 0) {
+        statusText.innerText = "🧠 Gemini AI 正在理解您的指令...";
+        try {
+            const res = await fetch(`${GAS_WEB_APP_URL}?action=parseVoice&text=${encodeURIComponent(text)}`);
+            const resJson = await res.json();
+            if (resJson && resJson.status === 'success' && Array.isArray(resJson.items) && resJson.items.length > 0) {
+                const forceSyncCal = /日曆|日程|記錄|掛號|檢查|預約/.test(text);
+                const billMonthMatch = text.match(/((?:\d{1,2}|[一二三四五六七八九十]{1,2})月份?)(?=\s*[^\d\s]*(?:費|帳單|稅|房租|管理費|保險))/);
+                const billMonthPrefix = billMonthMatch ? billMonthMatch[1] : '';
+
+                items = resJson.items.map(it => {
+                    let updatedContent = it.content || '';
+                    if (it.mode === 'expense') {
+                        updatedContent = updatedContent.replace(/\s*\d+\s*(?:元|塊錢|塊)\s*$/g, '').trim();
+                        if (billMonthPrefix && !updatedContent.includes('月')) {
+                            updatedContent = billMonthPrefix + updatedContent;
+                        }
                     }
-                }
-                return {
-                    ...it,
-                    content: updatedContent,
-                    ...(it.mode === 'reminder' && forceSyncCal ? { syncCalendar: true } : {}),
-                    rawText: text
-                };
-            });
+                    return {
+                        ...it,
+                        content: updatedContent,
+                        ...(it.mode === 'reminder' && forceSyncCal ? { syncCalendar: true } : {}),
+                        rawText: text
+                    };
+                });
+            }
+        } catch (err) {
+            console.log("Gemini 語意解析改用本地備援:", err);
         }
-
-    } catch (err) {
-        console.log("Gemini 語意解析改用本地備援:", err);
     }
 
     if (items.length === 0) {
@@ -9775,50 +9740,26 @@ window.addEventListener('DOMContentLoaded', () => {
 
 </script>
 
-<!-- ✨ 全螢幕高清願景板與 369 沉浸練習視窗 -->
+<!-- ✨ 全螢幕高清願景板沉浸賞圖視窗 -->
 <div class="fullscreen-vision-modal" id="fullscreenVisionModal" onclick="togglePurePhotoMode(event)">
     <div class="fullscreen-vision-shade"></div>
     <div class="fullscreen-vision-top" style="display: flex; justify-content: space-between; align-items: center;">
         <span style="background: rgba(0,0,0,0.45); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;">
             ✨ 沉浸顯化模式
         </span>
-            <div style="display: flex; gap: 8px; align-items: center;">
-        <button type="button" class="music-wave-btn" id="fsMusicToggleBtn" onclick="toggleWishMusic(event)" title="播放/暫停背景音樂"></button>
-        <button onclick="closeFullscreenVision()" style="background: rgba(255,255,255,0.25); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.5); color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; cursor: pointer;">
-            ✕
-        </button>
-    </div>        
-
-  </div>
-    <div class="fullscreen-vision-mid">
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="music-wave-btn" id="fsMusicToggleBtn" onclick="toggleWishMusic(event)" title="播放/暫停背景音樂"></button>
+            <button onclick="closeFullscreenVision()" style="background: rgba(255,255,255,0.25); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.5); color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; cursor: pointer;">
+                ✕
+            </button>
+        </div>
+    </div>
+    <div class="fullscreen-vision-mid" style="margin: auto 0;">
         <div class="fullscreen-vision-text" id="fullscreenWishText"></div>
     </div>
-
-    <div class="fullscreen-vision-bottom" style="display: flex; flex-direction: column; gap: 12px;">
-        <div id="fsPracticeStatusBox" style="background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px); border-radius: 18px; padding: 14px; text-align: center; border: 1px solid rgba(255,255,255,0.25);">
-            <div id="fsPracticeHint" style="font-size: 0.92rem; color: #fde047; font-weight: 700;">點擊下方時段開始看著圖片覆誦練習</div>
-            <div id="fsPracticeHeard" style="font-size: 0.84rem; color: #e2e8f0; margin-top: 4px;">準備就緒</div>
-        </div>
-        <div class="practice-369-grid">
-            <button class="practice-btn" onclick="start369Practice('morning', 3)">
-                <span class="practice-period-label">🌅 早間 3 次</span>
-                <span class="practice-count-badge" id="fs-badge-morning">0 / 3</span>
-            </button>
-            <button class="practice-btn" onclick="start369Practice('afternoon', 6)">
-                <span class="practice-period-label">☀️ 午間 6 次</span>
-                <span class="practice-count-badge" id="fs-badge-afternoon">0 / 6</span>
-            </button>
-            <button class="practice-btn" onclick="start369Practice('evening', 9)">
-                <span class="practice-period-label">🌙 晚間 9 次</span>
-                <span class="practice-count-badge" id="fs-badge-evening">0 / 9</span>
-            </button>
-        </div>
-        <div id="fsManualStopRow" style="display: none; gap: 10px;">
-            <button class="action-btn" style="background: #8b5cf6; padding: 10px;" onclick="manualCount369Step()">✅ 手動完成 1 次</button>
-            <button class="action-btn" style="background: #64748b; padding: 10px;" onclick="stop369Practice()">停止</button>
-        </div>
-    </div>
+    <div class="fullscreen-vision-bottom" style="height: 16px;"></div>
 </div>
+
 <!-- 隱藏版 YouTube 純背景音樂播放器 -->
 <div id="ytHiddenPlayerWrap" style="position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; z-index: -1;">
     <div id="ytAudioPlayer"></div>
