@@ -2791,6 +2791,16 @@ body {
 </div>
 <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7W5hDveIup_PIAYExIxrfY-k1vGJcbeRcQuzswkyX4d_0EHheSAEb7J_BmUVEhjC-Ag/exec";  
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     // ==================== 🔐 全域安全通行證攔截器 ====================
     const APP_TOKEN_STORAGE_KEY = 'ai_assistant_auth_token_v1';
     let currentAppAuthToken = localStorage.getItem(APP_TOKEN_STORAGE_KEY) || '';
