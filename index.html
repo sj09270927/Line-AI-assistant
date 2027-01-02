@@ -1459,7 +1459,7 @@
 /* 1. 頂部三欄並排：左(三條線選單) - 中(問候語居中) - 右(雙曆小方卡) */
 .header-section {
     display: flex !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     justify-content: space-between !important;
     gap: 8px;
     padding-top: 2px !important;
@@ -2380,8 +2380,7 @@ body {
             </div>
         </div>
     </div>
-
-    <!-- ✨ 分頁 4：願想顯化與 369 語音練習（極簡漢堡選單 ＋ 動態彩色音浪鈕） -->
+       <!-- ✨ 分頁 4：願想顯化與 369 語音練習（紫衣酷比舞台中央 ＋ 立式願想電池） -->
     <div id="page-wish" class="page-section" style="display: none;">
         <div class="vision-board-full" id="visionBoardContainer">
             <div class="vision-board-overlay"></div>
@@ -2390,59 +2389,59 @@ body {
                 <button type="button" onclick="openWishDrawer()" title="開啟願想設定選單" style="background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(6px); border: 1.5px solid rgba(255, 255, 255, 0.9); color: #5b21b6; width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.12rem; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);">
                     <i class="fa-solid fa-bars"></i>
                 </button>
+                <div id="wishPeriodStatusPill" style="background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(6px); color: #5b21b6; padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,0.12);">
+                    🌅 早間顯化 (0/3)
+                </div>
                 <button type="button" class="music-wave-btn" id="wishMusicToggleBtn" onclick="toggleWishMusic(event)" title="播放/暫停背景音樂"></button>
             </div>
+
             <div class="vision-board-center">
                 <div class="vision-affirmation-text" id="visionAffirmationDisplay">
                     我值得擁有健康、豐盛與充滿愛的美好生活！
                 </div>
             </div>
 
-            <div class="vision-board-bottom">
-                <div style="font-size: 0.82rem; text-align: center; margin-bottom: 6px; opacity: 0.95; text-shadow: 0 1px 4px rgba(0,0,0,0.6);">
-                    🎙️ 點擊下方時段，跟著 AI 語音引導覆誦練習
+            <!-- 舞台下方正中央：紫衣酷比 ＋ 左下方立式顯化電池桶 -->
+            <div class="vision-board-bottom" style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding-bottom: 2px;">
+                <div id="wishStageGuideBanner" style="display: none; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); color: #4c1d95; border: 1.5px solid #c4b5fd; border-radius: 14px; padding: 6px 12px; font-size: 0.82rem; font-weight: 700; text-align: center; max-width: 92%; box-shadow: 0 4px 14px rgba(109, 40, 217, 0.22);">
+                    準備開始引導...
                 </div>
-                <div class="practice-369-grid">
-                    <button class="practice-btn" id="btn-practice-morning" onclick="start369Practice('morning', 3)">
-                        <span class="practice-period-label">🌅 早間練習</span>
-                        <span class="practice-count-badge" id="badge-morning">0 / 3 次</span>
-                    </button>
-                    <button class="practice-btn" id="btn-practice-afternoon" onclick="start369Practice('afternoon', 6)">
-                        <span class="practice-period-label">☀️ 午間練習</span>
-                        <span class="practice-count-badge" id="badge-afternoon">0 / 6 次</span>
-                    </button>
-                      <button class="practice-btn" id="btn-practice-evening" onclick="start369Practice('evening', 9)">
-                        <span class="practice-period-label">🌙 晚間練習</span>
-                        <span class="practice-count-badge" id="badge-evening">0 / 9 次</span>
-                    </button>
+
+                <div style="position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 150px;">
+                    <!-- 紫衣酷比正中央（與首頁/感恩/唸佛同比例 126x146） -->
+                    <div class="robot-wrapper" id="wishStageKubi" role="button" tabindex="0" onclick="handleWishStageKubiClick()" title="點擊紫衣酷比開始／暫停顯化練習" style="z-index: 3;"></div>
+
+                    <!-- 酷比揮手左手下方（畫面右側偏下）：立式願想電池狀態桶 -->
+                    <div id="wishBatteryContainer" onclick="handleWishBatteryClick()" title="點擊電池可手動 +1 格（滿格時點擊可清空重練）" style="position: absolute; right: calc(50% - 106px); bottom: 12px; display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 4; user-select: none;">
+                        <!-- 電池正極凸頭 -->
+                        <div style="width: 16px; height: 5px; background: #9333ea; border-radius: 3px 3px 0 0; border: 1.5px solid rgba(255,255,255,0.9); border-bottom: none;"></div>
+                        <!-- 電池外框桶身（固定高度 84px，內部動態切 3 / 6 / 9 格） -->
+                        <div id="wishBatteryCellsWrapper" style="width: 34px; height: 84px; background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(4px); border: 2px solid #9333ea; border-radius: 8px; padding: 2.5px; display: flex; flex-direction: column-reverse; gap: 2px; box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28);">
+                        </div>
+                        <span id="wishBatteryTextBadge" style="margin-top: 3px; font-size: 0.72rem; font-weight: 900; color: #ffffff; background: rgba(109, 40, 217, 0.85); padding: 1px 6px; border-radius: 8px; white-space: nowrap;">0/3</span>
+                    </div>
+                </div>
+
+                <div id="wishStageHintText" style="font-size: 0.8rem; font-weight: 800; color: #5b21b6; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(4px); padding: 3px 12px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+                    — 點擊紫衣酷比開始顯化練習 —
                 </div>
             </div>
         </div>
-     <!-- 369 語音引導進行中面板（點擊早/午/晚練習時自動浮現） -->
-        <div class="practice-active-panel" id="practiceActivePanel" style="display: none;">
-            <div style="font-size: 0.92rem; font-weight: 800; color: #6d28d9;" id="practiceStageTitle">🌅 早間顯化練習</div>
-            <div style="display: flex; align-items: center; justify-content: center; gap: 16px; margin: 8px 0;">
-                <div class="robot-wrapper mini-kubi-box" id="wishKubiAvatar" title="酷比陪您一起 369 顯化練習"></div>
-                <div class="breath-ring" id="practiceCounterRing" style="margin: 0;">1 / 3</div>
-            </div>
 
-            <div id="practiceGuideHint" style="font-size: 0.92rem; color: #334155; font-weight: 600; margin-bottom: 6px;">請聆聽 AI 示範，聽到「叮」聲後跟著大聲唸出願想...</div>
-            <div id="practiceSpeechHeard" style="font-size: 0.85rem; color: #7c3aed; background: #f3e8ff; padding: 6px 10px; border-radius: 10px; margin-bottom: 10px;">等待您的聲音...</div>
-            <div style="display: flex; gap: 8px;">
-                <button class="action-btn" style="background: #8b5cf6; flex: 1;" onclick="manualCount369Step()">✅ 我唸完了（手動 +1）</button>
-                <button class="action-btn" style="background: #94a3b8; flex: 0.45;" onclick="stop369Practice()">停止</button>
-            </div>
+        <!-- 隱藏舊版浮動面板相容 DOM（避免其他函式存取報錯） -->
+        <div id="practiceActivePanel" style="display: none;">
+            <span id="practiceStageTitle"></span>
+            <span id="practiceCounterRing"></span>
+            <span id="practiceGuideHint"></span>
+            <span id="practiceSpeechHeard"></span>
         </div>
 
-        <!-- AI 暖心能量回饋卡 -->
+    <!-- AI 暖心能量回饋卡 -->
         <div class="card" id="wishAiGuideCard" style="display: none; background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); border: 1px solid #ddd6fe;">
             <div style="font-size: 0.88rem; font-weight: 800; color: #5b21b6; margin-bottom: 4px;">✨ 宇宙顯化能量回饋：</div>
             <div id="wishAiGuideText" style="font-size: 0.92rem; color: #4c1d95; line-height: 1.5;"></div>
         </div>
     </div>
-
-    <!-- 分頁 5：記帳統計（支援手動記一筆、點明細編輯刪除、同步雙人日曆與分類管理） -->
-
 
     <!-- 分頁 5：記帳統計（支援手動記一筆、點明細編輯刪除、同步雙人日曆與分類管理） -->
     <div id="page-stats" class="page-section" style="display: none;">
@@ -2999,8 +2998,8 @@ body {
         ].join('');
     }
 
-    function setKubiVisualState(state) {
-        ['kubiRobotAvatar', 'gratitudeStageKubi', 'wishKubiAvatar', 'chantMasterKubi'].forEach(id => {
+        function setKubiVisualState(state) {
+        ['kubiRobotAvatar', 'gratitudeStageKubi', 'wishStageKubi', 'chantMasterKubi'].forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
             el.classList.remove('is-speaking', 'is-listening');
@@ -3014,8 +3013,8 @@ body {
         if (gStageEl) gStageEl.innerHTML = createBadgeKubiSvg('kubiGoldStage', '#fbbf24', '#d97706', '#fffbeb', '#fef3c7', '＋', '16');
         const cMasterEl = document.getElementById('chantMasterKubi');
         if (cMasterEl) cMasterEl.innerHTML = createBadgeKubiSvg('kubiMonkGold', '#f59e0b', '#b45309', '#fffbeb', '#fde68a', '＋1', '11');
-        const wEl = document.getElementById('wishKubiAvatar');
-        if (wEl) wEl.innerHTML = createDressedKubiSvg('kubiPurple', '#c084fc', '#7c3aed', '#faf5ff', '#f3e8ff');
+        const wStageEl = document.getElementById('wishStageKubi');
+        if (wStageEl) wStageEl.innerHTML = createDressedKubiSvg('kubiPurpleStage', '#c084fc', '#7c3aed', '#faf5ff', '#f3e8ff');
     })();
 
      window.addEventListener('DOMContentLoaded', () => {
@@ -3331,382 +3330,246 @@ body {
        }
    } // ⬅️ 這是 function renderSoulUI() 結束的大括號
 
-    function update369ButtonUI(period, doneCount, targetCount) {
-        const btn = document.getElementById('btn-practice-' + period);
-        const badge = document.getElementById('badge-' + period);
-        if (badge) {
-            badge.innerText = doneCount >= targetCount ? `已完成 ${targetCount}/${targetCount} ✨` : `${doneCount} / ${targetCount} 次`;
-        }
-        if (btn) {
-            if (doneCount >= targetCount) btn.classList.add('done');
-            else btn.classList.remove('done');
-        }
-    }
+    // ==================== ✨ 願想四時段立式電池與紫衣酷比互動引擎 ====================
+    let isWishReplayAskStage = false;
 
-    // ==================== ✨ 感恩紀錄：新增 / 修改 / 刪除（連動首頁與試算表） ====================
-    function openAddGratitudeModal() {
-        document.getElementById('gratitudeModalHeading').innerText = "➕ 新增今日感恩微光";
-        document.getElementById('editGratitudeRowNum').value = "";
-        document.getElementById('editGratitudeIndex').value = "-1";
-        document.getElementById('modalGratitudeTime').innerText = "⏰ 記錄時間：現在";
-        document.getElementById('modalGratitudeTextarea').value = "";
-        document.getElementById('modalGratitudeAiWrap').style.display = "none";
-        document.getElementById('btnDeleteGratitude').style.display = "none";
-        document.getElementById('gratitudeDetailModal').style.display = 'flex';
-    }
-
-    function openGratitudeModal(index) {
-        const list = currentSoulData.todayGratitudes || [];
-        const item = list[index];
-        if (!item) return;
-
-        document.getElementById('gratitudeModalHeading').innerText = "✏️ 編輯感恩微光紀錄";
-        document.getElementById('editGratitudeRowNum').value = item.rowNum || "";
-        document.getElementById('editGratitudeIndex').value = index;
-        document.getElementById('modalGratitudeTime').innerText = `⏰ 記錄時間：${item.time || '今日'}`;
-        document.getElementById('modalGratitudeTextarea').value = item.content;
-        document.getElementById('modalGratitudeAiWrap').style.display = "block";
-        document.getElementById('modalGratitudeAiReply').innerText = item.aiReply || "暖心迴響＋已為您記錄感恩事項。";
-        document.getElementById('btnDeleteGratitude').style.display = "block";
-        document.getElementById('gratitudeDetailModal').style.display = 'flex';
-    }
-
-    function saveGratitudeRecord() {
-        const rowNum = document.getElementById('editGratitudeRowNum').value;
-        const idx = parseInt(document.getElementById('editGratitudeIndex').value, 10);
-        const newContent = document.getElementById('modalGratitudeTextarea').value.trim();
-        if (!newContent) {
-            alert("請輸入感恩內容喔！");
-            return;
-        }
-
-        const saveBtn = document.getElementById('btnSaveGratitude');
-        saveBtn.innerHTML = '⏳';
-        saveBtn.disabled = true;
-
-        if (!currentSoulData.todayGratitudes) currentSoulData.todayGratitudes = [];
-
-        if (idx >= 0 && currentSoulData.todayGratitudes[idx]) {
-            // 修改現有紀錄
-            currentSoulData.todayGratitudes[idx].content = newContent;
-            if (idx === 0) currentSoulData.latestGratitude = newContent;
-            localStorage.setItem('ai_assistant_soul_v1', JSON.stringify(currentSoulData));
-            renderSoulUI();
-
-            fetch(GAS_WEB_APP_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    mode: 'updateGratitude',
-                    rowNum: rowNum,
-                    content: newContent,
-                    regenAi: true
-                })
-            }).then(() => {
-                saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><i class="fa-solid fa-cloud-arrow-up"></i>';
-                saveBtn.disabled = false;
-                closeModal('gratitudeDetailModal');
-                setTimeout(() => fetchSoulData(), 1800);
-            });
-        } else {
-
-            // 手動新增紀錄
-            const nowTime = new Date().toTimeString().slice(0, 5);
-            currentSoulData.todayGratitudes.unshift({
-                rowNum: "",
-                time: nowTime,
-                content: newContent,
-                aiReply: "✨ 正在生成專屬暖心迴響..."
-            });
-            currentSoulData.latestGratitude = newContent;
-            localStorage.setItem('ai_assistant_soul_v1', JSON.stringify(currentSoulData));
-            renderSoulUI();
-
-                       fetch(GAS_WEB_APP_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    mode: 'addGratitude',
-                    content: newContent
-                })
-            }).then(() => {
-                saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><i class="fa-solid fa-cloud-arrow-up"></i>';
-                saveBtn.disabled = false;
-                closeModal('gratitudeDetailModal');
-                startGratitudeCosmicPolling(newContent);
-            });
-        }
-    }
-
-        let gratitudePollTimer = null;
-    function startGratitudeCosmicPolling(targetContent) {
-        clearInterval(gratitudePollTimer);
-        setKubiVisualState('listening');
-        const hintEl = document.getElementById('gratitudeKubiHint');
-        if (hintEl) hintEl.innerText = "📡 酷比正在接收宇宙暖心迴響...";
-
-        let attempts = 0;
-        let isChecking = false;
-        let hasDelivered = false;
-
-        gratitudePollTimer = setInterval(async () => {
-            if (isChecking || hasDelivered) return;
-            isChecking = true;
-            attempts++;
-            try {
-                await fetchSoulData();
-                if (hasDelivered) return;
-                const list = currentSoulData.todayGratitudes || [];
-                const matched = list.find(it => (it.content || '').trim() === targetContent.trim());
-                const aiReplyText = matched ? (matched.aiReply || '').trim() : '';
-
-                if (aiReplyText && !aiReplyText.includes('正在生成')) {
-                    hasDelivered = true;
-                    clearInterval(gratitudePollTimer);
-                    gratitudePollTimer = null;
-                    if (hintEl) hintEl.innerText = "🔊 酷比為您傳遞宇宙暖心迴響...";
-                    speak(aiReplyText, () => {
-                        setKubiVisualState('idle');
-                        if (hintEl) hintEl.innerText = "— 點擊酷比「＋」寫下感恩 —";
-                    });
-                } else if (attempts >= 8) {
-                    hasDelivered = true;
-                    clearInterval(gratitudePollTimer);
-                    gratitudePollTimer = null;
-                    setKubiVisualState('idle');
-                    if (hintEl) hintEl.innerText = "— 點擊酷比「＋」寫下感恩 —";
-                }
-            } finally {
-                isChecking = false;
-            }
-        }, 2000);
-    }
-
-    function handleGratitudeKubiClick() {
-        if (isVoiceCurrentlySpeaking) {
-            stopSpeakingNow();
-            clearInterval(gratitudePollTimer);
-            setKubiVisualState('idle');
-            const hintEl = document.getElementById('gratitudeKubiHint');
-            if (hintEl) hintEl.innerText = "— 點擊酷比「＋」寫下感恩 —";
-            return;
-        }
-        openAddGratitudeModal();
-    }
-
-    function deleteGratitudeRecord() {
-        const rowNum = document.getElementById('editGratitudeRowNum').value;
-        const idx = parseInt(document.getElementById('editGratitudeIndex').value, 10);
-        if (!confirm("確定要刪除這則感恩紀錄嗎？")) return;
-
-        if (idx >= 0 && currentSoulData.todayGratitudes) {
-            currentSoulData.todayGratitudes.splice(idx, 1);
-            currentSoulData.latestGratitude = currentSoulData.todayGratitudes.length > 0
-                ? currentSoulData.todayGratitudes[0].content
-                : "";
-            localStorage.setItem('ai_assistant_soul_v1', JSON.stringify(currentSoulData));
-            renderSoulUI();
-        }
-
-        closeModal('gratitudeDetailModal');
-
-        if (rowNum) {
-            fetch(GAS_WEB_APP_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    mode: 'deleteGratitude',
-                    rowNum: rowNum
-                })
-            }).then(() => {
-                setTimeout(() => fetchSoulData(), 1500);
-            });
-        }
-    }
-
-    function escapeHtml(str) {
-        if (!str) return "";
-        return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
-    }
-
-    // ==================== ✨ 願想圖文設定（含自動圖片壓縮） ====================
-    function openWishEditModal() {
-        document.getElementById('wishTextInput').value = currentSoulData.wishText || "";
-        pendingWishImageBase64 = currentSoulData.wishImage || "";
-        document.getElementById('wishEditModal').style.display = 'flex';
-        document.getElementById('wishMusicUrlInput').value = currentSoulData.wishMusic || "";
-    }
-
-        async function handleWishImageSelect(event) {
-        let file = event.target.files[0];
-        if (!file) return;
-
-        const saveBtn = document.getElementById('saveWishBtn');
-        const isHeic = /\.heic$|\.heif$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif';
-
-        if (isHeic && typeof heic2any === 'function') {
-            try {
-                if (saveBtn) {
-                    saveBtn.innerText = "⏳ 正在轉換手機照片格式...";
-                    saveBtn.disabled = true;
-                }
-                const convertedBlob = await heic2any({
-                    blob: file,
-                    toType: "image/jpeg",
-                    quality: 0.85
-                });
-                file = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
-            } catch (err) {
-                console.error("HEIC 轉換失敗:", err);
-                alert("⚠️ 此張 HEIC 照片無法直接轉換，請嘗試用手機截圖或另存為 JPG 後再選取喔！");
-                if (saveBtn) {
-                    saveBtn.innerText = "💾 儲存願想設定";
-                    saveBtn.disabled = false;
-                }
-                return;
-            }
-        }
-
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = new Image();
-            img.onload = function() {
-                const canvas = document.createElement('canvas');
-                const maxWidth = 1000;
-                const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
-                canvas.width = img.width * scale;
-                canvas.height = img.height * scale;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                pendingWishImageBase64 = canvas.toDataURL('image/jpeg', 0.82);
-                if (saveBtn) {
-                    saveBtn.innerText = "💾 儲存願想設定";
-                    saveBtn.disabled = false;
-                }
-            };
-            img.onerror = function() {
-                alert("⚠️ 圖片讀取失敗，請改選其他照片或截圖上傳！");
-                if (saveBtn) {
-                    saveBtn.innerText = "💾 儲存願想設定";
-                    saveBtn.disabled = false;
-                }
-            };
-            img.src = e.target.result;
+    function getWishCurrentTimeSlotInfo() {
+        const slot = getCurrentTimeSlotKey();
+        const map = {
+            morning:   { period: 'morning',   label: '🌅 早間顯化', target: 3 },
+            afternoon: { period: 'afternoon', label: '☀️ 午間顯化', target: 6 },
+            evening:   { period: 'evening',   label: '🌙 晚間顯化', target: 9 },
+            night:     { period: 'night',     label: '✨ 夜間顯化', target: 3 }
         };
-        reader.readAsDataURL(file);
+        return map[slot] || map.morning;
     }
 
-    function saveWishSettings() {
-        const newText = document.getElementById('wishTextInput').value.trim();
-        const newMusic = document.getElementById('wishMusicUrlInput').value.trim();
-        if (!newText) {
-            alert("請輸入您的願想肯定語文字喔！");
+    function getWishBatteryDoneCount(period) {
+        const todayStr = getTodayDateString();
+        const savedDate = localStorage.getItem('ai_wish_battery_date_v1');
+        if (savedDate !== todayStr) {
+            localStorage.setItem('ai_wish_battery_date_v1', todayStr);
+            localStorage.setItem('ai_wish_battery_counts_v1', JSON.stringify({ morning: 0, afternoon: 0, evening: 0, night: 0 }));
+            return 0;
+        }
+        try {
+            const localCounts = JSON.parse(localStorage.getItem('ai_wish_battery_counts_v1') || '{}');
+            const cloudVal = (currentSoulData.progress && Number(currentSoulData.progress[period])) || 0;
+            return Math.max(Number(localCounts[period]) || 0, cloudVal);
+        } catch (e) {
+            return 0;
+        }
+    }
+
+    function setWishBatteryDoneCount(period, val) {
+        const todayStr = getTodayDateString();
+        localStorage.setItem('ai_wish_battery_date_v1', todayStr);
+        let localCounts = {};
+        try { localCounts = JSON.parse(localStorage.getItem('ai_wish_battery_counts_v1') || '{}'); } catch (e) {}
+        localCounts[period] = val;
+        localStorage.setItem('ai_wish_battery_counts_v1', JSON.stringify(localCounts));
+        if (!currentSoulData.progress) currentSoulData.progress = { morning: 0, afternoon: 0, evening: 0, night: 0 };
+        currentSoulData.progress[period] = val;
+    }
+
+    function renderWishBatteryUI() {
+        const info = getWishCurrentTimeSlotInfo();
+        const doneCount = Math.min(getWishBatteryDoneCount(info.period), info.target);
+        const wrapper = document.getElementById('wishBatteryCellsWrapper');
+        const textBadge = document.getElementById('wishBatteryTextBadge');
+        const topPill = document.getElementById('wishPeriodStatusPill');
+
+        if (topPill) {
+            topPill.innerText = doneCount >= info.target
+                ? `${info.label} (圓滿 ${info.target}/${info.target} ✨)`
+                : `${info.label} (${doneCount}/${info.target})`;
+        }
+        if (textBadge) {
+            textBadge.innerText = `${doneCount}/${info.target}`;
+            textBadge.style.background = doneCount >= info.target ? '#7c3aed' : 'rgba(109, 40, 217, 0.85)';
+        }
+        if (!wrapper) return;
+
+        let cellsHtml = '';
+        for (let i = 1; i <= info.target; i++) {
+            const isFilled = i <= doneCount;
+            const cellBg = isFilled
+                ? 'linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)'
+                : 'rgba(147, 51, 234, 0.30)';
+            const cellShadow = isFilled ? '0 0 6px rgba(168, 85, 247, 0.65)' : 'none';
+            cellsHtml += `<div style="flex: 1; width: 100%; border-radius: 3px; background: ${cellBg}; box-shadow: ${cellShadow}; transition: all 0.3s ease;"></div>`;
+        }
+        wrapper.innerHTML = cellsHtml;
+    }
+
+    function update369ButtonUI(period, doneCount, targetCount) {
+        renderWishBatteryUI();
+    }
+
+    function playDingSound() {
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            gain.gain.setValueAtTime(0.15, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.35);
+        } catch (e) {}
+    }
+
+    function handleWishStageKubiClick() {
+        const info = getWishCurrentTimeSlotInfo();
+        const doneCount = getWishBatteryDoneCount(info.period);
+
+        if (practiceState.active) {
+            pause369Practice();
             return;
         }
-        const saveBtn = document.getElementById('saveWishBtn');
-        saveBtn.innerText = "⏳ 正在儲存至雲端...";
-        saveBtn.disabled = true;
 
-        currentSoulData.wishText = newText;
-        currentSoulData.wishMusic = newMusic;
-        if (pendingWishImageBase64) {
-            currentSoulData.wishImage = pendingWishImageBase64;
+        if (isWishReplayAskStage) {
+            window.speechSynthesis.cancel();
+            setKubiVisualState('listening');
+            if (recognition) {
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                try { recognition.start(); } catch (e) {}
+            }
+            return;
         }
-        localStorage.setItem('ai_assistant_soul_v1', JSON.stringify(currentSoulData));
-        renderSoulUI();
 
-        fetch(GAS_WEB_APP_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                mode: 'saveWish',
-                wishText: newText,
-                wishImage: pendingWishImageBase64,
-                wishMusic: newMusic
-            })
-        }).then(() => {
-            saveBtn.innerText = "💾 儲存願想設定";
-            saveBtn.disabled = false;
-            closeModal('wishEditModal');
-            speak("願想願景板已經更新完成，祝福您心想事成！");
-        }).catch(() => {
-            saveBtn.innerText = "💾 儲存願想設定";
-            saveBtn.disabled = false;
-            closeModal('wishEditModal');
-        });
+        if (doneCount >= info.target) {
+            isWishReplayAskStage = true;
+            const banner = document.getElementById('wishStageGuideBanner');
+            const hint = document.getElementById('wishStageHintText');
+            if (banner) {
+                banner.style.display = 'block';
+                banner.innerText = "✨ 本時段已圓滿完成，您是否想要再練習一輪呢？";
+            }
+            if (hint) hint.innerText = "— 請回答「是」或「不用」 —";
+
+            speak("本時段已圓滿完成，您是否想要再練習一輪呢？", () => {
+                if (!isWishReplayAskStage) return;
+                setKubiVisualState('listening');
+                if (recognition) {
+                    recognition.continuous = false;
+                    recognition.interimResults = false;
+                    try { recognition.start(); } catch (e) {}
+                }
+            });
+            return;
+        }
+
+        start369Practice(info.period, info.target, doneCount);
     }
 
-// ==================== ✨ 369 語音引導覆誦練習引擎 ====================
-function playDingSound() {
-try {
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-const ctx = new AudioCtx();
-const osc = ctx.createOscillator();
-const gain = ctx.createGain();
-osc.type = 'sine';
-osc.frequency.setValueAtTime(880, ctx.currentTime);
-gain.gain.setValueAtTime(0.15, ctx.currentTime);
-gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-osc.connect(gain);
-gain.connect(ctx.destination);
-osc.start();
-osc.stop(ctx.currentTime + 0.35);
-} catch (e) {}
-}
-    function start369Practice(period, targetCount) {
+    function handleWishBatteryClick() {
+        const info = getWishCurrentTimeSlotInfo();
+        const doneCount = getWishBatteryDoneCount(info.period);
+
+        if (doneCount >= info.target) {
+            if (practiceState.active) stop369Practice();
+            setWishBatteryDoneCount(info.period, 0);
+            renderWishBatteryUI();
+            const banner = document.getElementById('wishStageGuideBanner');
+            const hint = document.getElementById('wishStageHintText');
+            if (banner) banner.style.display = 'none';
+            if (hint) hint.innerText = "— 電力已歸零，點擊酷比重新開始練習 —";
+            return;
+        }
+
         if (isRecording && recognition) {
             try { recognition.stop(); } catch (e) {}
         }
-        const periodNames = { morning: '🌅 早間 3 次顯化練習', afternoon: '☀️ 午間 6 次顯化練習', evening: '🌙 晚間 9 次顯化練習' };
+        window.speechSynthesis.cancel();
+        setKubiVisualState('idle');
+
+        const nextVal = doneCount + 1;
+        setWishBatteryDoneCount(info.period, nextVal);
+        renderWishBatteryUI();
+
+        if (nextVal >= info.target) {
+            practiceState.period = info.period;
+            practiceState.targetCount = info.target;
+            practiceState.currentCount = info.target;
+            complete369Practice();
+        } else if (practiceState.active) {
+            practiceState.currentCount = nextVal;
+            setTimeout(() => runNext369Round(), 450);
+        } else {
+            const hint = document.getElementById('wishStageHintText');
+            if (hint) hint.innerText = `— 已手動充亮 ${nextVal} / ${info.target} 格 —`;
+        }
+    }
+
+//語音領讀循環、重練語音判斷與圓滿完成迴響//
+    
+    function pause369Practice() {
+        practiceState.active = false;
+        window.speechSynthesis.cancel();
+        if (isRecording && recognition) {
+            try { recognition.stop(); } catch (e) {}
+        }
+        setKubiVisualState('idle');
+        const boardEl = document.getElementById('visionBoardContainer');
+        if (boardEl) boardEl.classList.remove('dimmed-text');
+        const banner = document.getElementById('wishStageGuideBanner');
+        const hint = document.getElementById('wishStageHintText');
+        if (banner) {
+            banner.style.display = 'block';
+            banner.innerText = `⏸️ 已暫停練習（目前進度 ${practiceState.currentCount} / ${practiceState.targetCount}）`;
+        }
+        if (hint) hint.innerText = "— 點擊酷比可繼續練習 —";
+    }
+
+    function start369Practice(period, targetCount, resumeFromCount) {
+        if (isRecording && recognition) {
+            try { recognition.stop(); } catch (e) {}
+        }
+        const startFrom = typeof resumeFromCount === 'number' ? resumeFromCount : getWishBatteryDoneCount(period);
         practiceState = {
             active: true,
-            justFinished: false, 
+            justFinished: false,
             period: period,
             targetCount: targetCount,
-            currentCount: 0
+            currentCount: startFrom
         };
-     const boardEl = document.getElementById('visionBoardContainer');
-     if (boardEl) boardEl.classList.add('dimmed-text');
+        const boardEl = document.getElementById('visionBoardContainer');
+        if (boardEl) boardEl.classList.add('dimmed-text');
 
-        document.getElementById('practiceActivePanel').style.display = 'block';
-        document.getElementById('practiceStageTitle').innerText = periodNames[period] || '顯化練習';
-        document.getElementById('practiceCounterRing').innerText = '1 / ' + targetCount;
-        document.getElementById('practiceSpeechHeard').innerText = "準備開始引導...";
+        const banner = document.getElementById('wishStageGuideBanner');
+        const hint = document.getElementById('wishStageHintText');
+        if (banner) banner.style.display = 'block';
+        if (hint) hint.innerText = "— 練習中（再點一下酷比可暫停） —";
 
         runNext369Round();
     }
 
-        function runNext369Round() {
+    function runNext369Round() {
         if (!practiceState.active) return;
         const roundNum = practiceState.currentCount + 1;
-        const hintMsg = '第 ' + roundNum + ' / ' + practiceState.targetCount + ' 次：請聆聽酷比示範，聽到「叮」聲後跟著唸...';
+        const hintMsg = `第 ${roundNum} / ${practiceState.targetCount} 次：請聆聽酷比示範，聽到「叮」聲後跟著唸...`;
 
-
-        document.getElementById('practiceCounterRing').innerText = roundNum + ' / ' + practiceState.targetCount;
-        document.getElementById('practiceGuideHint').innerText = hintMsg;
-
-        // ✨ 同步更新全螢幕願景視窗的提示文字與顯示控制按鈕
+        const banner = document.getElementById('wishStageGuideBanner');
+        if (banner) banner.innerText = hintMsg;
         const fsHint = document.getElementById('fsPracticeHint');
         const fsManualRow = document.getElementById('fsManualStopRow');
         if (fsHint) fsHint.innerText = hintMsg;
         if (fsManualRow) fsManualRow.style.display = 'flex';
 
         const wishSentence = currentSoulData.wishText || "我值得擁有健康、豐盛與充滿愛的美好生活！";
-        const leadText = roundNum === 1 ? ('我們開始第1次練習，請跟我一起說：' + wishSentence) : ('第' + roundNum + '次：' + wishSentence);
+        const leadText = roundNum === 1 ? (`我們開始第1次練習，請跟我一起說：${wishSentence}`) : (`第${roundNum}次：${wishSentence}`);
 
         speak(leadText, () => {
             if (!practiceState.active) return;
             playDingSound();
-            const speakNowMsg = '🎙️ 請大聲覆誦您的願想（第 ' + roundNum + ' / ' + practiceState.targetCount + ' 次）...';
-            document.getElementById('practiceGuideHint').innerText = speakNowMsg;
+            const speakNowMsg = `🎙️ 請大聲覆誦您的願想（第 ${roundNum} / ${practiceState.targetCount} 次）...`;
+            if (banner) banner.innerText = speakNowMsg;
             if (fsHint) fsHint.innerText = speakNowMsg;
 
             if (recognition) {
@@ -3718,62 +3581,88 @@ osc.stop(ctx.currentTime + 0.35);
     }
 
     function handle369SpeechResult(spoken) {
-        if (!practiceState.active) return;
-        const heardMsg = '🎙️ 聽到您說：「' + spoken + '」';
-        document.getElementById('practiceSpeechHeard').innerText = heardMsg;
+        if (isWishReplayAskStage) {
+            isWishReplayAskStage = false;
+            const clean = (spoken || '').replace(/[？?！!。，,\s啊呀哦喔呢吧嘛]/g, '');
+            const banner = document.getElementById('wishStageGuideBanner');
+            const hint = document.getElementById('wishStageHintText');
+            if (/不|沒有|免|取消|算了/.test(clean)) {
+                setKubiVisualState('idle');
+                if (banner) banner.style.display = 'none';
+                if (hint) hint.innerText = "— 收到！謝謝！ —";
+                speak("收到！謝謝！");
+            } else if (/是|要|好|對|重來|再練|可以/.test(clean)) {
+                const info = getWishCurrentTimeSlotInfo();
+                setWishBatteryDoneCount(info.period, 0);
+                renderWishBatteryUI();
+                start369Practice(info.period, info.target, 0);
+            } else {
+                setKubiVisualState('idle');
+                if (banner) banner.style.display = 'none';
+                if (hint) hint.innerText = "— 點擊酷比開始願想顯化練習 —";
+            }
+            return;
+        }
 
-        // ✨ 同步更新全螢幕願景視窗聽到的語音字幕
+        if (!practiceState.active) return;
+        const heardMsg = `🎙️ 聽到您說：「${spoken}」`;
+        const banner = document.getElementById('wishStageGuideBanner');
+        if (banner) banner.innerText = heardMsg;
         const fsHeard = document.getElementById('fsPracticeHeard');
         if (fsHeard) fsHeard.innerText = heardMsg;
 
         if (spoken && spoken.trim().length >= 2) {
             advance369Count();
         } else {
-            const retryMsg = "沒聽清楚，請再唸一次或點下方手動完成喔！";
-            document.getElementById('practiceGuideHint').innerText = retryMsg;
+            const retryMsg = "沒聽清楚，請再唸一次或點擊電池手動 +1 喔！";
+            if (banner) banner.innerText = retryMsg;
             const fsHint = document.getElementById('fsPracticeHint');
             if (fsHint) fsHint.innerText = retryMsg;
         }
     }
-function manualCount369Step() {
-if (!practiceState.active) return;
-if (isRecording && recognition) {
-try { recognition.stop(); } catch (e) {}
-}
-window.speechSynthesis.cancel();
-document.getElementById('practiceSpeechHeard').innerText = "✅ 已確認完成本輪覆誦";
-advance369Count();
-}
-function advance369Count() {
-practiceState.currentCount += 1;
-if (practiceState.currentCount >= practiceState.targetCount) {
-complete369Practice();
-} else {
-setTimeout(() => {
-runNext369Round();
-}, 650);
-}
-}
+
+    function manualCount369Step() {
+        handleWishBatteryClick();
+    }
+
+    function advance369Count() {
+        practiceState.currentCount += 1;
+        setWishBatteryDoneCount(practiceState.period, practiceState.currentCount);
+        renderWishBatteryUI();
+
+        if (practiceState.currentCount >= practiceState.targetCount) {
+            complete369Practice();
+        } else {
+            setTimeout(() => {
+                runNext369Round();
+            }, 650);
+        }
+    }
+
     function complete369Practice() {
         const finishedPeriod = practiceState.period;
         const finishedCount = practiceState.targetCount;
         practiceState.active = false;
         practiceState.justFinished = true;
         setTimeout(() => { practiceState.justFinished = false; }, 1500);
-        document.getElementById('practiceActivePanel').style.display = 'none';
-     const boardEl = document.getElementById('visionBoardContainer');
-     if (boardEl) boardEl.classList.remove('dimmed-text');
+        setKubiVisualState('idle');
+
+        const boardEl = document.getElementById('visionBoardContainer');
+        if (boardEl) boardEl.classList.remove('dimmed-text');
+
+        const banner = document.getElementById('wishStageGuideBanner');
+        const hint = document.getElementById('wishStageHintText');
+        if (banner) banner.innerText = "🎉 太棒了！本時段已將心靈充飽電，正在接收宇宙暖心迴響...";
+        if (hint) hint.innerText = "— 點擊電池可清空重新練習 —";
 
         const fsManualRow = document.getElementById('fsManualStopRow');
         const fsHint = document.getElementById('fsPracticeHint');
         if (fsManualRow) fsManualRow.style.display = 'none';
         if (fsHint) fsHint.innerText = '✨ 恭喜圓滿完成本時段練習！能量已傳遞給宇宙！';
 
-        if (!currentSoulData.progress) currentSoulData.progress = { morning: 0, afternoon: 0, evening: 0 };
-        currentSoulData.progress[finishedPeriod] = finishedCount;
-        renderSoulUI();
+        setWishBatteryDoneCount(finishedPeriod, finishedCount);
+        renderWishBatteryUI();
 
-        // 同步更新全螢幕視窗上的次數徽章
         const fsBadge = document.getElementById('fs-badge-' + finishedPeriod);
         if (fsBadge) fsBadge.innerText = finishedCount + ' / ' + finishedCount + ' ✨';
 
@@ -3794,32 +3683,38 @@ runNext369Round();
                 count: finishedCount,
                 wishText: currentSoulData.wishText
             })
-                }).then(() => {
+        }).then(() => {
             setTimeout(() => {
                 fetchSoulData().then(() => {
                     if (currentSoulData.progress && currentSoulData.progress.lastGuide) {
+                        if (banner) banner.innerText = "✨ " + currentSoulData.progress.lastGuide;
                         speak(currentSoulData.progress.lastGuide);
                     }
                 });
-            }, 10000);
+            }, 9000);
         });
     }
+
     function stop369Practice() {
         practiceState.active = false;
+        isWishReplayAskStage = false;
         window.speechSynthesis.cancel();
         if (isRecording && recognition) {
             try { recognition.stop(); } catch (e) {}
         }
-        document.getElementById('practiceActivePanel').style.display = 'none';
-     const boardEl = document.getElementById('visionBoardContainer');
-     if (boardEl) boardEl.classList.remove('dimmed-text');
+        setKubiVisualState('idle');
+        const boardEl = document.getElementById('visionBoardContainer');
+        if (boardEl) boardEl.classList.remove('dimmed-text');
+        const banner = document.getElementById('wishStageGuideBanner');
+        const hint = document.getElementById('wishStageHintText');
+        if (banner) banner.style.display = 'none';
+        if (hint) hint.innerText = "— 點擊紫衣酷比開始願想顯化練習 —";
 
         const fsManualRow = document.getElementById('fsManualStopRow');
         const fsHint = document.getElementById('fsPracticeHint');
         if (fsManualRow) fsManualRow.style.display = 'none';
-        if (fsHint) fsHint.innerText = '已停止練習，隨時可點擊下方時段重新開始';
+        if (fsHint) fsHint.innerText = '已停止練習，隨時可重新開始';
     }
-
 function openFullscreenVision() {
     const fsModal = document.getElementById('fullscreenVisionModal');
     const fsText = document.getElementById('fullscreenWishText');
@@ -4651,10 +4546,11 @@ function initSpeechRecognition() {
         if (currentFinal) finalTranscriptBuffer += currentFinal;
         const displaySpeech = (finalTranscriptBuffer + interimTranscript).trim();
 
-        if (practiceState.active) {
+         if (practiceState.active || isWishReplayAskStage) {
             if (displaySpeech) { recognition.stop(); handle369SpeechResult(displaySpeech); }
             return;
         }
+
         if (isConfirmStage) {
             if (displaySpeech) { recognition.stop(); handleConfirmation(displaySpeech); }
             return;
@@ -4972,20 +4868,26 @@ function formatQuantityWithX(str) {
 
 function localFallbackParse(text) {
     const items = [];
-    // 若使用者刻意唸出「逗號」合併同張發票的多個金額品項（例如：感冒藥240元，口罩50元）
+        // 若使用者刻意唸出「逗號」合併同張發票的多個金額品項（例如：豆干44元，香菇100元）
     const multiPartRegex = /(.+?\d+\s*(?:元|塊|塊錢))\s*[，,]\s*(.+\d+\s*(?:元|塊|塊錢).*)/;
     const isSameReceipt = multiPartRegex.test(text) && !/順便|還有|另外|提醒|叫我|通知/.test(text);
     if (isSameReceipt) {
         let totalAmt = 0;
-        const amtMatches = text.match(/(\d+)\s*(?:元|塊|塊錢)/g) || [];
-        amtMatches.forEach(m => {
-            const n = parseInt(m.replace(/\D/g, ''), 10);
-            if (!isNaN(n)) totalAmt += n;
+        const partLabels = [];
+        const rawParts = text.split(/[，,]/).map(s => s.trim()).filter(Boolean);
+        rawParts.forEach(part => {
+            const m = part.match(/(\d+)\s*(?:元|塊|塊錢)/);
+            if (m) {
+                const n = parseInt(m[1], 10);
+                if (!isNaN(n)) totalAmt += n;
+            }
+            const cleanPart = formatQuantityWithX(
+                part.replace(/今日|今天|花了|買了|花|買/g, '').trim()
+            );
+            if (cleanPart) partLabels.push(cleanPart);
         });
-        const formattedContent = formatQuantityWithX(
-            text.replace(/今日|今天|花了|買了|花|買/g, '').replace(/,/g, '，').trim()
-        );
-        if (totalAmt > 0) {
+        const formattedContent = partLabels.join('、');
+        if (totalAmt > 0 && formattedContent) {
             items.push({ mode: 'expense', content: formattedContent, amount: totalAmt, date: getTodayDateString(), rawText: text });
             return items;
         }
@@ -7663,7 +7565,7 @@ window.addEventListener('DOMContentLoaded', function bindAlmanacSwipeGesture() {
  function normalizeVoiceText(rawText) {
     if (!rawText) return "";
     let text = String(rawText);
-    text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/素肉圓/g, '素食肉圓').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥').replace(/濾心/g, '濾芯');
+    text = text.replace(/逗號/g, '，').replace(/頓號/g, '、').replace(/素肉圓/g, '素食肉圓').replace(/蝨目魚/g, '虱目魚').replace(/感冒要/g, '感冒藥').replace(/濾心/g, '濾芯').replace(/番茄/g, '蕃茄').replace(/豆幹/g, '豆干');
     text = text.replace(/(?:於生|余生|餘生|宇生|雨生)(?=耳鼻喉|診所|醫院|看診|掛號|門診)/g, '予生');
     // 專屬醫師與藥師同音校正
     text = text.replace(/付宗楷|傅中楷|富宗楷|傅宗凱|付宗凱/g, '傅宗楷');
@@ -8441,6 +8343,7 @@ window.addEventListener('DOMContentLoaded', () => {
     initLunarWidget();
     loadChantPresets();
     loadCachedSoulData();
+    renderWishBatteryUI();
     fetchAndRenderTodos();
     fetchSoulData();
     fetchChantStats();
