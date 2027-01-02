@@ -3704,6 +3704,201 @@ function openFullscreenVision() {
 function closeFullscreenVision() {
     document.getElementById('fullscreenVisionModal').style.display = 'none';
 }
+    // ==================== 💛 感恩微光新增／編輯／刪除 ＋ 🌟 願想圖文設定 ====================
+    function handleGratitudeKubiClick() {
+        if (isVoiceCurrentlySpeaking) {
+            stopSpeakingNow();
+            setKubiVisualState('idle');
+            const hintEl = document.getElementById('gratitudeKubiHint');
+            if (hintEl) hintEl.innerText = "— 點擊酷比「＋」寫下感恩 —";
+            return;
+        }
+        openGratitudeModal(-1);
+    }
+
+    function openGratitudeModal(idx) {
+        const list = currentSoulData.todayGratitudes || [];
+        const isEdit = (idx >= 0 && list[idx]);
+        const item = isEdit ? list[idx] : null;
+
+        document.getElementById('gratitudeModalHeading').innerText = isEdit ? "💛 編輯感恩微光紀錄" : "💛 新增今日感恩微光";
+        document.getElementById('editGratitudeIndex').value = isEdit ? idx : "-1";
+        document.getElementById('editGratitudeRowNum').value = isEdit ? (item.rowNum || "") : "";
+        document.getElementById('modalGratitudeTime').innerText = isEdit ? `⏰ 記錄時間：${item.time || '今日'}` : `⏰ 今日新增感恩紀錄`;
+        document.getElementById('modalGratitudeTextarea').value = isEdit ? (item.content || "") : "";
+
+        const aiWrap = document.getElementById('modalGratitudeAiWrap');
+        const aiReplyEl = document.getElementById('modalGratitudeAiReply');
+        if (isEdit && item.aiReply) {
+            aiWrap.style.display = 'block';
+            aiReplyEl.innerText = item.aiReply;
+        } else {
+            aiWrap.style.display = 'none';
+            aiReplyEl.innerText = "";
+        }
+
+        document.getElementById('btnDeleteGratitude').style.display = isEdit ? "inline-flex" : "none";
+        document.getElementById('gratitudeDetailModal').style.display = 'flex';
+    }
+
+    function saveGratitudeRecord() {
+        const idx = parseInt(document.getElementById('editGratitudeIndex').value, 10);
+        const rowNum = document.getElementById('editGratitudeRowNum').value;
+        const contentVal = document.getElementById('modalGratitudeTextarea').value.trim();
+        if (!contentVal) {
+            alert("請寫下今天值得感謝的人事物喔！");
+            return;
+        }
+
+        const isEdit = (idx >= 0 && currentSoulData.todayGratitudes && currentSoulData.todayGratitudes[idx]);
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        if (isEdit) {
+            currentSoulData.todayGratitudes[idx].content = contentVal;
+        } else {
+            if (!Array.isArray(currentSoulData.todayGratitudes)) currentSoulData.todayGratitudes = [];
+            currentSoulData.todayGratitudes.unshift({
+                rowNum: "",
+                time: timeStr,
+                content: contentVal,
+                aiReply: "暖心迴響＋已為您珍藏這份感恩微光，願美好能量時刻陪伴您！✨"
+            });
+            currentSoulData.latestGratitude = contentVal;
+        }
+        localStorage.setItem('ai_assistant_soul_v1', JSON.stringify(currentSoulData));
+        renderSoulUI();
+        closeModal('gratitudeDetailModal');
+
+        speak("暖心迴響，已為您記錄感恩事項，祝福您平安喜樂！");
+
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mode: isEdit ? 'updateGratitude' : 'addGratitude',
+                rowNum: rowNum,
+                content: contentVal,
+                regenAi: true
+            })
+        }).then(() => {
+            setTimeout(() => fetchSoulData(), 4500);
+        });
+    }
+
+    function deleteGratitudeRecord() {
+        const idx = parseInt(document.getElementById('editGratitudeIndex').value, 10);
+        const rowNum = document.getElementById('editGratitudeRowNum').value;
+        if (!confirm("確定要刪除這則感恩紀錄嗎？")) return;
+
+        if (idx >= 0 && Array.isArray(currentSoulData.todayGratitudes)) {
+            currentSoulData.todayGratitudes.splice(idx, 1);
+            currentSoulData.latestGratitude = currentSoulData.todayGratitudes[0] ? currentSoulData.todayGratitudes[0].content : "";
+            localStorage.setItem('ai_assistant_soul_v1', JSON.stringify(currentSoulData));
+            renderSoulUI();
+        }
+        closeModal('gratitudeDetailModal');
+
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mode: 'deleteGratitude',
+                rowNum: rowNum
+            })
+        }).then(() => {
+            setTimeout(() => fetchSoulData(), 3000);
+        });
+    }
+
+    function openWishEditModal() {
+        document.getElementById('wishTextInput').value = currentSoulData.wishText || "我值得擁有健康、豐盛與充滿愛的美好生活！";
+        document.getElementById('wishMusicUrlInput').value = currentSoulData.wishMusic || "";
+        document.getElementById('wishImageFileInput').value = "";
+        pendingWishImageBase64 = currentSoulData.wishImage || "";
+        document.getElementById('wishEditModal').style.display = 'flex';
+    }
+
+    async function handleWishImageSelect(event) {
+        let file = event.target.files[0];
+        if (!file) return;
+        const btn = document.getElementById('saveWishBtn');
+        const isHeic = /\.heic$|\.heif$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif';
+        if (isHeic && typeof heic2any === 'function') {
+            btn.innerText = "⏳ 轉換照片格式中...";
+            btn.disabled = true;
+            try {
+                const converted = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.85 });
+                file = Array.isArray(converted) ? converted[0] : converted;
+            } catch (e) {
+                alert("⚠️ HEIC 轉換失敗，請改用截圖上傳！");
+                btn.innerText = "💾 儲存願想設定";
+                btn.disabled = false;
+                return;
+            }
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const maxW = 720;
+                const scale = img.width > maxW ? (maxW / img.width) : 1;
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                let quality = 0.72;
+                let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                while (dataUrl.length > 41000 && quality > 0.25) {
+                    quality -= 0.08;
+                    dataUrl = canvas.toDataURL('image/jpeg', quality);
+                }
+                pendingWishImageBase64 = dataUrl;
+                btn.innerText = "💾 儲存願想設定";
+                btn.disabled = false;
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function saveWishSettings() {
+        const textVal = document.getElementById('wishTextInput').value.trim() || "我值得擁有健康、豐盛與充滿愛的美好生活！";
+        const musicVal = document.getElementById('wishMusicUrlInput').value.trim();
+        const btn = document.getElementById('saveWishBtn');
+        btn.innerText = "⏳ 正在儲存並同步...";
+        btn.disabled = true;
+
+        currentSoulData.wishText = textVal;
+        currentSoulData.wishImage = pendingWishImageBase64;
+        currentSoulData.wishMusic = musicVal;
+        localStorage.setItem('ai_assistant_soul_v1', JSON.stringify(currentSoulData));
+        renderSoulUI();
+
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mode: 'saveWish',
+                wishText: textVal,
+                wishImage: pendingWishImageBase64,
+                wishMusic: musicVal
+            })
+        }).then(() => {
+            btn.innerText = "💾 儲存願想設定";
+            btn.disabled = false;
+            closeModal('wishEditModal');
+            alert("✅ 願想圖文與音樂已儲存並同步至雲端！");
+        }).catch(() => {
+            btn.innerText = "💾 儲存願想設定";
+            btn.disabled = false;
+            closeModal('wishEditModal');
+        });
+    }
+
     // ==================== ✨ YouTube 背景輕音樂播放器（純播聲音＋開關控制） ====================
     let ytPlayer = null;
     let isWishMusicPlaying = false;
