@@ -2423,7 +2423,7 @@ body {
                 </div>
 
                 <div id="wishStageHintText" style="font-size: 0.8rem; font-weight: 800; color: #5b21b6; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(4px); padding: 3px 12px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
-                    — 點擊紫衣酷比開始顯化練習 —
+                    — 點擊酷比開始願想顯化練習 —
                 </div>
             </div>
         </div>
@@ -3388,12 +3388,13 @@ body {
         const wrapper = document.getElementById('wishBatteryCellsWrapper');
         const textBadge = document.getElementById('wishBatteryTextBadge');
         const topPill = document.getElementById('wishPeriodStatusPill');
-
         if (topPill) {
+            const periodShortName = info.label.replace(/^[^\u4e00-\u9fa5]+/, '').replace('顯化', '');
             topPill.innerText = doneCount >= info.target
-                ? `${info.label} (圓滿 ${info.target}/${info.target} ✨)`
+                ? `您${periodShortName}正能量已充飽電${info.target}/${info.target}`
                 : `${info.label} (${doneCount}/${info.target})`;
         }
+
         if (textBadge) {
             textBadge.innerText = `${doneCount}/${info.target}`;
             textBadge.style.background = doneCount >= info.target ? '#7c3aed' : 'rgba(109, 40, 217, 0.85)';
@@ -3599,7 +3600,7 @@ body {
                 start369Practice(info.period, info.target, 0);
             } else {
                 setKubiVisualState('idle');
-                if (hint) hint.innerText = "— 點擊紫衣酷比開始願想顯化練習 —";
+                if (hint) hint.innerText = "— 點擊酷比開始願想顯化練習 —";
             }
             return;
         }
@@ -3652,7 +3653,9 @@ body {
         if (guideCard) guideCard.style.display = 'none';
         if (guideText) guideText.innerText = "";
 
-        speak("太棒了！您已經圓滿完成本次顯化練習，願美好的能量陪伴您一整天！");
+        speak("太棒了！您已經圓滿完成本次顯化練習，願美好的能量一直陪伴著您！");
+
+           const oldWishGuideSnapshot = (currentSoulData.progress && currentSoulData.progress.lastGuide) || "";
 
         fetch(GAS_WEB_APP_URL, {
             method: 'POST',
@@ -3665,13 +3668,20 @@ body {
                 wishText: currentSoulData.wishText
             })
         }).then(() => {
-            setTimeout(() => {
-                fetchSoulData().then(() => {
-                    if (currentSoulData.progress && currentSoulData.progress.lastGuide) {
-                        speak(currentSoulData.progress.lastGuide);
+            let pollElapsed = 0;
+            const pollTimer = setInterval(async () => {
+                pollElapsed += 2000;
+                await fetchSoulData();
+                const newGuide = (currentSoulData.progress && currentSoulData.progress.lastGuide) || "";
+                const isReady = newGuide && newGuide !== oldWishGuideSnapshot;
+
+                if (isReady || pollElapsed >= 15000) {
+                    clearInterval(pollTimer);
+                    if (isReady) {
+                        speak(newGuide);
                     }
-                });
-            }, 9000);
+                }
+            }, 2000);
         });
     }
 
@@ -3688,7 +3698,7 @@ body {
         const banner = document.getElementById('wishStageGuideBanner');
         const hint = document.getElementById('wishStageHintText');
         if (banner) banner.style.display = 'none';
-        if (hint) hint.innerText = "— 點擊紫衣酷比開始願想顯化練習 —";
+        if (hint) hint.innerText = "— 點擊酷比開始願想顯化練習 —";
     }
 function openFullscreenVision() {
     const fsModal = document.getElementById('fullscreenVisionModal');
@@ -3772,6 +3782,10 @@ function closeFullscreenVision() {
 
         speak("暖心迴響，已為您記錄感恩事項，祝福您平安喜樂！");
 
+             const oldReplySnapshot = isEdit && currentSoulData.todayGratitudes[idx]
+            ? currentSoulData.todayGratitudes[idx].aiReply
+            : "";
+
         fetch(GAS_WEB_APP_URL, {
             method: 'POST',
             mode: 'no-cors',
@@ -3783,7 +3797,28 @@ function closeFullscreenVision() {
                 regenAi: true
             })
         }).then(() => {
-            setTimeout(() => fetchSoulData(), 4500);
+            let pollElapsed = 0;
+            const pollTimer = setInterval(async () => {
+                pollElapsed += 2000;
+                await fetchSoulData();
+                const list = currentSoulData.todayGratitudes || [];
+                const targetItem = (isEdit && list[idx]) ? list[idx] : list[0];
+                const isReady = targetItem && targetItem.aiReply &&
+                    targetItem.aiReply !== oldReplySnapshot &&
+                    !targetItem.aiReply.includes('已為您珍藏這份感恩微光');
+
+                if (isReady || pollElapsed >= 15000) {
+                    clearInterval(pollTimer);
+                    if (isReady) {
+                        const hintEl = document.getElementById('gratitudeKubiHint');
+                        if (hintEl) hintEl.innerText = "🔊 酷比正在為您朗讀宇宙暖心迴響...";
+                        speak(targetItem.aiReply, () => {
+                            setKubiVisualState('idle');
+                            if (hintEl) hintEl.innerText = "— 點擊酷比「＋」寫下感恩 —";
+                        });
+                    }
+                }
+            }, 2000);
         });
     }
 
