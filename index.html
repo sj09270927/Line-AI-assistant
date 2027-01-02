@@ -3667,17 +3667,21 @@ body {
                 count: finishedCount,
                 wishText: currentSoulData.wishText
             })
-        }).then(() => {
+               }).then(() => {
             let pollElapsed = 0;
+            let hasSpokenWishGuide = false;
             const pollTimer = setInterval(async () => {
+                if (hasSpokenWishGuide) { clearInterval(pollTimer); return; }
                 pollElapsed += 2000;
                 await fetchSoulData();
+                if (hasSpokenWishGuide) return;
                 const newGuide = (currentSoulData.progress && currentSoulData.progress.lastGuide) || "";
                 const isReady = newGuide && newGuide !== oldWishGuideSnapshot;
 
-                if (isReady || pollElapsed >= 15000) {
+                if (isReady || pollElapsed >= 16000) {
                     clearInterval(pollTimer);
-                    if (isReady) {
+                    if (isReady && !hasSpokenWishGuide) {
+                        hasSpokenWishGuide = true;
                         speak(newGuide);
                     }
                 }
@@ -5589,13 +5593,15 @@ async function parseCommand(rawText) {
             ? `我幫您拆解成 ${items.length} 件事：${summaryParts.join('，以及')}，${conflictWarning ? conflictWarning + ' 請問還是要新增嗎？' : '請問都對嗎？'}`
             : `確認內容，請問是要：${summaryParts[0]}，${conflictWarning ? conflictWarning + ' 請問還是要新增嗎？' : '對嗎？'}`;
 
-        resultText.innerText = "🤖 " + askMsg;
+                resultText.innerText = "🤖 " + askMsg;
         speak(askMsg, () => {
-            if (!isRecording && recognition) {
-                recognition.continuous = false;
-                recognition.interimResults = false;
-                try { recognition.start(); } catch (e) {}
-            }
+            setTimeout(() => {
+                if (isConfirmStage && !isRecording && recognition) {
+                    recognition.continuous = false;
+                    recognition.interimResults = false;
+                    try { recognition.start(); } catch (e) {}
+                }
+            }, 280);
         });
         return;
     }
