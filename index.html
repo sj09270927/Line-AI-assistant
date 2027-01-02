@@ -3796,11 +3796,14 @@ function closeFullscreenVision() {
                 content: contentVal,
                 regenAi: true
             })
-        }).then(() => {
+          }).then(() => {
             let pollElapsed = 0;
+            let hasSpokenNewReply = false;
             const pollTimer = setInterval(async () => {
+                if (hasSpokenNewReply) { clearInterval(pollTimer); return; }
                 pollElapsed += 2000;
                 await fetchSoulData();
+                if (hasSpokenNewReply) return;
                 const list = currentSoulData.todayGratitudes || [];
                 const targetItem = (isEdit && list[idx]) ? list[idx] : list[0];
                 const isReady = targetItem && targetItem.aiReply &&
@@ -3809,7 +3812,8 @@ function closeFullscreenVision() {
 
                 if (isReady || pollElapsed >= 15000) {
                     clearInterval(pollTimer);
-                    if (isReady) {
+                    if (isReady && !hasSpokenNewReply) {
+                        hasSpokenNewReply = true;
                         const hintEl = document.getElementById('gratitudeKubiHint');
                         if (hintEl) hintEl.innerText = "🔊 酷比正在為您朗讀宇宙暖心迴響...";
                         speak(targetItem.aiReply, () => {
@@ -5873,7 +5877,6 @@ async function sendToGas(dataOrList) {
                     item.date = `${nowObj.getFullYear()}-${parts[1]}-${parts[2]}`;
                 }
             }
-
             const payloadWithToken = { ...item, token: currentAppAuthToken };
             await _nativeFetch(GAS_WEB_APP_URL, {
                 method: 'POST',
@@ -5924,9 +5927,32 @@ async function sendToGas(dataOrList) {
             try { if (typeof renderStatsForSelectedMonth === 'function') renderStatsForSelectedMonth(); } catch (e) {}
             setTimeout(() => { if (typeof forceRefreshStatsFromCloud === 'function') forceRefreshStatsFromCloud(); }, 2500);
         }
-        if (hasGratitude) {
-            setTimeout(() => { fetchSoulData(); }, 10000);
+                if (hasGratitude) {
+            const oldHomeReply = (currentSoulData.todayGratitudes && currentSoulData.todayGratitudes[0])
+                ? currentSoulData.todayGratitudes[0].aiReply
+                : "";
+            let homePollElapsed = 0;
+            let hasSpokenHomeReply = false;
+            const homeGratTimer = setInterval(async () => {
+                if (hasSpokenHomeReply) { clearInterval(homeGratTimer); return; }
+                homePollElapsed += 2000;
+                await fetchSoulData();
+                if (hasSpokenHomeReply) return;
+                const latestItem = (currentSoulData.todayGratitudes && currentSoulData.todayGratitudes[0]) || null;
+                const isReady = latestItem && latestItem.aiReply &&
+                    latestItem.aiReply !== oldHomeReply &&
+                    !latestItem.aiReply.includes('已為您珍藏這份感恩微光');
+
+                if (isReady || homePollElapsed >= 15000) {
+                    clearInterval(homeGratTimer);
+                    if (isReady && !hasSpokenHomeReply) {
+                        hasSpokenHomeReply = true;
+                        speak(latestItem.aiReply);
+                    }
+                }
+            }, 2000);
         }
+
         const doneSpoken = hasGratitude && items.length === 1
             ? "暖心迴響，已為您記錄感恩事項，祝福您平安喜樂！"
             : (hasReminder
