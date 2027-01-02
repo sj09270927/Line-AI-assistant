@@ -4793,8 +4793,11 @@ function initSpeechRecognition() {
         }
     };
 
-    recognition.onresult = (event) => {
+        recognition.onresult = (event) => {
+        // ✨ 若酷比正在講話，直接丟棄任何收到的回音，絕不誤判！
+        if (isTtsSpeakingLock || isVoiceCurrentlySpeaking) return;
         if (practiceState.justFinished) return;
+
         let interimTranscript = "", currentFinal = "";
         for (let i = event.resultIndex; i < event.results.length; ++i) {
             if (event.results[i].isFinal) currentFinal += event.results[i][0].transcript;
@@ -4803,7 +4806,7 @@ function initSpeechRecognition() {
         if (currentFinal) finalTranscriptBuffer += currentFinal;
         const displaySpeech = (finalTranscriptBuffer + interimTranscript).trim();
 
-         if (practiceState.active || isWishReplayAskStage) {
+        if (practiceState.active || isWishReplayAskStage) {
             if (displaySpeech) { recognition.stop(); handle369SpeechResult(displaySpeech); }
             return;
         }
@@ -4830,8 +4833,8 @@ function initSpeechRecognition() {
         isRecording = false;
         clearTimeout(silenceTimer);
         clearTimeout(politeThanksTimer);
-        if (!isVoiceCurrentlySpeaking) setKubiVisualState('idle');
-        if (practiceState.active || practiceState.justFinished) return;
+        if (!isVoiceCurrentlySpeaking && !isTtsSpeakingLock) setKubiVisualState('idle');
+        if (isTtsSpeakingLock || practiceState.active || practiceState.justFinished) return;
 
         if (isPoliteThanksStage) {
             const thanksHeard = finalTranscriptBuffer.trim();
@@ -4845,7 +4848,7 @@ function initSpeechRecognition() {
             handleSchedulePromptAnswer(ansText);
             return;
         }
-          if (!isConfirmStage) {
+        if (!isConfirmStage) {
             const spokenText = finalTranscriptBuffer.trim() || resultText.innerText.replace("🎙️ 即時字幕：", "").trim();
             if (spokenText && spokenText !== "識別結果與解析顯示在這裡...") {
                 if (handleNoThanksPoliteExit(spokenText)) return;
@@ -4855,17 +4858,10 @@ function initSpeechRecognition() {
                 statusText.innerText = "未偵測到語音，點擊酷比可再試一次";
                 voiceHint.innerText = "— 酷比開心為您服務喔 —";
             }
-        } else {
-            // ✨ 確認階段若因單字太短沒收到音，0.3 秒後自動重新開啟麥克風繼續聽
-            setTimeout(() => {
-                if (isConfirmStage && !isRecording && recognition) {
-                    recognition.continuous = false;
-                    recognition.interimResults = true;
-                    try { recognition.start(); } catch (e) {}
-                }
-            }, 300);
         }
+        // ✨ 移除原本無條件重啟麥克風的 setTimeout，改由 handleConfirmation 控制重試上限
     };
+
 
     recognition.onerror = (event) => {
         isRecording = false;
@@ -5069,8 +5065,18 @@ function stopSpeakingNow() {
     updateVoiceIconButtons(false);
 }
 
+let isTtsSpeakingLock = false; // ✨ 新增：酷比說話全域鎖
+
 function speak(message, callback) {
     if ('speechSynthesis' in window) {
+        // 1. 酷比開口前，先上鎖並強制中止任何進行中的麥克風收音！
+        isTtsSpeakingLock = true;
+        if (recognition) {
+            try { recognition.abort(); } catch (e) {}
+        }
+        isRecording = false;
+        clearTimeout(silenceTimer);
+
         window.speechSynthesis.cancel();
         const cleanSpeechText = String(message)
             .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '')
@@ -5082,6 +5088,7 @@ function speak(message, callback) {
             .trim();
 
         if (!cleanSpeechText) {
+            isTtsSpeakingLock = false;
             updateVoiceIconButtons(false);
             if (callback) callback();
             return;
@@ -5107,15 +5114,21 @@ function speak(message, callback) {
             clearInterval(window._ttsKeepAliveTimer);
             window._activeUtterance = null;
             updateVoiceIconButtons(false);
-            if (callback) callback();
+            // 2. 播報完畢後，等待 450 毫秒讓手機喇叭殘響消散，再解鎖並執行後續動作
+            setTimeout(() => {
+                isTtsSpeakingLock = false;
+                if (callback) callback();
+            }, 450);
         };
         utterance.onerror = () => {
             clearInterval(window._ttsKeepAliveTimer);
             window._activeUtterance = null;
+            isTtsSpeakingLock = false;
             updateVoiceIconButtons(false);
         };
         window.speechSynthesis.speak(utterance);
     } else {
+        isTtsSpeakingLock = false;
         updateVoiceIconButtons(false);
         if (callback) callback();
     }
@@ -5875,37 +5888,71 @@ function resetVoiceShortcutsToDefault() {
     alert("✅ 已更新為最新預設捷徑（近期處方藥、待預約長照車）！");
 }
 
+let confirmRetryCount = 0; // ✨ 新增：確認階段重試計數器
+
 function handleConfirmation(text) {
-resultText.innerText = "您的確認回答：" + text;
-if (text.includes("不") || text.includes("錯") || text.includes("取消") || text.includes("改")) {
-statusText.innerText = "❌ 已取消記錄。";
-speak("好的，已幫您取消，請重新點擊按鈕錄製。", function() {
-resetToInitial();
-});
-return;
+    if (isTtsSpeakingLock) return;
+    resultText.innerText = "您的確認回答：" + text;
+
+    // 去除標點符號與語氣詞，避免長句誤判
+    const clean = text.replace(/[？?！!。，,\s啊呀哦喔呢吧嘛]/g, '').toLowerCase();
+
+    // 1. 否定判斷（僅在短句且明確表達否定時觸發）
+    if (clean.length <= 8 && /^(?:不|不對|不是|錯|錯了|取消|不要|不用|改一下|重來)/.test(clean)) {
+        confirmRetryCount = 0;
+        isConfirmStage = false;
+        savedPendingData = null;
+        statusText.innerText = "❌ 已取消記錄。";
+        speak("好的，已幫您取消，請重新點擊按鈕錄製。", function() {
+            resetToInitial();
+        });
+        return;
+    }
+
+    // 2. 肯定判斷
+    if (clean.length <= 8 && /^(?:對|對啊|是|是的|正確|好|好的|可以|沒錯|ok|yes|yeah|sure)$/.test(clean)) {
+        confirmRetryCount = 0;
+        if (!savedPendingData) {
+            resetToInitial();
+            return;
+        }
+        // ✨ 關鍵：一旦確認「對」，立刻解除確認狀態，防止後續語音再觸發確認迴圈！
+        isConfirmStage = false;
+        const dataToSend = savedPendingData;
+        savedPendingData = null;
+
+        statusText.innerText = "🚀 確認正確，正在同步至雲端...";
+        speak("收到，正在為您記錄。");
+        sendToGas(dataToSend);
+        return;
+    }
+
+    // 3. 聽不清楚時的重試上限保護（最多問 2 次，超過自動取消）
+    confirmRetryCount += 1;
+    if (confirmRetryCount >= 2) {
+        confirmRetryCount = 0;
+        isConfirmStage = false;
+        savedPendingData = null;
+        statusText.innerText = "⚠️ 未收到明確確認，已自動取消";
+        speak("沒有收到明確的確認，已先為您取消這次記錄喔。", function() {
+            resetToInitial();
+        });
+        return;
+    }
+
+    statusText.innerText = "❓ 請清楚回答「對」或「不對」";
+    speak("抱歉，請清楚回答對、或者不對。", function() {
+        if (isConfirmStage && !isRecording && recognition) {
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            try { recognition.start(); } catch(e) {}
+        }
+    });
 }
-const lowerText = text.toLowerCase();
-if (lowerText.includes("對") || lowerText.includes("是") || lowerText.includes("正確") || lowerText.includes("好") || lowerText.includes("ok") || lowerText.includes("yes") || lowerText.includes("yeah") || lowerText.includes("sure")) {
-if (!savedPendingData) {
-resetToInitial();
-return;
-}
-statusText.innerText = "🚀 確認正確，正在同步至雲端...";
-speak("收到，正在為您記錄。");
-sendToGas(savedPendingData);
-} else {
-statusText.innerText = "❓ 請清楚回答「對」或「不對」";
-speak("抱歉，請清楚回答對、或者不對。", function() {
-if (!isRecording && recognition) {
-recognition.continuous = false;
-recognition.interimResults = false;
-try { recognition.start(); } catch(e) {}
-}
-});
-}
-}
+
 function resetToInitial() {
     isConfirmStage = false;
+    confirmRetryCount = 0;
     isSchedulePromptStage = false;
     savedPendingData = null;
     finalTranscriptBuffer = "";
